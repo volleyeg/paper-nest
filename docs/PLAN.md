@@ -31,3 +31,4 @@ Sync and an account (on an existing database), shared squares, location reminder
 
 - BUILT (needs the Mac build): location reminders — saved places (current spot or address), Arrive/Leave per task, geofences that post the reminder even when the app is closed (max 20).
 - BUILT: shared squares — Share with someone (square or list menu) makes an invite link; members sign in with a Hero App account; changes sync every ~15 s (last edit wins per square). Tables paper_nest_squares + paper_nest_members, function pn_join. Not yet: creating an account in the app, live (instant) updates.
+- DONE 2026-12-16: Paper Nest moved to its own Supabase project `paper-nest` (ovoaerswrzgedqnfnpju, ca-central-1) with paper_nest, paper_nest_squares, paper_nest_members, pn_join. Create an account added to sign-in. Old paper_nest* tables still sit in the Hero App database until Eric approves removing them.
