@@ -2,6 +2,7 @@ import UIKit
 import Capacitor
 import AppIntents
 import WidgetKit
+import EventKit
 
 // THE DROP: press the Action Button (or ask Siri), say it, done. The words wait here until Paper Nest next opens,
 // then land in the Inbox with suggested squares. The app does not open while you drop.
@@ -59,8 +60,37 @@ public class DropsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "Drops"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "snap", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "snap", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "events", returnType: CAPPluginReturnPromise)
     ]
+    let store = EKEventStore()
+    // calendar events between two times (ms), read-only, for the week strip; asks for calendar access the first time
+    @objc func events(_ call: CAPPluginCall) {
+        let from = Date(timeIntervalSince1970: (call.getDouble("from") ?? Date().timeIntervalSince1970 * 1000) / 1000)
+        let to = Date(timeIntervalSince1970: (call.getDouble("to") ?? (from.timeIntervalSince1970 + 7 * 86400) * 1000) / 1000)
+        let ask = call.getBool("ask") ?? false
+        let read = { [weak self] in
+            guard let self = self else { return }
+            let pred = self.store.predicateForEvents(withStart: from, end: to, calendars: nil)
+            let list: [[String: Any]] = self.store.events(matching: pred).prefix(200).map { e in
+                let c = e.calendar.cgColor.flatMap { UIColor(cgColor: $0) } ?? .gray
+                var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+                c.getRed(&r, green: &g, blue: &b, alpha: &a)
+                return ["t": e.title ?? "", "s": e.startDate.timeIntervalSince1970 * 1000, "e": e.endDate.timeIntervalSince1970 * 1000,
+                        "all": e.isAllDay, "c": String(format: "#%02x%02x%02x", Int(r * 255), Int(g * 255), Int(b * 255)), "cal": e.calendar.title]
+            }
+            call.resolve(["ok": true, "events": list])
+        }
+        let status = EKEventStore.authorizationStatus(for: .event)
+        if status == .fullAccess { read(); return }
+        if status == .notDetermined && ask {
+            store.requestFullAccessToEvents { granted, _ in
+                if granted { read() } else { call.resolve(["ok": false, "events": []]) }
+            }
+            return
+        }
+        call.resolve(["ok": false, "denied": status != .notDetermined, "events": []])
+    }
     // waiting drops, plus any widget button tapped since the page last asked (papernest://add)
     @objc func take(_ call: CAPPluginCall) {
         let d = UserDefaults.standard, link = d.string(forKey: "pn-link") ?? ""

@@ -81,5 +81,7 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Paper Nest shows your calendar events beside your tasks in the week strip. It never changes your calendar.</string>
 </dict>
 </plist>
