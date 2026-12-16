@@ -83,5 +83,9 @@
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Paper Nest shows your calendar events beside your tasks in the week strip. It never changes your calendar.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Paper Nest uses your location to save places like Home and Office for location reminders.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Paper Nest reminds you about a task when you arrive at or leave a place, even when the app is closed.</string>
 </dict>
 </plist>

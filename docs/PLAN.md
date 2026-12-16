@@ -28,3 +28,5 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 
 ## Later
 Sync and an account (on an existing database), shared squares, location reminders, Apple Watch, and an email-in address.
+
+- BUILT (needs the Mac build): location reminders — saved places (current spot or address), Arrive/Leave per task, geofences that post the reminder even when the app is closed (max 20).

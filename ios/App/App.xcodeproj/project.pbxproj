@@ -23,6 +23,7 @@
 		B7C8D9E01FED796500BB0015 /* OpenAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E01FED796500BB0013 /* OpenAddIntent.swift */; };
 		C8D9E0F11FED796500CC0002 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D9E0F11FED796500CC0001 /* ShareViewController.swift */; };
 		C8D9E0F11FED796500CC000E /* PaperNestShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C8D9E0F11FED796500CC0005 /* PaperNestShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D9E0F1A21FED796500DD0002 /* PNPlaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E0F1A21FED796500DD0001 /* PNPlaces.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -80,6 +81,7 @@
 		C8D9E0F11FED796500CC0003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C8D9E0F11FED796500CC0004 /* PaperNestShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PaperNestShare.entitlements; sourceTree = "<group>"; };
 		C8D9E0F11FED796500CC0005 /* PaperNestShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PaperNestShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D9E0F1A21FED796500DD0001 /* PNPlaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PNPlaces.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -137,6 +139,7 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				A1B2C3D41FED79650016AA02 /* PaperNest.swift */,
+				D9E0F1A21FED796500DD0001 /* PNPlaces.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -311,6 +314,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A1B2C3D41FED79650016AA01 /* PaperNest.swift in Sources */,
+				D9E0F1A21FED796500DD0002 /* PNPlaces.swift in Sources */,
 				B7C8D9E01FED796500BB0014 /* OpenAddIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

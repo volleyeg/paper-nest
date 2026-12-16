@@ -3,6 +3,7 @@ import Capacitor
 import AppIntents
 import WidgetKit
 import EventKit
+import CoreLocation
 
 // THE DROP: press the Action Button (or ask Siri), say it, done. The words wait here until Paper Nest next opens,
 // then land in the Inbox with suggested squares. The app does not open while you drop.
@@ -65,8 +66,38 @@ public class DropsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "snap", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "events", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "events", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fences", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "here", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "geocode", returnType: CAPPluginReturnPromise)
     ]
+    // location reminders: the page sends every task-with-a-place; returns which went off since last time
+    @objc func fences(_ call: CAPPluginCall) {
+        let list = (call.getArray("list") as? [[String: Any]]) ?? []
+        DispatchQueue.main.async {
+            PNPlaces.shared.watch(list)
+            call.resolve(["fired": PNPlaces.shared.takeFired(), "status": PNPlaces.shared.status])
+        }
+    }
+    @objc func here(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            PNPlaces.shared.here { l in
+                guard let l = l else { call.resolve(["ok": false, "status": PNPlaces.shared.status]); return }
+                call.resolve(["ok": true, "lat": l.coordinate.latitude, "lng": l.coordinate.longitude])
+            }
+        }
+    }
+    @objc func geocode(_ call: CAPPluginCall) {
+        let q = call.getString("q") ?? ""
+        CLGeocoder().geocodeAddressString(q) { marks, _ in
+            let list: [[String: Any]] = (marks ?? []).prefix(5).compactMap { m in
+                guard let c = m.location?.coordinate else { return nil }
+                let name = [m.name, m.locality].compactMap { $0 }.joined(separator: ", ")
+                return ["name": name, "lat": c.latitude, "lng": c.longitude]
+            }
+            call.resolve(["places": list])
+        }
+    }
     let store = EKEventStore()
     // calendar events between two times (ms), read-only, for the week strip; asks for calendar access the first time
     @objc func events(_ call: CAPPluginCall) {

@@ -381,7 +381,7 @@ try{if(localStorage.getItem('pn-long')!=='1'){const add=(rootName,item)=>{const 
  add('Goals',{t:'Read one book a month, alternating fiction and non-fiction, and keep short notes on each'});
  localStorage.setItem('pn-data',JSON.stringify(ROOTS));localStorage.setItem('pn-long','1')}}catch(e){}
 try{if(localStorage.getItem('pn-v')!=='2'){(function w(n){n.forEach(x=>{if(x.k)w(x.k);else if(x.t==='Stretch break'){const d=new Date(Date.now()+60e3);x.due=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;x.remind=true;x.done=false;delete x.fired}})})(ROOTS);localStorage.setItem('pn-v','2')}}catch(e){}
-const save=()=>{try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}cloud.changed();schedSoon()};
+const save=()=>{try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}cloud.changed();if(typeof schedSoon==='function'){schedSoon();fenceSoon()}};
 // ---- cloud: one private row per person in the Hero App database; the phone keeps working offline and catches up ----
 const cloud=(()=>{const URL='https://twofmetwoiawuswhjdml.supabase.co',KEY='sb_publishable_6wNZy8jZn2NzMLaQ0GJmCA_oIYir3Cq';
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
@@ -753,8 +753,8 @@ function rowMenu(F,i){const n=F.node.k[i];navigator.vibrate?.(15);
   if(m==='out'){const back=takeOut(F.node,i);n.pal=ROOTS.length%PALS.length;delete n.px;delete n.py;ROOTS.push(n);const T=makeTile(n,null,n.pal);roots.push(T);layoutGrid();save();rebuildFor(F.node);updateDue();chime(1);navigator.vibrate?.([10,40,10]);
    toast(`${esc(n.t)} is now its own square`,'Undo',()=>{const ri=roots.indexOf(T);if(ri<0)return;roots.splice(ri,1);ROOTS.splice(ROOTS.indexOf(n),1);T.el.remove();T.g.getExtension('WEBGL_lose_context')?.loseContext();delete n.pal;back();layoutGrid();save();rebuildFor(F.node);updateDue()})}
   if(m==='rm')setTimeout(()=>{const at=k=>{const d=new Date();if(k==='1m')d.setTime(Date.now()+6e4);if(k==='1h')d.setTime(Date.now()+36e5);if(k==='eve'){d.setHours(19,0,0,0);if(d<new Date())d.setDate(d.getDate()+1)}if(k==='tm'){d.setDate(d.getDate()+1);d.setHours(9,0,0,0)}if(k==='wk'){d.setDate(d.getDate()+((8-d.getDay())%7||7));d.setHours(9,0,0,0)}return d};
-   showSheet(`<div style="font:500 22px Newsreader,serif">Remind me about “${esc(n.t)}”</div><div class="menu">${[['1m','In 1 minute'],['1h','In 1 hour'],['eve',dayKey(stamp(at('eve')))?'Tomorrow evening':'This evening'],['tm','Tomorrow morning'],['wk','Next Monday']].map(([k,l])=>`<button class="mi" data-r="${k}">${l}<span style="float:right;color:var(--mut);font-size:14px">${fmt(stamp(at(k)))}</span></button>`).join('')}${n.remind?'<button class="mi red" data-r="off">Turn reminder off</button>':''}</div>`);
-   pn.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r;hideSheet();if(k==='off'){n.remind=false}else{n.due=stamp(at(k));n.remind=true;n.fired=0}save();rebuildFor(F.node);updateDue();if(k!=='off')toast(`I'll remind you ${fmt(n.due)}`,'OK',()=>{})})},260);
+   showSheet(`<div style="font:500 22px Newsreader,serif">Remind me about “${esc(n.t)}”</div><div class="menu">${[['1m','In 1 minute'],['1h','In 1 hour'],['eve',dayKey(stamp(at('eve')))?'Tomorrow evening':'This evening'],['tm','Tomorrow morning'],['wk','Next Monday']].map(([k,l])=>`<button class="mi" data-r="${k}">${l}<span style="float:right;color:var(--mut);font-size:14px">${fmt(stamp(at(k)))}</span></button>`).join('')}${window.Capacitor?.isNativePlatform?.()?`<button class="mi" data-r="loc">${n.loc&&!n.loc.fired?`At a place: ${esc(placeName(n.loc.p))}`:'When I arrive at or leave a place…'}</button>`:''}${n.remind?'<button class="mi red" data-r="off">Turn reminder off</button>':''}</div>`);
+   pn.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r;if(k==='loc'){placeSheet(n);return}hideSheet();if(k==='off'){n.remind=false}else{n.due=stamp(at(k));n.remind=true;n.fired=0}save();rebuildFor(F.node);updateDue();if(k!=='off')toast(`I'll remind you ${fmt(n.due)}`,'OK',()=>{})})},260);
   if(m==='cl')clearDone(n);
   if(m==='star'){n.star=!n.star||undefined;save();toast(n.star?'Starred. Find it at the top of Search':'Star removed','OK',()=>{})}
   if(m==='fl'){n.flag=!n.flag||undefined;save();rebuildFor(F.node);navigator.vibrate?.(8)}
@@ -947,7 +947,7 @@ fab.onclick=()=>{const F=front();
 };
 // every item with the path to reach it
 let INBOX=[];try{INBOX=JSON.parse(localStorage.getItem('pn-inbox')||'[]')}catch(e){}
-const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}cloud.changed();syncInbox();snapSoon()};
+const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}cloud.changed();syncInbox();if(typeof snapSoon==='function')snapSoon()};
 // drops made with the Action Button or Siri while the app was closed land here, read the same way as typed text
 let DROPS_STATE='web';const dropsPlugin=()=>{const C=window.Capacitor;if(!C?.isNativePlatform?.())return null;if(C.Plugins?.Drops)return C.Plugins.Drops;if(C.nativePromise)return{take:()=>C.nativePromise('Drops','take',{})};return C.registerPlugin?C.registerPlugin('Drops'):null};
 async function takeDrops(){const C=window.Capacitor;if(!C?.isNativePlatform?.()){DROPS_STATE='not native';return}const P=dropsPlugin();if(!P){DROPS_STATE='step 1: no route to Drop (Capacitor has: '+Object.keys(C).join(',')+')';return}DROPS_STATE='step 2: asking the phone…';try{const {drops,link}=await Promise.race([P.take(),new Promise((_,j)=>setTimeout(()=>j(new Error('step 3: no answer after 4s')),4000))]);DROPS_STATE='ok:'+(drops?.length||0)+' at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(link==='add')setTimeout(()=>{if(!front())fab.onclick()},450);if(!drops?.length)return;let filed=0;
@@ -1100,7 +1100,7 @@ function updateDue(){let n=0,od=0,td=0,fl=0,fin=0;walkAwake(x=>{if(x.k)return;if
  if(best){const [x,p]=best,r=p[0],P=PALS[(r.pal??ROOTS.indexOf(r))%PALS.length],rgb=c=>`rgb(${c.map(v=>v*255|0)})`;nextEl.style.setProperty('--nlo',rgb(P[0]));nextEl.style.setProperty('--nhi',rgb(P[1]));
   nextEl.innerHTML=`<span class="nd"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18"/></svg></span><span style="min-width:0"><span class="nk">Next up</span><div class="nt"></div><div class="nw"></div></span><span class="ntm ${new Date(x.due)<new Date()?'late':''}">${fmt(x.due)}</span><span class="ns">${gridLine}</span>`;
   nextEl.querySelector('.nt').textContent=x.t;nextEl.querySelector('.nw').textContent=p.slice(0,-1).map(y=>y.t).join(' › ')}
- else nextEl.innerHTML=`<span class="nd" style="--nlo:#4f8a5b;--nhi:#7fb48a"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="nk">Next up</span><div class="nt">Nothing due</div></span><span></span><span class="ns">${gridLine}</span>`;[...roots].forEach(t=>t.dirty=true);document.getElementById('dueN').textContent=n||'';snapSoon(od,td)}
+ else nextEl.innerHTML=`<span class="nd" style="--nlo:#4f8a5b;--nhi:#7fb48a"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="nk">Next up</span><div class="nt">Nothing due</div></span><span></span><span class="ns">${gridLine}</span>`;[...roots].forEach(t=>t.dirty=true);document.getElementById('dueN').textContent=n||'';if(typeof snapSoon==='function')snapSoon(od,td)}
 // fly to any item: open its main square, then each list on the way, then light up the row
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function jumpTo(p){const own=!jumping;jumping=true;try{return await jumpTo2(p)}finally{if(own)jumping=false}}
@@ -1150,7 +1150,7 @@ let rT=0;
 
 
 // ---- widgets: send Next up and the Inbox count to the iPhone so the Home and Lock Screen widgets can show them ----
-let snapT=0,lastSnap='',sOd=0,sTd=0;
+var snapT=0,lastSnap='',sOd=0,sTd=0;
 function snapSoon(od,td){if(od!=null){sOd=od;sTd=td}clearTimeout(snapT);snapT=setTimeout(()=>pushSnap(sOd,sTd),800)}
 function pushSnap(od,td){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;const rgb=c=>'#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
  const list=[];walkAwake((x,p)=>{if(!x.k&&x.due&&!x.done)list.push([x,p])});list.sort((a,b)=>new Date(a[0].due)-new Date(b[0].due));
@@ -1166,8 +1166,38 @@ async function calFetch(ask){const C=window.Capacitor;if(!calOn||!C?.isNativePla
 const calDay=k=>CAL.filter(e=>{const a=dayStart(k),b=+a+864e5;return e.s<b&&e.e>+a});
 function calRows(k){return calDay(k).map(e=>`<div class="calr" style="--cc:${esc(e.c)}"><i></i><span>${esc(e.t)}</span><em>${e.all?'All day':new Date(e.s).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</em></div>`).join('')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&calOn)calFetch(false)});setTimeout(()=>calOn&&calFetch(false),2500);
+
+// ---- location reminders (iPhone app): saved places, and tasks that remind you when you arrive or leave ----
+let PLACES=[];try{PLACES=JSON.parse(localStorage.getItem('pn-places')||'[]')}catch(e){}
+const savePlaces=()=>{try{localStorage.setItem('pn-places',JSON.stringify(PLACES))}catch(e){}};
+const placeName=id=>PLACES.find(p=>p.id===id)?.name||'a place';
+var fenceT=0;function fenceSoon(){clearTimeout(fenceT);fenceT=setTimeout(syncFences,1500)}
+async function syncFences(){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;const list=[];let fresh=false;
+ walk((x,p)=>{if(x.k||x.done||!x.loc||x.loc.fired)return;const pl=PLACES.find(q=>q.id===x.loc.p);if(!pl)return;if(!x.nid){x.nid=1+Math.floor(Math.random()*9e7);fresh=true}
+  list.push({id:'pn-'+x.nid,lat:+pl.lat,lng:+pl.lng,r:150.5,on:x.loc.on==='leave'?'leave':'arrive',title:String(x.t),body:`${x.loc.on==='leave'?'Leaving':'You are at'} ${pl.name}`})});
+ if(fresh)try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}
+ try{const r=await Promise.race([C.nativePromise('Drops','fences',{list}),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),5000))]);let ch=false;
+  (r?.fired||[]).forEach(id=>walk(x=>{if(x.loc&&'pn-'+x.nid===id){x.loc.fired=1;ch=true}}));if(ch){try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}cloud.changed()}}catch(e){}}
+setTimeout(syncFences,2000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(syncFences,600)});
+function placeSheet(n){const set=(id,on)=>{n.loc={p:id,on};save();hideSheet();toast(`I'll remind you when you ${on==='leave'?'leave':'arrive at'} ${esc(placeName(id))}`,'OK',()=>{})};
+ showSheet(`<div style="font:500 22px Newsreader,serif">Remind me at a place</div><p class="note" style="margin:0">“${esc(n.t)}”</p>
+  <div class="menu">${PLACES.map(p=>`<div class="mi" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${esc(p.name)}</span><button class="go" data-a="${p.id}" style="padding:8px 14px">Arrive</button><button class="go" data-l="${p.id}" style="padding:8px 14px;background:none;color:#c8714f;border:1.5px solid #c8714f">Leave</button></div>`).join('')}
+  <button class="mi" id="plAdd">Add a place…</button>${n.loc?'<button class="mi red" id="plOff">Turn place reminder off</button>':''}</div>`);
+ pn.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>set(b.dataset.a,'arrive'));pn.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>set(b.dataset.l,'leave'));
+ pn.querySelector('#plOff')?.addEventListener('click',()=>{delete n.loc;save();hideSheet()});pn.querySelector('#plAdd').onclick=()=>addPlace(()=>placeSheet(n))}
+function addPlace(back){const C=window.Capacitor;let pick=null;
+ showSheet(`<div style="font:500 22px Newsreader,serif">Add a place</div><input type="text" id="plN" placeholder="Name, like Home or Office" enterkeyhint="done">
+  <button class="go" id="plHere">Use where I am now</button><div class="k" style="margin:0">Or find an address</div><div style="display:flex;gap:8px"><input type="text" id="plQ" placeholder="Address or place" enterkeyhint="search" style="flex:1"><button class="go" id="plF" style="padding:0 16px">Find</button></div><div class="menu" id="plR"></div><p class="note" id="plS" style="margin:0"></p><button class="go" id="plOk" disabled style="opacity:.5">Save place</button>`);
+ const st=t=>pn.querySelector('#plS').textContent=t,ready=()=>{const ok=pick&&pn.querySelector('#plN').value.trim();const b=pn.querySelector('#plOk');b.disabled=!ok;b.style.opacity=ok?1:.5};
+ pn.querySelector('#plN').oninput=ready;
+ pn.querySelector('#plHere').onclick=async()=>{st('Finding where you are…');try{const r=await C.nativePromise('Drops','here',{});if(!r?.ok){st(r?.status==='denied'?'Location is off for Paper Nest. Turn it on in iPhone Settings › Paper Nest › Location.':'Could not find your location. Try again outside or use an address.');return}pick={lat:r.lat,lng:r.lng};st('Got it: your current spot.');ready()}catch(e){st('Could not find your location.')}};
+ const find=async()=>{const q=pn.querySelector('#plQ').value.trim();if(!q)return;st('Searching…');try{const r=await C.nativePromise('Drops','geocode',{q});const L=r?.places||[];
+  pn.querySelector('#plR').innerHTML=L.map((p,i)=>`<button class="mi" data-g="${i}">${esc(p.name||q)}</button>`).join('');st(L.length?'Tap the right one.':'Nothing found. Try adding the city.');
+  pn.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const p=L[+b.dataset.g];pick={lat:p.lat,lng:p.lng};pn.querySelectorAll('[data-g]').forEach(x=>x.style.fontWeight=x===b?700:'');const nm=pn.querySelector('#plN');if(!nm.value.trim())nm.value=(p.name||'').split(',')[0];st('Picked: '+(p.name||q));ready()})}catch(e){st('Search failed. Check your connection.')}};
+ pn.querySelector('#plF').onclick=find;pn.querySelector('#plQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
+ pn.querySelector('#plOk').onclick=()=>{const name=pn.querySelector('#plN').value.trim();if(!pick||!name)return;PLACES.push({id:'p'+Date.now().toString(36),name,lat:pick.lat,lng:pick.lng});savePlaces();back()}}
 // ---- phone reminders: each timed task buzzes at its time, then again at +15, +30 and +60 min until it's done ----
-const NAGS=[0,15,30,60];let LN_STATE='web',schedT=0;
+const NAGS=[0,15,30,60];var LN_STATE='web',schedT=0;
 const LN=(m,o={})=>{const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return null;return C.nativePromise('LocalNotifications',m,o)};
 function schedSoon(){clearTimeout(schedT);schedT=setTimeout(schedNotifs,1200)}
 async function schedNotifs(){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;try{
