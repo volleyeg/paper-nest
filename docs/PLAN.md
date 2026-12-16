@@ -30,3 +30,4 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 Sync and an account (on an existing database), shared squares, location reminders, Apple Watch, and an email-in address.
 
 - BUILT (needs the Mac build): location reminders — saved places (current spot or address), Arrive/Leave per task, geofences that post the reminder even when the app is closed (max 20).
+- BUILT: shared squares — Share with someone (square or list menu) makes an invite link; members sign in with a Hero App account; changes sync every ~15 s (last edit wins per square). Tables paper_nest_squares + paper_nest_members, function pn_join. Not yet: creating an account in the app, live (instant) updates.
