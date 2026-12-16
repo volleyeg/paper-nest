@@ -14,14 +14,14 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 8. DONE: Type-to-move: "Move to…" by typing a square's name instead of dragging.
 
 ## Up next on the web
-- Redo the first-run tour so it shows how the app really works today: tap or pinch to open, tap the circle to finish, tap a task for details, hold to drag or for the menu, swipe a title to the next square, search to jump, typing @square and dates, and the back button.
+- DONE: Redo the first-run tour so it shows how the app really works today: tap or pinch to open, tap the circle to finish, tap a task for details, hold to drag or for the menu, swipe a title to the next square, search to jump, typing @square and dates, and the back button.
 
 ## Round 2 — iPhone shell (wrapped the same way as Vault)
 - DONE: the wrapper app loads the live link (npm run ios:phone on the Mac).
 - BUILT (needs Mac build): the Drop — Siri, Shortcuts and the Action Button add to the Inbox without opening the app.
 - DONE: sync to the Hero App database (table paper_nest, one private row per person); sign in from View.
 - A one-press voice "Drop" from the Lock Screen, Control Center, Action Button and Siri; it saves instantly and is sorted later.
-- Real notifications, including repeat-until-done reminders.
+- BUILT (needs the Mac rebuild): real notifications — buzz at the time, then +15/+30/+60 min until done; Done and Snooze buttons on the notification.
 - Widgets: Inbox count, Next up, and quick add.
 - Calendar: today's events in the week strip, and drag a task onto a time.
 - Share sheet into the Inbox.
