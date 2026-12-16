@@ -244,7 +244,7 @@ body.compact .ch .ml{display:none}body.compact .lab.ch{font-size:16px}
 .sq .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}.sq em,.sq .ic{flex:none}.sq small{flex:none;white-space:nowrap;font:500 14px var(--sans);opacity:.8}
 .ch.hole{color:var(--ink);text-shadow:none}
 .fsq,.frow{position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0}
-.flat .tile canvas{display:none}.flat .fsq{display:block;background:var(--fc);box-shadow:0 22px 40px -20px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.22)}
+.flat .tile canvas{display:none}.flat .fsq{z-index:0}.flat .swd,.flat .swk{z-index:1}.flat .frow,.flat .ghr{z-index:2}.flat .lab,.flat .peek,.flat .grip,.flat .addb{z-index:3}.flat .fsq{display:block;background:var(--fc);box-shadow:0 22px 40px -20px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.22)}
 .flat .frow{display:block;background:var(--fd);box-shadow:inset 0 2px 5px rgba(0,0,0,.16);transition:box-shadow .2s,filter .2s}.flat .frow.fl{background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}.flat .frow.fd{opacity:.55}
 .flat .frow.held{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 10px 20px -8px rgba(0,0,0,.5);filter:brightness(1.08)}
 .flat .acts,.flat .ch .md{display:none!important}
@@ -492,7 +492,7 @@ function draw(T,time){
  T.maxSc=Math.max(0,contentH-(Hf-86-12));T.sc=clamp(T.sc,0,T.maxSc);const scE=T.sc*ss(.85,1,c);
  const lf=clamp((shh-hd-12)/(Hf-98),0,1);
  g.uniform2f(U.VIEW,(H-top)*dpr,(H-bot)*dpr);
- const fadeAt=y=>ss(top,top+34,y)*ss(bot,bot-34,y);
+ const fadeAt=y=>ss(top,top+34,y)*ss(bot,bot-34,y),y0b=v=>v;
  const CH=new Float32Array(64),CR=new Float32Array(16),CO=new Float32Array(16),CW=new Float32Array(16),CT=new Float32Array(16),rows=[];let slot=0;
  const DOT=10,lane=RH*lf;
  const CD=new Float32Array(16);
@@ -500,18 +500,19 @@ function draw(T,time){
   const fw=sw-32,fx=sx+16,o=T.pos[i]??i,od=Math.min(o,7),os=Math.min(o,7);
   const x0=sx+26+(od%4)*17,y0=sy+shh-44+Math.floor(od/4)*17;
   const dragging=reo&&reo.T===T&&reo.i===i;let ty=top+(16+T.slot[i]*RH+fh/2)*lf-scE+T.pullY;const carry=dragging&&(reo.drop>=0||reo.y>bot+12);el.classList.toggle('carry',carry);T.acts[i].style.visibility=carry?'hidden':'';if(dragging)ty=carry?reo.y-70:clamp(reo.y-reo.off,top+fh/2,bot-fh/2);
-  const aY=ease(ss(.08+os*.02,.38+os*.02,c)),aX=ease(ss(.3+os*.015,.55+os*.015,c)),b=ease(ss(.5+os*.025,.86+os*.012,c));
+  let aY=ease(ss(.08+os*.02,.38+os*.02,c)),aX=ease(ss(.3+os*.015,.55+os*.015,c)),b=ease(ss(.5+os*.025,.86+os*.012,c)),fIn=1;
+  if(FLAT){if(c>.1){aY=aX=b=1;fIn=ss(.22+os*.03,.6+os*.03,c)*fadeAt(y0b(ty))}else fIn=1-ss(.02,.1,c)}
   const d=Math.min(lerp(DOT,14,aY),Math.max(6,lane-8));
   const lift=dragging?1:0,w=lerp(d,fw,b)+8*lift,h=Math.min(lerp(d,fh,b),Math.max(d,lane-10))+4*lift;
   const swx=T.swipe&&T.swipe.i===i?T.swipe.dx:0,hv=1-T.hid[i];
   const xl=lerp(x0-d/2,fx,aX)-4*lift+swx,y=lerp(y0,ty,aY),x=xl+w/2;
-  const vis=(T.hide===i?0:1)*(T.child?ss(.12,.3,c):1)*(o>7?ss(.15,.4,c):1),on=vis*hv*(dragging?1:lerp(1,fadeAt(y),ss(.6,1,c)));const k=on>.005&&y>top-40-30*(1-c)&&y<bot+40+H*(1-c)&&slot<16?slot++:-1;
+  const vis=(T.hide===i?0:1)*(T.child&&!FLAT?ss(.12,.3,c):1)*(o>7&&!FLAT?ss(.15,.4,c):1)*fIn,on=vis*hv*(dragging?1:FLAT&&c>.1?1:lerp(1,fadeAt(y),ss(.6,1,c)));const k=on>.005&&y>top-40-30*(1-c)&&y<bot+40+H*(1-c)&&slot<16?slot++:-1;
   if(k>=0){CT[k]=el.classList.contains('bump')?1:0;CD[k]=T.done[i];CH.set([x*dpr,(H-y)*dpr,w/2*dpr,h/2*dpr],k*4);CR[k]=Math.min(h/2,20)*dpr;CO[k]=on}
   if(k>=0)CW[k]=Math.sin(Math.PI*b)*1.6;
   if(FLAT){const fr=T.frows[i];if(fr){const vv=on*(k>=0?1:0);fr.style.opacity=vv;if(vv>.003){const L=swx?Math.max(xl,fx):xl,Rr=swx?Math.min(xl+w,fx+fw):xl+w;fr.style.transform=`translate(${L}px,${y-h/2}px)`;fr.style.width=Math.max(0,Rr-L)+'px';fr.style.height=h+'px';fr.style.borderRadius=Math.min(h/2,16)+'px'}}
    if(el.classList.contains('bump'))el.style.width=(fw-44)+'px'}else if(el.style.width)el.style.width=''
-  const ls=lerp(.35,1,b),op=ss(.35,.75,b)*(dragging?1:fadeAt(y))*(T.hide===i?0:1)*hv*(o>7?ss(.15,.4,c):1);el.style.transform=`translate(${xl+18*ls}px,${y-(el.classList.contains('hd')&&!compact?20:13)*ls}px) scale(${ls})`;el.style.opacity=op;el.style.maxWidth=(FLAT?Math.max(0,(el.classList.contains('bump')?fw-44:fw-40)-Math.max(0,swx)):fw-114)+'px';if(FLAT){const cl=Math.max(0,fx-(xl+18*ls))/ls;el.style.clipPath=cl>.5?`inset(0 0 0 ${cl}px)`:''}
-  const ac=T.acts[i];ac.style.transform=`translate(${fx+fw-88+4*lift+swx}px,${y-22}px)`;{const rr=Math.min(h/2,14)+'px';if(swx<0){const gw=Math.max(0,-swx-6),R=xl-swx+w;Object.assign(T.swd.style,{transform:`translate(${R-gw}px,${y-h/2}px)`,width:gw+'px',height:h+'px',borderRadius:rr,opacity:clamp(-swx/30,0,1)})}if(swx>0){const gw=Math.max(0,swx-6);Object.assign(T.swk.style,{transform:`translate(${xl-swx}px,${y-h/2}px)`,width:gw+'px',height:h+'px',borderRadius:rr,opacity:clamp(swx/30,0,1)});T.swk.classList.toggle('ok',swx>90)}}
+  const ls=lerp(.35,1,b),op=(FLAT?(c>.1?fIn:0):ss(.35,.75,b))*(dragging?1:fadeAt(y))*(T.hide===i?0:1)*hv*(o>7&&!FLAT?ss(.15,.4,c):1);el.style.transform=`translate(${xl+18*ls}px,${y-(el.classList.contains('hd')&&!compact?20:13)*ls}px) scale(${ls})`;el.style.opacity=op;el.style.maxWidth=(FLAT?Math.max(0,(el.classList.contains('bump')?fw-44:fw-40)-Math.max(0,swx)):fw-114)+'px';if(FLAT){const cl=Math.max(0,fx-(xl+18*ls))/ls;el.style.clipPath=cl>.5?`inset(0 0 0 ${cl}px)`:''}
+  const ac=T.acts[i];ac.style.transform=`translate(${fx+fw-88+4*lift+swx}px,${y-22}px)`;{const rr=Math.min(h/2,FLAT?16:14)+'px';if(FLAT&&swx){const S=swx<0?T.swd:T.swk,O=swx<0?T.swk:T.swd;O.style.opacity=0;Object.assign(S.style,{transform:`translate(${fx}px,${y-h/2}px)`,width:fw+'px',height:h+'px',borderRadius:rr,opacity:clamp(Math.abs(swx)/24,0,1)});T.swk.classList.toggle('ok',swx>90)}else if(swx<0){const gw=Math.max(0,-swx-6),R=xl-swx+w;Object.assign(T.swd.style,{transform:`translate(${R-gw}px,${y-h/2}px)`,width:gw+'px',height:h+'px',borderRadius:rr,opacity:clamp(-swx/30,0,1)})}if(!FLAT&&swx>0){const gw=Math.max(0,swx-6);Object.assign(T.swk.style,{transform:`translate(${xl-swx}px,${y-h/2}px)`,width:gw+'px',height:h+'px',borderRadius:rr,opacity:clamp(swx/30,0,1)});T.swk.classList.toggle('ok',swx>90)}}
   if(T.slot[i]<.5&&b>.9){const gy=ty-RH*lf,gh=Math.max(fh*lf,24),q=clamp(T.pullY/(RH*lf*.9),0,1);Object.assign(T.ghr.style,{transform:`translate(${fx}px,${gy-gh/2}px)`,width:fw+'px',height:gh+'px',borderRadius:Math.min(gh/2,14)+'px',opacity:q*fadeAt(Math.max(gy,top+34))})}ac.style.opacity=ss(.8,1,b)*op*(1-clamp(Math.abs(swx)/50,0,1));ac.style.pointerEvents=b>.95&&op>.5?'':'none';
   if(b>.9&&fadeAt(y)>.5&&hv>.5)rows.push({i,y,x0:fx,x1:fx+fw});
  });
