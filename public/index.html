@@ -691,9 +691,10 @@ function clearDone(n){const gone=[];(function w(x){const keep=x.k.map((y,j)=>[y,
  if(!gone.length){toast('Nothing finished to clear','OK',()=>{});return}save();fixHide();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue();
  toast(`Cleared finished tasks`,'Undo',()=>{gone.forEach(([x,k,o])=>{x.k=k;x.order=o});save();fixHide();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue()})}
 function rowMenu(F,i){const n=F.node.k[i];navigator.vibrate?.(15);
- showSheet(`<div style="font:500 22px Newsreader,serif">${esc(n.t)}</div><div class="menu">${[['ed','Edit details'],...(n.k?[['star',n.star?'Remove star':'Star'],['out','Pull out to the board'],['pp','Printable checklist'],['sh','Share as text'],['cl','Clear finished']]:[['rm','Remind me…'],['fl',n.flag?'Remove flag':'Flag']]),['top','Move to top'],['dup','Duplicate'],['del','Delete']].map(([k,l])=>`<button data-m="${k}" class="mi ${k==='del'?'red':''}">${l}</button>`).join('')}</div>`);
+ showSheet(`<div style="font:500 22px Newsreader,serif">${esc(n.t)}</div><div class="menu">${[['ed','Edit details'],...(n.k?[['star',n.star?'Remove star':'Star'],['out','Pull out to the board'],['pp','Printable checklist'],['sh','Share as text'],['cl','Clear finished']]:[['rm','Remind me…'],['fl',n.flag?'Remove flag':'Flag']]),['mv','Move to…'],['top','Move to top'],['dup','Duplicate'],['del','Delete']].map(([k,l])=>`<button data-m="${k}" class="mi ${k==='del'?'red':''}">${l}</button>`).join('')}</div>`);
  pn.querySelectorAll('.mi').forEach(b=>b.onclick=()=>{const m=b.dataset.m;hideSheet();
   if(m==='ed')setTimeout(()=>details(F,i),260);
+  if(m==='mv')setTimeout(()=>moveSheet(F,i),260);
   if(m==='del')deleteItem(F,i);
   if(m==='sh')shareList(n);
   if(m==='pp')setTimeout(()=>openPaper(n),260);
@@ -753,6 +754,17 @@ function details(F,i){const n=F.node.k[i];
   save();replaceTile(F);updateDue()};
  pn.querySelector('#ddel').onclick=()=>{hideSheet();deleteItem(F,i)};
 }
+// move by typing where it goes: starred and recent first, then any square by a few letters
+function moveSheet(F,i){const n=F.node.k[i];if(!n)return;
+ const ok=([x])=>x!==F.node&&x!==n&&!(n.k&&(()=>{let inside=false;(function w(y){y.k.forEach(z=>{if(z===x)inside=true;else if(z.k)w(z)})})(n);return inside})());
+ showSheet(`<h3>Move to…</h3><div class="k" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n.t)}</div><input type="search" id="mq" placeholder="Type a square's name" autocomplete="off" enterkeyhint="go"><div class="list" id="mres"></div>`);
+ const q=pn.querySelector('#mq'),res=pn.querySelector('#mres');let hits=[];
+ const run=()=>{const v=q.value.trim();if(v)hits=squareHits(v).filter(ok);else{const st=[];walk((x,p)=>{if(x.k&&x.star)st.push([x,p])});const seen=new Set();hits=[...st,...byId(RECENT),...roots.map(t=>[t.node,[t.node]])].filter(r=>ok(r)&&!seen.has(r[0])&&seen.add(r[0])).slice(0,7)}
+  res.innerHTML=hits.length?hits.map(sqRow).join(''):'<p class="note" style="color:var(--mut)">No square by that name.</p>';
+  res.querySelectorAll('.jst').forEach(x=>x.remove());res.querySelectorAll('.jr').forEach(b=>b.onclick=()=>go(hits[+b.dataset.s]))};
+ const go=([dest,dp])=>{hideSheet();const from=F.node,back=takeOut(from,i);learn(dest,n.t);pushTo(dest,n);save();rebuildFor(from);rebuildFor(dest);updateDue();navigator.vibrate?.(10);
+  toast(`Moved to ${esc(dest.t)}`,'Show',()=>jumpTo([...dp,n]),'Undo',()=>{const j=dest.k.indexOf(n);if(j<0)return;takeOut(dest,j);back();save();rebuildFor(dest);rebuildFor(from);updateDue()})};
+ q.oninput=run;q.onkeydown=e=>{if(e.key==='Enter'&&hits.length){e.preventDefault();go(hits[0])}};run();setTimeout(()=>q.focus(),80)}
 // remove item i from a list, keeping the order straight; returns a function that puts it back
 function takeOut(node,i){const item=node.k[i],order=[...(node.order||node.k.map((_,j)=>j))],at=order.indexOf(i);
  node.k.splice(i,1);node.order=order.filter(j=>j!==i).map(j=>j>i?j-1:j);
@@ -1176,7 +1188,7 @@ function tap(e){
 }
 addEventListener('resize',()=>{layoutGrid();live().forEach(t=>t.dirty=true)});
 updateDue();requestAnimationFrame(frame);
-window.__liq={box:()=>{const b=front()?.box;return b&&[b.sx,b.sy,b.sw,b.top]},hist:()=>[hi,HIST.map(p=>p.map(x=>x.t.slice(0,8)).join(">")),!!lvAnim,jumping,railDragging,chain.map(t=>[+t.p.toFixed(4),t.target])],v:()=>railV(),dbg:()=>[backK,chain.map(t=>[t.node.t,+t.p.toFixed(2),t.target])],cam:()=>cam,pis:()=>roots.map(t=>[t.node.t,t.pi,t.node.pal]),data:()=>ROOTS,persist:()=>save(),get squares(){return roots.map(t=>{const B=bbox(t);return [t.node.t,...toScreen(B.sx+B.sw/2,B.sy+B.shh/2),Math.round(t.box.sw),Math.round(t.box.shh)]})},close:()=>closeFront(),get rows(){return front()?.box?.rows.map(r=>[r.i,Math.round(r.y),front().node.k[r.i].t,Math.round(r.x1)])},get depth(){return chain.length},get p(){return front()?.p},tapAt:(x,y)=>tap({clientX:x,clientY:y,target:document.body}),jump:n=>{let pp;walk((x,p)=>{if(x.t===n)pp=p});return jumpTo(pp)}};
+window.__liq={menu:t=>rowMenu(front(),front().node.k.findIndex(x=>x.t===t)),box:()=>{const b=front()?.box;return b&&[b.sx,b.sy,b.sw,b.top]},hist:()=>[hi,HIST.map(p=>p.map(x=>x.t.slice(0,8)).join(">")),!!lvAnim,jumping,railDragging,chain.map(t=>[+t.p.toFixed(4),t.target])],v:()=>railV(),dbg:()=>[backK,chain.map(t=>[t.node.t,+t.p.toFixed(2),t.target])],cam:()=>cam,pis:()=>roots.map(t=>[t.node.t,t.pi,t.node.pal]),data:()=>ROOTS,persist:()=>save(),get squares(){return roots.map(t=>{const B=bbox(t);return [t.node.t,...toScreen(B.sx+B.sw/2,B.sy+B.shh/2),Math.round(t.box.sw),Math.round(t.box.shh)]})},close:()=>closeFront(),get rows(){return front()?.box?.rows.map(r=>[r.i,Math.round(r.y),front().node.k[r.i].t,Math.round(r.x1)])},get depth(){return chain.length},get p(){return front()?.p},tapAt:(x,y)=>tap({clientX:x,clientY:y,target:document.body}),jump:n=>{let pp;walk((x,p)=>{if(x.t===n)pp=p});return jumpTo(pp)}};
 }
 </script>
 </body>

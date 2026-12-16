@@ -11,7 +11,7 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 5. DONE: A "you are here" depth label, plus back/forward history kept apart from the fan.
 6. DONE: Sibling swipe: swipe the open square's header to move to the next or previous square at the same level.
 7. DONE (badges; text peek left out, too crowded): Clues on squares: counts, due badges and a peek at the top items.
-8. Type-to-move: "Move to…" by typing a square's name instead of dragging.
+8. DONE: Type-to-move: "Move to…" by typing a square's name instead of dragging.
 
 ## Round 2 — iPhone shell (wrapped the same way as Vault)
 - A one-press voice "Drop" from the Lock Screen, Control Center, Action Button and Siri; it saves instantly and is sorted later.
