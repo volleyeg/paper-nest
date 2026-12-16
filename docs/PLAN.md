@@ -1,0 +1,24 @@
+# Paper Nest — the plan
+
+The core idea is speed. Press one button, say it, and close the app. Get anywhere in seconds, and always know where you are, even 40 levels deep.
+Rulings: keep the 3D fan of levels; one experience on every device; every panel must look beautiful in light and dark.
+
+## Round 1 — web (no native needed)
+1. Typed dates: "call printer tomorrow 9am @Work" sets the date, time, repeat and square.
+2. Inbox suggestions: up to three suggested squares as coloured chips; one tap files the item, and it learns from past filing.
+3. Jump-to search: type a few letters to find any square by name and path, then glide straight to it.
+4. Stars and recents: one tap back to the places you use most.
+5. A "you are here" depth label, plus back/forward history kept apart from the fan.
+6. Sibling swipe: swipe the open square's header to move to the next or previous square at the same level.
+7. Clues on squares: counts, due badges and a peek at the top items.
+8. Type-to-move: "Move to…" by typing a square's name instead of dragging.
+
+## Round 2 — iPhone shell (wrapped the same way as Vault)
+- A one-press voice "Drop" from the Lock Screen, Control Center, Action Button and Siri; it saves instantly and is sorted later.
+- Real notifications, including repeat-until-done reminders.
+- Widgets: Inbox count, Next up, and quick add.
+- Calendar: today's events in the week strip, and drag a task onto a time.
+- Share sheet into the Inbox.
+
+## Later
+Sync and an account (on an existing database), shared squares, location reminders, Apple Watch, and an email-in address.
