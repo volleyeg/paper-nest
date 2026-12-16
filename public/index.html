@@ -100,6 +100,10 @@ body.open #inbox{opacity:0;pointer-events:none;transform:translateY(12px)}
 #sheet .ibs{display:flex;gap:6px;flex-wrap:wrap}
 #sheet .ibs button{border:0;border-radius:12px;min-height:36px;padding:6px 12px;font:500 14px Newsreader,Georgia,serif;color:#fff8f1;background:linear-gradient(150deg,var(--h),var(--l));box-shadow:0 1px 0 rgba(255,255,255,.25) inset;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sheet .ibs button:active{transform:scale(.95)}
+#sheet .ibk{margin:2px 0 -2px;font:600 11px var(--sans);letter-spacing:.04em;color:var(--mut)}
+#sheet .ibl{grid-template-columns:minmax(0,1fr)}#sheet .ibi{min-width:0}#sheet .ibg{min-width:0}#sheet .ibg button{min-height:42px;font-size:16px;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet .ibg button small{font:500 12px var(--sans);opacity:.85}
+#sheet .ibg button.top{box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 0 0 2px light-dark(#fff,#2a201a),0 0 0 3.5px var(--h)}
+#sheet .ibm button{min-height:30px;font-size:13px;padding:4px 10px;opacity:.85}
 #sheet hr{border:0;border-top:1px solid light-dark(#efe4d9,#3a2d25);margin:6px 0;width:100%}
 #sheet .plh{border-radius:22px;padding:14px 16px;color:#fff8f1;background:radial-gradient(120% 100% at 15% 0%,rgba(255,255,255,.2),transparent 60%),linear-gradient(155deg,var(--h),var(--l));display:grid;gap:4px}
 #sheet .plh span{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;opacity:.8}#sheet .plh b{font:500 26px/1.1 Newsreader,Georgia,serif;overflow-wrap:anywhere}
@@ -762,6 +766,25 @@ function parseWhen(text){let t=' '+String(text).replace(/\s+/g,' ')+' ',d=null,h
  const out={title,dest,flag,tags:tags.length?tags:undefined,repeat,days};
  if(d){if(h===null){h=9;mi=0;if(+d===+day0()&&now.getHours()>=9){h=now.getHours()+1}}d.setHours(h,mi,0,0);out.due=stamp(d);out.remind=timed||undefined}
  return out}
+// where does this belong? scores every list by the words it shares with the item:
+// the list's own name, the names above it, what is already inside it, and what you filed there before.
+// rare words count for more than common ones, so no word list is needed.
+const stem=w=>w.length>5&&w.endsWith('ing')?w.slice(0,-3):w.length>4&&w.endsWith('es')?w.slice(0,-2):w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w.length>4&&w.endsWith('ed')?w.slice(0,-2):w;
+const words=t=>(String(t).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>1).map(stem);
+function suggestFor(text,n=3){const q=[...new Set(words(text))];if(!q.length)return [];const L=allLists().filter(([x,p])=>!asleep(p[0]));
+ const bags=L.map(([x,p])=>{const b=new Map(),add=(w,k)=>b.set(w,(b.get(w)||0)+k);
+  words(x.t).forEach(w=>add(w,4));p.slice(0,-1).forEach(y=>words(y.t).forEach(w=>add(w,1)));
+  x.k.forEach(c=>{if(!c.done)words(c.t).forEach(w=>add(w,1))});Object.entries(x.lw||{}).forEach(([w,k])=>add(w,2*k));return b});
+ const df=new Map();bags.forEach(b=>b.forEach((_,w)=>df.set(w,(df.get(w)||0)+1)));
+ // short words carry little meaning, so each word counts by its length as well as its rarity
+ // how ordinary a word is across every item you have: words in lots of items ("the", "for") say little about where a thing goes
+ const idf=new Map();let N=0;walk(x=>{N++;new Set(words(x.t)).forEach(w=>idf.set(w,(idf.get(w)||0)+1))});
+ const wt=w=>Math.max(0,Math.log((N+1)/((idf.get(w)||0)+1))-1)*Math.log(1+L.length/(df.get(w)||1));
+ const near=(w,b)=>{if(b.has(w))return b.get(w);let v=0;if(w.length>=4)b.forEach((k,x)=>{if(x.length>=4&&(x.startsWith(w)||w.startsWith(x)))v=Math.max(v,k*.6)});return v};
+ return L.map(([x,p],i)=>{const b=bags[i];let sc=0,size=0;b.forEach(k=>size+=k);q.forEach(w=>{const f=near(w,b);if(f)sc+=f*wt(w)*Math.min(1,Math.max(.15,(w.length-2)/5))});return [x,p,sc/(1+Math.log(1+size))]})
+  .filter(r=>r[2]>=1).sort((a,b)=>b[2]-a[2]).filter((r,i,A)=>r[2]>=A[0][2]*.3).slice(0,n)}
+// filing teaches the list the item's words
+function learn(node,text){const lw=node.lw=node.lw||{};words(text).forEach(w=>lw[w]=(lw[w]||0)+1);const e=Object.entries(lw);if(e.length>80){e.sort((a,b)=>b[1]-a[1]);node.lw=Object.fromEntries(e.slice(0,80))}}
 // the preview under an add box: one chip per thing it understood
 function parseChips(r){const ch=[];const c=(txt,st='')=>`<span class="pch"${st?` style="${st}"`:''}>${esc(txt)}</span>`;
  if(r.dest){const root=r.dest[1][0],P=PALS[(root.pal??ROOTS.indexOf(root))%PALS.length],rgb=v=>`rgb(${v.map(q=>q*255|0)})`;ch.push(c(r.dest[1].map(x=>x.t).join(' › '),`background:linear-gradient(135deg,${rgb(P[1])},${rgb(P[0])});color:#fff`))}
@@ -785,7 +808,7 @@ fab.onclick=()=>{const F=front();
     const old=localStorage.getItem('pn-data');localStorage.setItem('pn-data',JSON.stringify(r));localStorage.setItem('pn-undo',old||'');location.reload()}catch(e){toast('That file is not a Paper Nest backup','OK',()=>{})}};
   {const cap=pn.querySelector('#cap'),capp=pn.querySelector('#capp');cap.oninput=()=>{capp.innerHTML=cap.value.trim()?parseChips(parseWhen(cap.value)):''};
    const go=()=>{const t=cap.value.replace(/\s+/g,' ').trim();if(!t)return;const r=parseWhen(t);hideSheet();chime(1);
-    if(r.dest){const to=r.dest[0];pushTo(to,itemFrom(r));save();rebuildFor(to);updateDue();toast('Added to '+to.t,'OK',()=>{});return}
+    if(r.dest){const to=r.dest[0];learn(to,r.title);pushTo(to,itemFrom(r));save();rebuildFor(to);updateDue();toast('Added to '+to.t,'OK',()=>{});return}
     INBOX.unshift({...itemFrom(r),at:Date.now()});saveInbox();updateDue();toast('Added to Inbox','Open',openInbox)};cap.onkeydown=e=>{if(e.key==='Enter')go()};pn.querySelector('#capok').onclick=go;setTimeout(()=>cap.focus(),80)}
   if(full)return;
   pn.querySelector('#aok').onclick=()=>{const t=pn.querySelector('#an').value.trim();if(!t)return;const node={t,k:[]};ROOTS.push(node);node.pal=ROOTS.length-1;const T=makeTile(node,null,node.pal);roots.push(T);layoutGrid();save();hideSheet()};return}
@@ -802,24 +825,25 @@ fab.onclick=()=>{const F=front();
  pn.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;pn.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));inp.oninput()});
  setTimeout(()=>inp.focus(),80);
  const done=()=>{const raw=inp.value.trim();if(!raw)return;const r=kind==='list'?{title:raw}:parseWhen(raw);
-  const to=r.dest&&r.dest[0]!==F.node?r.dest[0]:null;pushTo(to||F.node,kind==='list'?{t:raw,k:[]}:itemFrom(r));save();hideSheet();
+  const to=r.dest&&r.dest[0]!==F.node?r.dest[0]:null;if(r.dest)learn(r.dest[0],r.title);pushTo(to||F.node,kind==='list'?{t:raw,k:[]}:itemFrom(r));save();hideSheet();
   if(to){rebuildFor(to);updateDue();chime(1);toast('Added to '+to.t,'OK',()=>{});return}
   const N=replaceTile(F);N.sc=N.maxSc+999;updateDue();setTimeout(()=>{const l=N.labs.at(-1);l.classList.add('flash')},350)};
  pn.querySelector('#aok').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter')done()};
 };
 // every item with the path to reach it
 let INBOX=[];try{INBOX=JSON.parse(localStorage.getItem('pn-inbox')||'[]')}catch(e){}
-const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX))}catch(e){}syncInbox()};
+const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}syncInbox()};
 function syncInbox(){const b=document.getElementById('inbox');b.querySelector('b').textContent=INBOX.length;b.classList.toggle('has',INBOX.length>0)}
 function openInbox(){const rgb=c=>`rgb(${c.map(v=>v*255|0)})`;
  showSheet(`<h3>Inbox</h3><div class="k">${INBOX.length?'Tap a square to sort each one in':'Nothing waiting. Ideas you jot down land here.'}</div>
-  <div class="ibl">${INBOX.map((x,j)=>`<div class="ibi" data-j="${j}"><div class="ibt"><span></span><button class="ibx" aria-label="Delete"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8"/></svg></button></div><div class="ibs">${ROOTS.map((r,k)=>{const P=PALS[(r.pal??k)%PALS.length];return `<button data-r="${k}" style="--l:${rgb(P[0])};--h:${rgb(P[1])}"></button>`}).join('')}</div></div>`).join('')}</div>
+  <div class="ibl">${INBOX.map((x,j)=>`<div class="ibi" data-j="${j}"><div class="ibt"><span></span><button class="ibx" aria-label="Delete"><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8"/></svg></button></div>${(()=>{const sg=suggestFor(x.t);x._sg=sg;return sg.length?`<div class="k ibk">Best fit</div><div class="ibs ibg">${sg.map(([n,p],q)=>{const P=PALS[(p[0].pal??ROOTS.indexOf(p[0]))%PALS.length];return `<button data-g="${q}" class="${q?'':'top'}" style="--l:${rgb(P[0])};--h:${rgb(P[1])}"></button>`}).join('')}</div><div class="k ibk">Or a main square</div>`:''})()}<div class="ibs ${(x._sg||[]).length?'ibm':''}">${ROOTS.map((r,k)=>{const P=PALS[(r.pal??k)%PALS.length];return `<button data-r="${k}" style="--l:${rgb(P[0])};--h:${rgb(P[1])}"></button>`}).join('')}</div></div>`).join('')}</div>
   <div style="display:flex;gap:8px"><input type="text" id="ibn" placeholder="Jot something down" autocomplete="off" enterkeyhint="done"><button class="go" id="ibok" style="flex:none;padding:0 18px">Add</button></div>`);
- pn.querySelectorAll('.ibi').forEach(el=>{const j=+el.dataset.j;el.querySelector('.ibt span').textContent=INBOX[j].t;el.querySelectorAll('.ibs button').forEach(b=>b.textContent=ROOTS[+b.dataset.r].t);
+ pn.querySelectorAll('.ibi').forEach(el=>{const j=+el.dataset.j;el.querySelector('.ibt span').textContent=INBOX[j].t;const sg=INBOX[j]._sg||[];el.querySelectorAll('[data-r]').forEach(b=>b.textContent=ROOTS[+b.dataset.r].t);
+  el.querySelectorAll('[data-g]').forEach(b=>{const p=sg[+b.dataset.g][1];b.innerHTML=(p.length>2?'<small>'+esc(p.at(-2).t)+' › </small>':p.length===2?'<small>'+esc(p[0].t)+' › </small>':'')+esc(p.at(-1).t)});
   el.querySelector('.ibx').onclick=()=>{const it=INBOX.splice(j,1)[0];saveInbox();openInbox();toast('Deleted from Inbox','Undo',()=>{INBOX.splice(j,0,it);saveInbox();if(sheet.classList.contains('on'))openInbox()})};
-  el.querySelectorAll('.ibs button').forEach(b=>b.onclick=()=>{const r=ROOTS[+b.dataset.r];
-   const it=INBOX.splice(j,1)[0],{at,...n}=it;pushTo(r,n);save();saveInbox();rebuildFor(r);updateDue();chime(1);el.classList.add('gone');setTimeout(()=>{if(sheet.classList.contains('on'))openInbox()},260)})});
- const inp=pn.querySelector('#ibn'),add=()=>{const t=inp.value.replace(/\s+/g,' ').trim();if(!t)return;const r=parseWhen(t);if(r.dest){pushTo(r.dest[0],itemFrom(r));save();rebuildFor(r.dest[0]);updateDue();chime(1);toast('Added to '+r.dest[0].t,'OK',()=>{})}else INBOX.unshift({...itemFrom(r),at:Date.now()});saveInbox();openInbox();setTimeout(()=>pn.querySelector('#ibn')?.focus(),60)};
+  el.querySelectorAll('.ibs button').forEach(b=>b.onclick=()=>{const r=b.dataset.g!==undefined?sg[+b.dataset.g][0]:ROOTS[+b.dataset.r];
+   const it=INBOX.splice(j,1)[0],{at,_sg,...n}=it;learn(r,n.t);pushTo(r,n);save();saveInbox();rebuildFor(r);updateDue();chime(1);el.classList.add('gone');setTimeout(()=>{if(sheet.classList.contains('on'))openInbox()},260)})});
+ const inp=pn.querySelector('#ibn'),add=()=>{const t=inp.value.replace(/\s+/g,' ').trim();if(!t)return;const r=parseWhen(t);if(r.dest){learn(r.dest[0],r.title);pushTo(r.dest[0],itemFrom(r));save();rebuildFor(r.dest[0]);updateDue();chime(1);toast('Added to '+r.dest[0].t,'OK',()=>{})}else INBOX.unshift({...itemFrom(r),at:Date.now()});saveInbox();openInbox();setTimeout(()=>pn.querySelector('#ibn')?.focus(),60)};
  inp.onkeydown=e=>{if(e.key==='Enter')add()};pn.querySelector('#ibok').onclick=add}
 const asleep=r=>!!(r&&r.snooze&&r.snooze>Date.now());
 function walkAwake(cb){walk((x,p)=>{if(!asleep(p[0]))cb(x,p)})}
