@@ -924,6 +924,11 @@ fab.onclick=()=>{const F=front();
 // every item with the path to reach it
 let INBOX=[];try{INBOX=JSON.parse(localStorage.getItem('pn-inbox')||'[]')}catch(e){}
 const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}cloud.changed();syncInbox()};
+// drops made with the Action Button or Siri while the app was closed land here, read the same way as typed text
+async function takeDrops(){const P=window.Capacitor?.Plugins?.Drops;if(!P)return;try{const {drops}=await P.take();if(!drops?.length)return;let filed=0;
+ drops.forEach(d=>{const r=parseWhen(d.t);if(r.dest){learn(r.dest[0],r.title);pushTo(r.dest[0],itemFrom(r));rebuildFor(r.dest[0]);filed++}else INBOX.unshift({...itemFrom(r),at:d.at||Date.now()})});
+ if(filed)save();saveInbox();updateDue();chime(1);const n=drops.length-filed;toast(n?`${n} drop${n>1?'s':''} in your Inbox`:`${filed} drop${filed>1?'s':''} filed`,n?'Open':'OK',n?openInbox:()=>{})}catch(e){}}
+setTimeout(takeDrops,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(takeDrops,300)});
 function syncInbox(){const b=document.getElementById('inbox');b.querySelector('b').textContent=INBOX.length;b.classList.toggle('has',INBOX.length>0)}
 function openInbox(){const rgb=c=>`rgb(${c.map(v=>v*255|0)})`;
  showSheet(`<h3>Inbox</h3><div class="k">${INBOX.length?'Tap a square to sort each one in':'Nothing waiting. Ideas you jot down land here.'}</div>
