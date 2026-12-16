@@ -18,6 +18,7 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 
 ## Round 2 — iPhone shell (wrapped the same way as Vault)
 - DONE: the wrapper app loads the live link (npm run ios:phone on the Mac).
+- DONE: sync to the Hero App database (table paper_nest, one private row per person); sign in from View.
 - A one-press voice "Drop" from the Lock Screen, Control Center, Action Button and Siri; it saves instantly and is sorted later.
 - Real notifications, including repeat-until-done reminders.
 - Widgets: Inbox count, Next up, and quick add.

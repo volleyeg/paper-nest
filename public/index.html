@@ -298,7 +298,7 @@ body.moving #fab{opacity:0;pointer-events:none}
 #sheet .it b{font-weight:500;font-size:18px;display:block}#sheet .it small{font:12.5px var(--sans);color:var(--mut)}
 #sheet .it .w{flex:1;min-width:0}#sheet .it .dt{font:600 12px var(--sans);color:#c8714f;white-space:nowrap}#sheet .it .dt.late{color:#fff;background:#c8714f;border-radius:99px;padding:3px 8px}
 #sheet h4{margin:10px 0 2px;font:600 13px var(--sans);color:var(--mut)}#sheet h4.late{color:#c8714f}
-#sheet input[type=search],#sheet input[type=text]{font:16px var(--sans);padding:12px 14px;border-radius:14px;border:1px solid light-dark(#e6d8cb,#4a3a30);background:light-dark(#fff,#211913);color:var(--ink);min-height:48px;width:100%}
+#sheet input[type=search],#sheet input[type=text],#sheet input[type=email],#sheet input[type=password]{font:16px var(--sans);padding:12px 14px;border-radius:14px;border:1px solid light-dark(#e6d8cb,#4a3a30);background:light-dark(#fff,#211913);color:var(--ink);min-height:48px;width:100%}
 #sheet .seg{display:grid;grid-template-columns:1fr 1fr;background:light-dark(#efe4da,#211913);border-radius:14px;padding:4px}
 #sheet .seg button{font:500 15px var(--sans);padding:10px;border-radius:11px;border:0;background:none;color:var(--mut);min-height:44px}#sheet .seg button.on{background:light-dark(#fff,#3a2e26);color:#c8714f}
 #sheet .note{font:13px var(--sans);color:#c8714f}
@@ -373,7 +373,31 @@ try{if(localStorage.getItem('pn-long')!=='1'){const add=(rootName,item)=>{const 
  add('Goals',{t:'Read one book a month, alternating fiction and non-fiction, and keep short notes on each'});
  localStorage.setItem('pn-data',JSON.stringify(ROOTS));localStorage.setItem('pn-long','1')}}catch(e){}
 try{if(localStorage.getItem('pn-v')!=='2'){(function w(n){n.forEach(x=>{if(x.k)w(x.k);else if(x.t==='Stretch break'){const d=new Date(Date.now()+60e3);x.due=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;x.remind=true;x.done=false;delete x.fired}})})(ROOTS);localStorage.setItem('pn-v','2')}}catch(e){}
-const save=()=>{try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}};
+const save=()=>{try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}cloud.changed()};
+// ---- cloud: one private row per person in the Hero App database; the phone keeps working offline and catches up ----
+const cloud=(()=>{const URL='https://twofmetwoiawuswhjdml.supabase.co',KEY='sb_publishable_6wNZy8jZn2NzMLaQ0GJmCA_oIYir3Cq';
+ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+ let ses=null;try{ses=JSON.parse(ls('pn-auth')||'null')}catch(e){}
+ let timer=0,busy=false,status=ses?'idle':'off',last=+(ls('pn-synced')||0);
+ const stamp=()=>ls('pn-mod',String(Date.now()));
+ const auth=async(body,grant)=>{const r=await fetch(`${URL}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Sign-in failed');ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60e3,uid:j.user?.id,email:j.user?.email};ls('pn-auth',JSON.stringify(ses));return ses};
+ const token=async()=>{if(!ses)throw new Error('signed out');if(Date.now()>ses.exp)await auth({refresh_token:ses.rt},'refresh_token');return ses.at};
+ const rest=async(path,opt={})=>{const at=await token();const r=await fetch(`${URL}/rest/v1/${path}`,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error('Sync failed ('+r.status+')');return r.status===204?null:r.json().catch(()=>null)};
+ const pack=()=>({v:1,roots:ROOTS,inbox:JSON.parse(ls('pn-inbox')||'[]'),recent:JSON.parse(ls('pn-recent')||'[]'),mod:+(ls('pn-mod')||0)});
+ const push=async()=>{if(!ses||busy)return;busy=true;try{const d=pack();await rest('paper_nest',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ses.uid,data:d,updated_at:new Date(d.mod||Date.now()).toISOString()})});last=Date.now();ls('pn-synced',String(last));ls('pn-dirty',null);status='ok'}catch(e){status='err'}finally{busy=false;tell()}};
+ // newest copy wins: if the saved one is newer than this phone's last change, it replaces what is here
+ const pull=async(first)=>{if(!ses)return;try{const rows=await rest(`paper_nest?select=data,updated_at&user_id=eq.${ses.uid}`);const row=rows?.[0];const mine=+(ls('pn-mod')||0);
+  if(!row){await push();return}const theirs=new Date(row.updated_at).getTime();
+  if(theirs>mine+500&&!(ls('pn-dirty')&&mine>theirs)){const d=row.data;ls('pn-data',JSON.stringify(d.roots));ls('pn-inbox',JSON.stringify(d.inbox||[]));ls('pn-recent',JSON.stringify(d.recent||[]));ls('pn-mod',String(theirs));ls('pn-synced',String(Date.now()));location.reload();return}
+  if(mine>theirs+500||ls('pn-dirty'))await push();else{status='ok';last=Date.now();ls('pn-synced',String(last));tell()}}catch(e){status='err';tell()}};
+ const listeners=new Set(),tell=()=>listeners.forEach(f=>f());
+ addEventListener('online',()=>ses&&push());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+ setTimeout(()=>pull(true),1200);
+ return {changed(){stamp();if(!ses)return;ls('pn-dirty','1');clearTimeout(timer);timer=setTimeout(push,1500)},
+  async signIn(email,password){await auth({email,password},'password');status='idle';await pull(true);tell()},
+  signOut(){ses=null;ls('pn-auth',null);ls('pn-synced',null);status='off';tell()},
+  get email(){return ses?.email},get status(){return status},get last(){return last},on(f){listeners.add(f);return()=>listeners.delete(f)}}})();
 const count=n=>n.k?n.k.reduce((a,x)=>a+count(x),0):(n.done?0:1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -899,7 +923,7 @@ fab.onclick=()=>{const F=front();
 };
 // every item with the path to reach it
 let INBOX=[];try{INBOX=JSON.parse(localStorage.getItem('pn-inbox')||'[]')}catch(e){}
-const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}syncInbox()};
+const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}cloud.changed();syncInbox()};
 function syncInbox(){const b=document.getElementById('inbox');b.querySelector('b').textContent=INBOX.length;b.classList.toggle('has',INBOX.length>0)}
 function openInbox(){const rgb=c=>`rgb(${c.map(v=>v*255|0)})`;
  showSheet(`<h3>Inbox</h3><div class="k">${INBOX.length?'Tap a square to sort each one in':'Nothing waiting. Ideas you jot down land here.'}</div>
@@ -995,7 +1019,8 @@ bTheme.onclick=()=>{setTheme({auto:'light',light:'dark',dark:'auto'}[theme]);toa
 function setFocus(on){focus=on;try{localStorage.setItem('pn-focus',on?'1':'0')}catch(x){}document.body.classList.toggle('focus',on);document.getElementById('focusPill').classList.toggle('on',on);live().forEach(relayout);syncHide?.();navigator.vibrate?.(6)}
 document.getElementById('focusOff').onclick=()=>setFocus(false);document.body.classList.toggle('focus',focus);document.getElementById('focusPill').classList.toggle('on',focus);
 const bHide=document.getElementById('bHide');const syncHide=()=>{bHide.classList.toggle('on',hideDone||compact||focus);document.body.classList.toggle('compact',compact)};syncHide();
-bHide.onclick=()=>{showSheet(`<h3>View</h3><div class="tgl"><span>Hide finished tasks<small>Finished tasks fade out of their squares</small></span><button class="sw2 ${hideDone?'on':''}" id="vh" aria-label="Hide finished tasks"></button></div><div class="tgl"><span>Focus on today<small>Squares show only today, overdue and flagged tasks</small></span><button class="sw2 ${focus?'on':''}" id="vf" aria-label="Focus on today"></button></div><div class="tgl"><span>Sounds<small>A soft chime when you finish something</small></span><button class="sw2 ${sounds?'on':''}" id="vs" aria-label="Sounds"></button></div><div class="tgl"><span>Compact rows<small>Smaller rows so more fit in each square</small></span><button class="sw2 ${compact?'on':''}" id="vc" aria-label="Compact rows"></button></div><div class="tgl"><span>Liquid look<small>The older wobbly glass style, kept for comparison</small></span><button class="sw2 ${FLAT?'':'on'}" id="vl" aria-label="Liquid look"></button></div><button class="mi" id="vt" style="border:0">Show the tour again</button>`);
+bHide.onclick=()=>{showSheet(`<h3>View</h3><div class="tgl"><span>Hide finished tasks<small>Finished tasks fade out of their squares</small></span><button class="sw2 ${hideDone?'on':''}" id="vh" aria-label="Hide finished tasks"></button></div><div class="tgl"><span>Focus on today<small>Squares show only today, overdue and flagged tasks</small></span><button class="sw2 ${focus?'on':''}" id="vf" aria-label="Focus on today"></button></div><div class="tgl"><span>Sounds<small>A soft chime when you finish something</small></span><button class="sw2 ${sounds?'on':''}" id="vs" aria-label="Sounds"></button></div><div class="tgl"><span>Compact rows<small>Smaller rows so more fit in each square</small></span><button class="sw2 ${compact?'on':''}" id="vc" aria-label="Compact rows"></button></div><button class="mi" id="vsy" style="border:0;text-align:left">${cloud.email?`Synced as ${esc(cloud.email)}<small style="display:block;font:13px var(--sans);color:var(--mut)">${cloud.status==='err'?'Offline right now — will catch up':'Saved to your account'} · tap to sign out</small>`:'Sign in to back up and sync<small style="display:block;font:13px var(--sans);color:var(--mut)">Use your Hero App email and password</small>'}</button><div class="tgl"><span>Liquid look<small>The older wobbly glass style, kept for comparison</small></span><button class="sw2 ${FLAT?'':'on'}" id="vl" aria-label="Liquid look"></button></div><button class="mi" id="vt" style="border:0">Show the tour again</button>`);
+ pn.querySelector('#vsy').onclick=()=>{if(cloud.email){cloud.signOut();hideSheet();toast('Signed out. This phone keeps its copy.','OK',()=>{})}else{hideSheet();setTimeout(openSignIn,250)}};
  pn.querySelector('#vl').onclick=e=>{FLAT=!FLAT;e.currentTarget.classList.toggle('on',!FLAT);try{localStorage.setItem('pn-look',FLAT?'flat':'liquid')}catch(x){}document.documentElement.classList.toggle('flat',FLAT);[...new Set([...roots,...chain])].forEach(t=>{t.flatOn=false;t.dirty=true;measure(t)});navigator.vibrate?.(6)};
  pn.querySelector('#vt').onclick=()=>{hideSheet();setTimeout(showDemo,250)};
  pn.querySelector('#vh').onclick=e=>{hideDone=!hideDone;e.currentTarget.classList.toggle('on',hideDone);try{localStorage.setItem('pn-hide',hideDone?'1':'0')}catch(x){}syncHide();live().forEach(relayout);navigator.vibrate?.(6)};
@@ -1136,6 +1161,10 @@ bar.addEventListener('pointermove',e=>{if(railDown&&!railDragging&&Math.abs(e.cl
 const railEnd=e=>{const d=railDown;railDown=null;if(!railDragging){if(d&&e&&e.type==='pointerup'){const k=Math.round(railFromX(e.clientX));if(k===Math.round(railV())&&k>0)openWhere();else goLevel(k)}return}railDragging=false;bar.classList.remove('drag');goLevel(railV())};
 bar.addEventListener('pointerup',railEnd);bar.addEventListener('pointercancel',railEnd);
 // "you are here": every level from the board down, tap one to glide there
+function openSignIn(){showSheet(`<h3>Sign in</h3><div class="k">Your squares save to your account and appear on any device you sign in on.</div><input type="email" id="se" placeholder="Email" autocomplete="username" autocapitalize="off"><input type="password" id="sp" placeholder="Password" autocomplete="current-password" enterkeyhint="go"><div class="note" id="sm"></div><button class="go" id="sgo">Sign in</button>`);
+ const e=pn.querySelector('#se'),p=pn.querySelector('#sp'),m=pn.querySelector('#sm'),b=pn.querySelector('#sgo');
+ const go=async()=>{if(!e.value||!p.value)return;b.disabled=true;b.textContent='Signing in…';m.textContent='';try{await cloud.signIn(e.value.trim(),p.value);hideSheet();toast('Signed in. Your squares are saved to your account.','OK',()=>{})}catch(x){m.textContent=/fetch|network/i.test(x.message)?'Can’t reach your account right now. Check your connection and try again.':/invalid/i.test(x.message)?'That email and password don’t match.':x.message;b.disabled=false;b.textContent='Sign in'}};
+ b.onclick=go;p.onkeydown=x=>{if(x.key==='Enter')go()};setTimeout(()=>e.focus(),80)}
 function openWhere(){syncTrail();const cv=Math.round(railV());
  showSheet(`<h3>You are here</h3><div class="k">${cv} level${cv===1?'':'s'} deep${trail.length>cv?' · faded ones are where you came from':''}</div><div class="list">${trail.map((x,k)=>sqRow([x,trail.slice(0,k+1)],k).replace('class="jr"',`class="jr wh ${k+1===cv?'here':''} ${k+1>cv?'ahead':''}"`).replace('<i></i>',`<i></i><u>${k+1}</u>`)).join('')}</div>`);
  pn.querySelectorAll('.jr').forEach(b=>b.onclick=e=>{const st=e.target.closest('.jst');if(st){const x=trail[+st.dataset.st];x.star=!x.star||undefined;save();st.classList.toggle('on',!!x.star);return}const k=+b.dataset.s+1;hideSheet();setTimeout(()=>goLevel(k),150)})}
