@@ -13,7 +13,11 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 7. DONE (badges; text peek left out, too crowded): Clues on squares: counts, due badges and a peek at the top items.
 8. DONE: Type-to-move: "Move to…" by typing a square's name instead of dragging.
 
+## Up next on the web
+- Redo the first-run tour so it shows how the app really works today: tap or pinch to open, tap the circle to finish, tap a task for details, hold to drag or for the menu, swipe a title to the next square, search to jump, typing @square and dates, and the back button.
+
 ## Round 2 — iPhone shell (wrapped the same way as Vault)
+- DONE: the wrapper app loads the live link (npm run ios:phone on the Mac).
 - A one-press voice "Drop" from the Lock Screen, Control Center, Action Button and Siri; it saves instantly and is sorted later.
 - Real notifications, including repeat-until-done reminders.
 - Widgets: Inbox count, Next up, and quick add.
