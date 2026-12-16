@@ -42,7 +42,7 @@ body{cursor:pointer;background:var(--bg) radial-gradient(light-dark(rgba(120,80,
 .ch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch svg,.ch em,.ch i{flex:none}
 #sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(20,10,5,.38);-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);animation:fade .3s ease}
 @keyframes fade{from{background:rgba(20,10,5,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
-#sheet.on{display:flex}
+#sheet.on{display:flex}#sheet .pn{position:relative}#sheet .pn::before{content:'';position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:light-dark(rgba(42,31,25,.18),rgba(255,255,255,.22))}
 #sheet .pn{width:100%;max-width:520px;margin:0 auto;background:light-dark(#fbf5ef,#2a201a);color:var(--ink);border-radius:28px 28px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;animation:up .38s cubic-bezier(.2,.9,.25,1);box-shadow:0 -20px 40px -20px rgba(0,0,0,.5);-webkit-user-select:text;user-select:text}
 @keyframes up{from{transform:translateY(100%)}}
 #sheet h3{margin:0;font-size:30px;font-weight:500;line-height:1.1}
@@ -772,6 +772,20 @@ function deleteItem(F,i){const n=F.node.k[i],back=takeOut(F.node,i);save();rebui
 // ---- sheets: details, quick add, Today, search ----
 const sheet=document.getElementById('sheet'),pn=sheet.querySelector('.pn'),fab=document.getElementById('fab'),hint=document.getElementById('hint'),ring=document.getElementById('ring'),toastEl=document.getElementById('toast');
 const showSheet=h=>{if(sheet.onHide){const f=sheet.onHide;sheet.onHide=null;f()}pn.innerHTML=h;sheet.classList.add('on');pn.querySelectorAll('textarea.nm').forEach(t=>{const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};t.oninput=()=>{t.value=t.value.replace(/\n/g,' ');fit()};t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}};requestAnimationFrame(fit)});sheet.onpointerdown=e=>{if(e.target===sheet)hideSheet()}},hideSheet=()=>{sheet.classList.remove('on');const f=sheet.onHide;sheet.onHide=null;f&&f()};
+
+// ---- every panel can be dragged down to close (when it is scrolled to the top) ----
+function dragClose(host,card,close){let y0=null,x0=0,on=false,dy=0,t0=0,tgt=null;
+ const atTop=t=>{for(let n=t;n&&n!==host.parentNode;n=n.parentNode){if(n.scrollTop>0)return false;if(n===host)break}return true};
+ host.addEventListener('touchstart',e=>{y0=null;if(e.touches.length!==1||e.target.closest('input[type=range],.noDrag'))return;tgt=e.target;y0=e.touches[0].clientY;x0=e.touches[0].clientX;on=false;dy=0},{passive:true});
+ host.addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0];dy=t.clientY-y0;const dx=t.clientX-x0;
+  if(!on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){y0=null;return}if(dy<-6){y0=null;return}if(dy>8&&dy>Math.abs(dx)*1.2){if(!atTop(tgt)){y0=null;return}on=true;t0=performance.now();y0+=8;dy-=8;card.style.transition='none';card.style.animation='none';document.activeElement?.blur?.()}else return}
+  e.preventDefault();e.stopPropagation();card.style.transform=`translateY(${Math.max(0,dy)}px)`},{passive:false});
+ const end=()=>{if(!on){y0=null;return}on=false;y0=null;const v=dy/Math.max(1,performance.now()-t0);
+  if(dy>110||(v>.5&&dy>40)){card.style.transition='transform .22s ease-in';card.style.transform=`translateY(${card.offsetHeight+60}px)`;setTimeout(()=>{close();card.style.transition='';card.style.transform='';card.style.animation=''},220)}
+  else{card.style.transition='transform .28s cubic-bezier(.2,1.2,.35,1)';card.style.transform='';setTimeout(()=>{card.style.transition='';card.style.animation=''},300)}};
+ host.addEventListener('touchend',end);host.addEventListener('touchcancel',end)}
+dragClose(pn,pn,()=>hideSheet());
+{const P=document.getElementById('paper');dragClose(P,P.querySelector('.pg'),()=>P.classList.remove('on'))}
 function details(F,i){const n=F.node.k[i];
  const lists=[];walk((x,p)=>{if(x.k&&x!==F.node&&!p.includes(n))lists.push([x,p])});
  showSheet(`<textarea id="dt" rows="1" aria-label="Name" class="nm" enterkeyhint="done">${esc(n.t)}</textarea><div class="k">${n.k?'List · '+count(n)+' open':'Task in '+esc(F.node.t)}</div>
@@ -1141,7 +1155,7 @@ function showDemo(){demoEl.querySelector('.st').innerHTML=DEMO.map(d=>`<div clas
  demoEl.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>demoEl.classList.add('vis')));demoGo(0)}
 function endDemo(){demoEl.classList.remove('vis');setTimeout(()=>demoEl.classList.remove('on'),350);try{localStorage.setItem('pn-demo','1');localStorage.setItem('pn-tip','1')}catch(e){}}
 demoEl.querySelector('.go').onclick=()=>{navigator.vibrate?.(6);demoI<DEMO.length-1?demoGo(demoI+1):endDemo()};
-demoEl.querySelector('.sk').onclick=endDemo;
+demoEl.querySelector('.sk').onclick=endDemo;dragClose(demoEl,demoEl.querySelector('.dc'),endDemo);
 {let sx=null;demoEl.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});demoEl.addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(d<-50&&demoI<DEMO.length-1)demoGo(demoI+1);else if(d>50&&demoI>0)demoGo(demoI-1)},{passive:true})}
 try{if(!localStorage.getItem('pn-demo'))setTimeout(showDemo,700)}catch(e){}
 // first-time hint
