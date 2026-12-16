@@ -22,7 +22,7 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 - DONE: sync to the Hero App database (table paper_nest, one private row per person); sign in from View.
 - A one-press voice "Drop" from the Lock Screen, Control Center, Action Button and Siri; it saves instantly and is sorted later.
 - BUILT (needs the Mac rebuild): real notifications — buzz at the time, then +15/+30/+60 min until done; Done and Snooze buttons on the notification.
-- Widgets: Inbox count, Next up, and quick add.
+- BUILT on branch `widgets` (merge after the Drop + reminders test): widgets: Inbox count, Next up, and quick add.
 - Calendar: today's events in the week strip, and drag a task onto a time.
 - Share sheet into the Inbox.
 

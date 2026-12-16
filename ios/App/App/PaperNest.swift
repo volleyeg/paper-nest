@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import AppIntents
+import WidgetKit
 
 // THE DROP: press the Action Button (or ask Siri), say it, done. The words wait here until Paper Nest next opens,
 // then land in the Inbox with suggested squares. The app does not open while you drop.
@@ -50,10 +51,32 @@ struct PaperNestShortcuts: AppShortcutsProvider {
 public class DropsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "DropsPlugin"
     public let jsName = "Drops"
-    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise)]
-    @objc func take(_ call: CAPPluginCall) { call.resolve(["drops": DropStore.take()]) }
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "take", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "snap", returnType: CAPPluginReturnPromise)
+    ]
+    // waiting drops, plus any widget button tapped since the page last asked (papernest://add)
+    @objc func take(_ call: CAPPluginCall) {
+        let d = UserDefaults.standard, link = d.string(forKey: "pn-link") ?? ""
+        d.removeObject(forKey: "pn-link")
+        call.resolve(["drops": DropStore.take(), "link": link])
+    }
+    // the page sends its Next up list and Inbox count; the widgets read it from the shared App Group
+    @objc func snap(_ call: CAPPluginCall) {
+        UserDefaults(suiteName: "group.com.ginzgroup.papernest")?.set(call.options as? [String: Any] ?? [:], forKey: "pn-snap")
+        WidgetCenter.shared.reloadAllTimelines()
+        call.resolve()
+    }
 }
 
 class MainViewController: CAPBridgeViewController {
     override func capacitorDidLoad() { bridge?.registerPluginInstance(DropsPlugin()) }
+}
+
+// widget taps arrive as papernest://add or papernest://open; the page picks the link up when it next asks for drops
+enum PNLink {
+    static func handle(_ url: URL?) {
+        guard let url = url, url.scheme == "papernest" else { return }
+        UserDefaults.standard.set(url.host ?? "open", forKey: "pn-link")
+    }
 }

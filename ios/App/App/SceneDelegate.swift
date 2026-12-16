@@ -11,10 +11,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = MainViewController()  // our subclass registers the Drop plugin
         window?.makeKeyAndVisible()
 
+        PNLink.handle(connectionOptions.urlContexts.first?.url)
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        PNLink.handle(URLContexts.first?.url)
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 

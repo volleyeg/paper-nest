@@ -925,10 +925,10 @@ fab.onclick=()=>{const F=front();
 };
 // every item with the path to reach it
 let INBOX=[];try{INBOX=JSON.parse(localStorage.getItem('pn-inbox')||'[]')}catch(e){}
-const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}cloud.changed();syncInbox()};
+const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}cloud.changed();syncInbox();snapSoon()};
 // drops made with the Action Button or Siri while the app was closed land here, read the same way as typed text
 let DROPS_STATE='web';const dropsPlugin=()=>{const C=window.Capacitor;if(!C?.isNativePlatform?.())return null;if(C.Plugins?.Drops)return C.Plugins.Drops;if(C.nativePromise)return{take:()=>C.nativePromise('Drops','take',{})};return C.registerPlugin?C.registerPlugin('Drops'):null};
-async function takeDrops(){const C=window.Capacitor;if(!C?.isNativePlatform?.()){DROPS_STATE='not native';return}const P=dropsPlugin();if(!P){DROPS_STATE='step 1: no route to Drop (Capacitor has: '+Object.keys(C).join(',')+')';return}DROPS_STATE='step 2: asking the phone…';try{const {drops}=await Promise.race([P.take(),new Promise((_,j)=>setTimeout(()=>j(new Error('step 3: no answer after 4s')),4000))]);DROPS_STATE='ok:'+(drops?.length||0)+' at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(!drops?.length)return;let filed=0;
+async function takeDrops(){const C=window.Capacitor;if(!C?.isNativePlatform?.()){DROPS_STATE='not native';return}const P=dropsPlugin();if(!P){DROPS_STATE='step 1: no route to Drop (Capacitor has: '+Object.keys(C).join(',')+')';return}DROPS_STATE='step 2: asking the phone…';try{const {drops,link}=await Promise.race([P.take(),new Promise((_,j)=>setTimeout(()=>j(new Error('step 3: no answer after 4s')),4000))]);DROPS_STATE='ok:'+(drops?.length||0)+' at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(link==='add')setTimeout(()=>{if(!front())fab.onclick()},450);if(!drops?.length)return;let filed=0;
  drops.forEach(d=>{const r=parseWhen(d.t);if(r.dest){learn(r.dest[0],r.title);pushTo(r.dest[0],itemFrom(r));rebuildFor(r.dest[0]);filed++}else INBOX.unshift({...itemFrom(r),at:d.at||Date.now()})});
  if(filed)save();saveInbox();updateDue();chime(1);const n=drops.length-filed;toast(n?`${n} drop${n>1?'s':''} in your Inbox`:`${filed} drop${filed>1?'s':''} filed`,n?'Open':'OK',n?openInbox:()=>{})}catch(e){DROPS_STATE='error: '+(e?.message||e)}}
 setTimeout(takeDrops,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(takeDrops,300)});
@@ -1043,7 +1043,7 @@ function updateDue(){let n=0,od=0,td=0,fl=0,fin=0;walkAwake(x=>{if(x.k)return;if
  if(best){const [x,p]=best,r=p[0],P=PALS[(r.pal??ROOTS.indexOf(r))%PALS.length],rgb=c=>`rgb(${c.map(v=>v*255|0)})`;nextEl.style.setProperty('--nlo',rgb(P[0]));nextEl.style.setProperty('--nhi',rgb(P[1]));
   nextEl.innerHTML=`<span class="nd"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18"/></svg></span><span style="min-width:0"><span class="nk">Next up</span><div class="nt"></div><div class="nw"></div></span><span class="ntm ${new Date(x.due)<new Date()?'late':''}">${fmt(x.due)}</span><span class="ns">${gridLine}</span>`;
   nextEl.querySelector('.nt').textContent=x.t;nextEl.querySelector('.nw').textContent=p.slice(0,-1).map(y=>y.t).join(' › ')}
- else nextEl.innerHTML=`<span class="nd" style="--nlo:#4f8a5b;--nhi:#7fb48a"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="nk">Next up</span><div class="nt">Nothing due</div></span><span></span><span class="ns">${gridLine}</span>`;[...roots].forEach(t=>t.dirty=true);document.getElementById('dueN').textContent=n||''}
+ else nextEl.innerHTML=`<span class="nd" style="--nlo:#4f8a5b;--nhi:#7fb48a"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="nk">Next up</span><div class="nt">Nothing due</div></span><span></span><span class="ns">${gridLine}</span>`;[...roots].forEach(t=>t.dirty=true);document.getElementById('dueN').textContent=n||'';snapSoon(od,td)}
 // fly to any item: open its main square, then each list on the way, then light up the row
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function jumpTo(p){const own=!jumping;jumping=true;try{return await jumpTo2(p)}finally{if(own)jumping=false}}
@@ -1091,6 +1091,15 @@ function nextReminder(){if(rShow||!rq.length)return;const [x,p]=rq.shift();rShow
  clearTimeout(rT);rT=setTimeout(close,120000)}
 let rT=0;
 
+
+// ---- widgets: send Next up and the Inbox count to the iPhone so the Home and Lock Screen widgets can show them ----
+let snapT=0,lastSnap='',sOd=0,sTd=0;
+function snapSoon(od,td){if(od!=null){sOd=od;sTd=td}clearTimeout(snapT);snapT=setTimeout(()=>pushSnap(sOd,sTd),800)}
+function pushSnap(od,td){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;const rgb=c=>'#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+ const list=[];walkAwake((x,p)=>{if(!x.k&&x.due&&!x.done)list.push([x,p])});list.sort((a,b)=>new Date(a[0].due)-new Date(b[0].due));
+ const next=list.slice(0,4).map(([x,p])=>{const r=p[0];return {t:String(x.t||''),sq:p.slice(0,-1).map(y=>y.t).join(' › '),at:new Date(x.due).getTime(),c:rgb(PALS[(r.pal??ROOTS.indexOf(r))%PALS.length][1])}});
+ const snap={inbox:INBOX.length,late:od|0,today:td|0,line:String(gridLine||''),next},k=JSON.stringify(snap);if(k===lastSnap)return;lastSnap=k;
+ C.nativePromise('Drops','snap',snap).catch(()=>{lastSnap=''})}
 // ---- phone reminders: each timed task buzzes at its time, then again at +15, +30 and +60 min until it's done ----
 const NAGS=[0,15,30,60];let LN_STATE='web',schedT=0;
 const LN=(m,o={})=>{const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return null;return C.nativePromise('LocalNotifications',m,o)};
