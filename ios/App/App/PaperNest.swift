@@ -8,16 +8,20 @@ import EventKit
 // then land in the Inbox with suggested squares. The app does not open while you drop.
 enum DropStore {
     static let key = "pn-drops"
+    // kept in the shared App Group so the share sheet can drop things in too
+    static var shared: UserDefaults { UserDefaults(suiteName: "group.com.ginzgroup.papernest") ?? .standard }
     static func add(_ text: String) {
-        let d = UserDefaults.standard
+        let d = shared
         var all = d.array(forKey: key) as? [[String: Any]] ?? []
         all.append(["t": text, "at": Date().timeIntervalSince1970 * 1000])
         d.set(all, forKey: key)
     }
     static func take() -> [[String: Any]] {
-        let d = UserDefaults.standard
-        let all = d.array(forKey: key) as? [[String: Any]] ?? []
-        d.removeObject(forKey: key)
+        var all: [[String: Any]] = []
+        for d in [UserDefaults.standard, shared] {
+            all += d.array(forKey: key) as? [[String: Any]] ?? []
+            d.removeObject(forKey: key)
+        }
         return all
     }
 }

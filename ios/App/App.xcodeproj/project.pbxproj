@@ -21,6 +21,8 @@
 		B7C8D9E01FED796500BB0010 /* PaperNestWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B7C8D9E01FED796500BB0006 /* PaperNestWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B7C8D9E01FED796500BB0014 /* OpenAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E01FED796500BB0013 /* OpenAddIntent.swift */; };
 		B7C8D9E01FED796500BB0015 /* OpenAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E01FED796500BB0013 /* OpenAddIntent.swift */; };
+		C8D9E0F11FED796500CC0002 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D9E0F11FED796500CC0001 /* ShareViewController.swift */; };
+		C8D9E0F11FED796500CC000E /* PaperNestShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C8D9E0F11FED796500CC0005 /* PaperNestShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -30,6 +32,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = B7C8D9E01FED796500BB000B;
 			remoteInfo = PaperNestWidget;
+		};
+		C8D9E0F11FED796500CC000F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C8D9E0F11FED796500CC000A;
+			remoteInfo = PaperNestShare;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -41,6 +50,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				B7C8D9E01FED796500BB0010 /* PaperNestWidget.appex in Embed Foundation Extensions */,
+				C8D9E0F11FED796500CC000E /* PaperNestShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -66,6 +76,10 @@
 		B7C8D9E01FED796500BB0005 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		B7C8D9E01FED796500BB0006 /* PaperNestWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PaperNestWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7C8D9E01FED796500BB0013 /* OpenAddIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAddIntent.swift; sourceTree = "<group>"; };
+		C8D9E0F11FED796500CC0001 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		C8D9E0F11FED796500CC0003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C8D9E0F11FED796500CC0004 /* PaperNestShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PaperNestShare.entitlements; sourceTree = "<group>"; };
+		C8D9E0F11FED796500CC0005 /* PaperNestShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PaperNestShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,6 +98,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C8D9E0F11FED796500CC0008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -93,6 +114,7 @@
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				B7C8D9E01FED796500BB0007 /* PaperNestWidget */,
+				C8D9E0F11FED796500CC0006 /* PaperNestShare */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -102,6 +124,7 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				B7C8D9E01FED796500BB0006 /* PaperNestWidget.appex */,
+				C8D9E0F11FED796500CC0005 /* PaperNestShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -135,6 +158,16 @@
 			path = PaperNestWidget;
 			sourceTree = "<group>";
 		};
+		C8D9E0F11FED796500CC0006 /* PaperNestShare */ = {
+			isa = PBXGroup;
+			children = (
+				C8D9E0F11FED796500CC0001 /* ShareViewController.swift */,
+				C8D9E0F11FED796500CC0003 /* Info.plist */,
+				C8D9E0F11FED796500CC0004 /* PaperNestShare.entitlements */,
+			);
+			path = PaperNestShare;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -151,6 +184,7 @@
 			);
 			dependencies = (
 				B7C8D9E01FED796500BB0012 /* PBXTargetDependency */,
+				C8D9E0F11FED796500CC0010 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -177,6 +211,23 @@
 			productReference = B7C8D9E01FED796500BB0006 /* PaperNestWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		C8D9E0F11FED796500CC000A /* PaperNestShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C8D9E0F11FED796500CC000B /* Build configuration list for PBXNativeTarget "PaperNestShare" */;
+			buildPhases = (
+				C8D9E0F11FED796500CC0007 /* Sources */,
+				C8D9E0F11FED796500CC0008 /* Frameworks */,
+				C8D9E0F11FED796500CC0009 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PaperNestShare;
+			productName = PaperNestShare;
+			productReference = C8D9E0F11FED796500CC0005 /* PaperNestShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -192,6 +243,9 @@
 						ProvisioningStyle = Automatic;
 					};
 					B7C8D9E01FED796500BB000B = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					C8D9E0F11FED796500CC000A = {
 						CreatedOnToolsVersion = 15.0;
 					};
 				};
@@ -214,6 +268,7 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				B7C8D9E01FED796500BB000B /* PaperNestWidget */,
+				C8D9E0F11FED796500CC000A /* PaperNestShare */,
 			);
 		};
 /* End PBXProject section */
@@ -233,6 +288,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B7C8D9E01FED796500BB000A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C8D9E0F11FED796500CC0009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -262,6 +324,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C8D9E0F11FED796500CC0007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8D9E0F11FED796500CC0002 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -269,6 +339,11 @@
 			isa = PBXTargetDependency;
 			target = B7C8D9E01FED796500BB000B /* PaperNestWidget */;
 			targetProxy = B7C8D9E01FED796500BB0011 /* PBXContainerItemProxy */;
+		};
+		C8D9E0F11FED796500CC0010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C8D9E0F11FED796500CC000A /* PaperNestShare */;
+			targetProxy = C8D9E0F11FED796500CC000F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -501,6 +576,58 @@
 			};
 			name = Release;
 		};
+		C8D9E0F11FED796500CC000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PaperNestShare/PaperNestShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = Z3X6P4YXUA;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PaperNestShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ginzgroup.papernest.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C8D9E0F11FED796500CC000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PaperNestShare/PaperNestShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = Z3X6P4YXUA;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PaperNestShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ginzgroup.papernest.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -527,6 +654,15 @@
 			buildConfigurations = (
 				B7C8D9E01FED796500BB000D /* Debug */,
 				B7C8D9E01FED796500BB000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C8D9E0F11FED796500CC000B /* Build configuration list for PBXNativeTarget "PaperNestShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C8D9E0F11FED796500CC000C /* Debug */,
+				C8D9E0F11FED796500CC000D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
