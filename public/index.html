@@ -270,6 +270,11 @@ body.moving #fab{opacity:0;pointer-events:none}
 @keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.25);opacity:0}}
 .lab.flash{animation:flash 1.2s ease}@keyframes flash{0%,100%{filter:none}30%{filter:drop-shadow(0 0 10px #ffd2b8) brightness(1.3)}}
 #sheet .list{display:grid;gap:4px;max-height:52vh;overflow:auto;margin:0 -6px;padding:0 6px}
+#sheet .srk{margin:6px 0 0;font:600 11px var(--sans);letter-spacing:.04em;color:var(--mut)}
+#sheet .jr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:16px;background:light-dark(#f6efe8,#211913);color:var(--ink);text-align:left}
+#sheet .jr:active{transform:scale(.98)}#sheet .jr i{width:22px;height:22px;border-radius:7px;flex:none;background:linear-gradient(150deg,var(--h),var(--l));box-shadow:0 1px 0 rgba(255,255,255,.3) inset}
+#sheet .jr span{flex:1;min-width:0;display:grid}#sheet .jr b{font:500 17px/1.2 Newsreader,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheet .jr small{font:12px var(--sans);color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet .jr em{font:600 12px var(--sans);font-style:normal;color:var(--mut)}
 #sheet .it{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid light-dark(#efe4da,#3a2e26);min-height:54px;text-align:left;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;width:100%}
 #sheet .it .c{width:22px;height:22px;border-radius:50%;border:1.6px solid #c8714f;flex:none;display:grid;place-items:center}
 #sheet .it.done .c{background:#c8714f}#sheet .it.done b{text-decoration:line-through;opacity:.55}
@@ -898,11 +903,22 @@ function openToday(sel=null){found=[];let fin=0;const per=Array(7).fill(0);walkA
  let left=0,late=0;walkAwake(x=>{if(!x.k&&x.due&&!x.done){if(new Date(x.due)<new Date())late++;else if(dayKey(x.due)===0)left++}});const tot=fin+left+late,hr=new Date().getHours();
  showSheet(`<h3>Today</h3>${sel===null?`<div class="sum"><b>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}.</b><span>${tot?`${fin} of ${tot} done${late?` · ${late} overdue`:''}${left?` · ${left} still to do today`:''}`:'Nothing due today — a clear day.'}</span><i><em style="width:${tot?Math.round(fin/tot*100):100}%"></em></i><div class="sbr">${(st=>st?`<span class="stk">${FLAME}${st}-day streak</span>`:'<span></span>')(streak())}<button id="wk">Week in review</button></div></div>`:''}<div class="k">${sel===null?'Flagged and dated items, from every square':'Tap the day again to see everything'}</div><button class="fin" id="seeDone">${fin?fin+' finished today · ':''}See all done</button><div class="wk">${wk}</div><div class="list">${h||`<p class="note">${sel===null?'Nothing due.':'Nothing that day.'}</p>`}</div>`);bindRows();
  pn.querySelector('#seeDone')?.addEventListener('click',openDone);pn.querySelector('#wk')?.addEventListener('click',openWeek);pn.querySelectorAll('.wk button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;openToday(sel===k?null:k)})}
+// letters in order, scored: whole-word starts beat scattered letters, the name beats its path
+function fuzzy(q,s){q=q.toLowerCase().replace(/\s+/g,'');s=s.toLowerCase();if(!q)return 0;let i=0,sc=0,prev=-2;
+ for(let j=0;j<s.length&&i<q.length;j++){if(s[j]===q[i]){sc+=j===prev+1?3:(j===0||/[\s›]/.test(s[j-1]))?4:1;prev=j;i++}}return i===q.length?sc:0}
+function squareHits(v){if(!v)return [];const out=[];walk((x,p)=>{if(!x.k)return;const name=x.t,path=p.map(y=>y.t).join(' › ');
+  let sc=fuzzy(v,name)*2;if(name.toLowerCase().startsWith(v.toLowerCase()))sc+=40;sc=Math.max(sc,fuzzy(v,path));if(sc)out.push([x,p,sc-p.length*.5])});
+ return out.sort((a,b)=>b[2]-a[2]).filter((r,i,A)=>r[2]>=A[0][2]*.45).slice(0,6)}
+function sqRow([x,p],i){const r=p[0],P=PALS[(r.pal??ROOTS.indexOf(r))%PALS.length],rgb=c=>`rgb(${c.map(v=>v*255|0)})`;
+ return `<button class="jr" data-s="${i}" style="--l:${rgb(P[0])};--h:${rgb(P[1])}"><i></i><span><b>${esc(x.t)}</b>${p.length>1?`<small>${p.slice(0,-1).map(y=>esc(y.t)).join(' › ')}</small>`:''}</span><em>${count(x)}</em></button>`}
 function openSearch(){const all=new Set();walk(x=>(x.tags||[]).forEach(t=>all.add(t)));let tag=null;
- showSheet(`<h3>Search</h3><input type="search" id="q" placeholder="Find a task, list or #tag" autocomplete="off">${all.size?`<div class="tgs">${[...all].sort().map(t=>`<button data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}<div class="list" id="res"></div>`);
+ showSheet(`<h3>Search</h3><input type="search" id="q" placeholder="Jump to a square, or find a task or #tag" enterkeyhint="go" autocomplete="off">${all.size?`<div class="tgs">${[...all].sort().map(t=>`<button data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}<div class="list" id="res"></div>`);
  const q=pn.querySelector('#q'),res=pn.querySelector('#res');pn.querySelectorAll('.tgs button').forEach(b=>b.onclick=()=>{tag=tag===b.dataset.t?null:b.dataset.t;pn.querySelectorAll('.tgs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tag));run()});
- const run=()=>{let v=q.value.trim().toLowerCase();let tg=tag;if(v.startsWith('#')){tg=v.slice(1);v=''}found=[];if(v||tg)walk((x,p)=>{if(p.length>1&&(!v||x.t.toLowerCase().includes(v)||(x.note||'').toLowerCase().includes(v))&&(!tg||(x.tags||[]).some(t=>t.startsWith(tg))))found.push([x,p])});res.innerHTML=found.slice(0,40).map(([x,p],i)=>itemRow(x,p,i)).join('')||(v?'<p class="note">No matches.</p>':'');bindRows()};
- q.oninput=run;setTimeout(()=>q.focus(),80)}
+ let sq=[];const run=()=>{let v=q.value.trim().toLowerCase();let tg=tag;if(v.startsWith('#')){tg=v.slice(1);v=''}found=[];sq=tg?[]:squareHits(v);
+  if(v||tg)walk((x,p)=>{if(p.length>1&&!x.k&&(!v||x.t.toLowerCase().includes(v)||(x.note||'').toLowerCase().includes(v))&&(!tg||(x.tags||[]).some(t=>t.startsWith(tg))))found.push([x,p])});
+  res.innerHTML=(sq.length?`<div class="k srk">Squares</div>${sq.map(sqRow).join('')}`:'')+(found.length?`${sq.length?'<div class="k srk">Tasks</div>':''}${found.slice(0,40).map(([x,p],i)=>itemRow(x,p,i)).join('')}`:'')||(v?'<p class="note">No matches.</p>':'');bindRows();
+  res.querySelectorAll('.jr').forEach(b=>b.onclick=()=>{const p=sq[+b.dataset.s][1];hideSheet();navigator.vibrate?.(6);setTimeout(()=>jumpTo(p),180)})};
+ q.oninput=run;q.onkeydown=e=>{if(e.key==='Enter'&&sq.length){e.preventDefault();res.querySelector('.jr').click()}};setTimeout(()=>q.focus(),80)}
 document.getElementById('bToday').onclick=()=>openToday();
 const bTheme=document.getElementById('bTheme'),TH={auto:'<path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"/>',light:'<path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'};
 let theme='auto';try{theme=localStorage.getItem('pn-theme')||'auto'}catch(e){}
@@ -931,11 +947,11 @@ function updateDue(){let n=0,od=0,td=0,fl=0,fin=0;walkAwake(x=>{if(x.k)return;if
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function jumpTo(p){
  const target=p.at(-1),lists=target.k?p:p.slice(0,-1);
- while(chain.length>1){const t=chain.pop();t.el.remove();t.g.getExtension('WEBGL_lose_context')?.loseContext()}
- if(chain[0]&&chain[0].node!==lists[0]){const t=chain[0];t.p=t.pv=0;t.target=null;t.hide=-1;t.dirty=true;chain=[]}
- const R=roots.find(t=>t.node===lists[0]);if(!R)return;R.hide=-1;R.dirty=true;
- if(!chain.length){chain=[R];stage.append(R.el)}R.target=1;await sleep(650);
- for(let k=1;k<lists.length;k++){const F=front(),i=F.node.k.indexOf(lists[k]);if(i<0)return;F.sc=clamp(F.pos[i]*RHg()-120,0,F.maxSc);F.dirty=true;await sleep(120);
+ // glide back (or forward along the path you came by) to the deepest level the target shares, so nothing jumps
+ syncTrail();let kt=0;while(kt<trail.length&&kt<lists.length&&trail[kt]===lists[kt])kt++;
+ if(chain.length&&(kt>0||chain.length)){const v0=railV();if(Math.abs(v0-kt)>.01){goLevel(kt);await sleep(Math.min(1100,300+190*Math.abs(v0-kt))+140)}}
+ if(!chain.length){const R=roots.find(t=>t.node===lists[0]);if(!R)return;R.hide=-1;R.dirty=true;chain=[R];stage.append(R.el);R.target=1;await sleep(650);kt=1}
+ for(let k=Math.max(1,kt);k<lists.length;k++){const F=front(),i=F.node.k.indexOf(lists[k]);if(i<0)return;F.sc=clamp(F.pos[i]*RHg()-120,0,F.maxSc);F.dirty=true;await sleep(120);
   const r=F.box.rows.find(r=>r.i===i);if(!r)return;openRow(F,r);await sleep(700)}
  if(!target.k){const F=front(),i=F.node.k.indexOf(target);if(i>=0){F.sc=clamp(F.pos[i]*RHg()-120,0,F.maxSc);F.dirty=true;const l=F.labs[i];l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}}
 }
