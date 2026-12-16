@@ -8,7 +8,7 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 2. DONE: Inbox suggestions: up to three suggested squares as coloured chips; one tap files the item, and it learns from past filing.
 3. DONE: Jump-to search: type a few letters to find any square by name and path, then glide straight to it.
 4. DONE: Stars and recents: one tap back to the places you use most.
-5. A "you are here" depth label, plus back/forward history kept apart from the fan.
+5. DONE: A "you are here" depth label, plus back/forward history kept apart from the fan.
 6. Sibling swipe: swipe the open square's header to move to the next or previous square at the same level.
 7. Clues on squares: counts, due badges and a peek at the top items.
 8. Type-to-move: "Move to…" by typing a square's name instead of dragging.

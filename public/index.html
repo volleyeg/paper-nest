@@ -248,6 +248,7 @@ body.compact .ch .ml{display:none}body.compact .lab.ch{font-size:16px}
 .ch em{font:600 12px/22px var(--sans);font-style:normal;color:#fff3ea;background:rgba(255,240,228,.2);border-radius:99px;padding:0 8px;margin-left:6px}
 .grip{position:absolute;left:0;top:0;width:44px;height:44px;display:grid;grid-template-columns:repeat(3,5px);gap:5px;place-content:center;touch-action:none;cursor:grab;z-index:5}
 .grip b{width:5px;height:5px;border-radius:50%;background:rgba(70,25,10,.45);box-shadow:inset 0 1px 1.5px rgba(0,0,0,.55),0 1px 0 rgba(255,225,205,.35)}
+#hist{display:flex;margin:0 auto 0 8px;pointer-events:none}#top #hist button{width:40px;padding:0;justify-content:center;animation:hIn .3s cubic-bezier(.2,1.3,.4,1)}#top #hist button:disabled{display:none}#top #hist button:not(:disabled)+button:not(:disabled){border-top-left-radius:0;border-bottom-left-radius:0;border-left:0}#top #hist button:not(:disabled):has(+button:not(:disabled)){border-top-right-radius:0;border-bottom-right-radius:0}@keyframes hIn{from{transform:scale(.6);opacity:0}}#hist svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #top{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;padding:0 16px;z-index:10;pointer-events:none}
 #top button{pointer-events:auto;font:500 15px var(--sans);color:var(--ink);background:light-dark(rgba(255,250,245,.75),rgba(255,240,228,.1));border:1px solid light-dark(rgba(120,80,60,.15),rgba(255,230,210,.12));border-radius:99px;min-height:44px;padding:0 16px;display:flex;align-items:center;gap:8px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #top button em{font:600 12px/20px var(--sans);font-style:normal;background:#c8714f;color:#fff;border-radius:99px;padding:0 7px}#top button em:empty{display:none}
@@ -274,7 +275,8 @@ body.moving #fab{opacity:0;pointer-events:none}
 #sheet .jr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:16px;background:light-dark(#f6efe8,#211913);color:var(--ink);text-align:left}
 #sheet .jr:active{transform:scale(.98)}#sheet .jr i{width:22px;height:22px;border-radius:7px;flex:none;background:linear-gradient(150deg,var(--h),var(--l));box-shadow:0 1px 0 rgba(255,255,255,.3) inset}
 #sheet .jr span{flex:1;min-width:0;display:grid}#sheet .jr b{font:500 17px/1.2 Newsreader,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sheet .jr small{font:12px var(--sans);color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet .jr em{font:600 12px var(--sans);font-style:normal;color:var(--mut)}
+#sheet .jr small{font:12px var(--sans);color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sheet .jr.wh u{position:absolute;margin:0;font:700 10px/22px var(--sans);width:22px;text-align:center;color:#fff;text-decoration:none}#sheet .jr.wh{position:relative}#sheet .jr.wh i{position:relative}#sheet .jr.wh u{left:12px}#sheet .jr.here{box-shadow:0 0 0 2px var(--h)}#sheet .jr.ahead{opacity:.55}
+#sheet .jr em{font:600 12px var(--sans);font-style:normal;color:var(--mut)}
 #sheet .jr .jst{width:36px;height:36px;margin:-6px -8px -6px 0;display:grid;place-items:center;flex:none}#sheet .jst svg{width:18px;height:18px;fill:none;stroke:var(--mut);stroke-width:1.6;stroke-linejoin:round;transition:transform .2s}
 #sheet .jst.on svg{fill:#e2a64a;stroke:#e2a64a}#sheet .jst:active svg{transform:scale(1.3)}
 #sheet .it{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid light-dark(#efe4da,#3a2e26);min-height:54px;text-align:left;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;width:100%}
@@ -311,7 +313,7 @@ body.moving #fab{opacity:0;pointer-events:none}
 #bar .st i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px light-dark(#f1e9e0,#17120f),0 2px 8px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
 #bar .st.home i{background:light-dark(#fff,#3a2e26);display:grid;place-items:center}
 #bar .st.home i::after{content:'';width:6px;height:6px;background:conic-gradient(var(--mut) 0 25%,transparent 0 50%,var(--mut) 0 75%,transparent 0);border-radius:1px}
-#bar .st.past i{transform:scale(1.15)}#bar .st.far i{opacity:.55}
+#bar .st.past i{transform:scale(1.15)}#bar .st.mute span{opacity:0}#bar .st.cur span{color:var(--ink);font-weight:600}#bar .st.far i{opacity:.55}
 #bar .st span{position:absolute;top:18px;left:0;transform:translateX(-50%);font:500 11px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:var(--mw,80px);text-align:center}
 #bar .st:first-child span{transform:translateX(-14px);text-align:left}#bar .st:last-child:not(:first-child) span{transform:translateX(calc(-100% + 14px));text-align:right}
 #bar .st.cur span{color:var(--ink);font-weight:600}
@@ -321,7 +323,7 @@ body.moving #fab{opacity:0;pointer-events:none}
 </head>
 <body>
 <div id="shelf"><div class="sh">Drop on a square to move it</div><div class="sb"></div></div><div id="stage"></div>
-<div id="top"><button id="bToday">Today<em id="dueN"></em></button><span style="display:flex;gap:8px"><button id="bHide" aria-label="View options">View</button><button id="bTheme" aria-label="Theme"></button><button id="bSearch" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg></button></span></div>
+<div id="top"><button id="bToday">Today<em id="dueN"></em></button><span id="hist"><button id="hBack" aria-label="Back to where you were" disabled><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><button id="hFwd" aria-label="Forward" disabled><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button></span><span style="display:flex;gap:8px"><button id="bHide" aria-label="View options">View</button><button id="bTheme" aria-label="Theme"></button><button id="bSearch" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg></button></span></div>
 <div id="hint"></div><button id="fit" aria-label="Fit all squares"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8.5" y="8.5" width="7" height="7" rx="2"/></svg></button><button id="mini" aria-label="Board map, tap to jump"><i class="vp"></i></button><div id="paper" role="dialog" aria-label="Printable checklist"><div class="pbar"><button id="pX">Close</button><span>Printable checklist</span><button id="pP">Print</button></div><div class="pg"></div></div><button id="inbox" aria-label="Inbox"><svg viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1.5 2.5h5L16 13h5"/></svg><span>Inbox</span><b>0</b></button><div id="streak" aria-live="polite"><svg viewBox="0 0 24 24"><defs><linearGradient id="flg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#d0643e"/></linearGradient></defs><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9.5z"/></svg><b></b><span></span></div><div id="focusPill"><span>Focus · today only</span><button id="focusOff">Show all</button></div><div id="pull"><b>+</b><span>Pull to add</span></div><button id="next" aria-label="Next up"></button>
 <button id="fab" aria-label="Add">+</button>
 <div id="toast"></div><div id="rem" role="alertdialog" aria-live="assertive"></div>
@@ -957,14 +959,18 @@ function updateDue(){let n=0,od=0,td=0,fl=0,fin=0;walkAwake(x=>{if(x.k)return;if
  else nextEl.innerHTML=`<span class="nd" style="--nlo:#4f8a5b;--nhi:#7fb48a"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="nk">Next up</span><div class="nt">Nothing due</div></span><span></span><span class="ns">${gridLine}</span>`;[...roots].forEach(t=>t.dirty=true);document.getElementById('dueN').textContent=n||''}
 // fly to any item: open its main square, then each list on the way, then light up the row
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function jumpTo(p){
- const target=p.at(-1),lists=target.k?p:p.slice(0,-1);
- // glide back (or forward along the path you came by) to the deepest level the target shares, so nothing jumps
+async function jumpTo(p){const own=!jumping;jumping=true;try{return await jumpTo2(p)}finally{if(own)jumping=false}}
+async function jumpTo2(p){
+ const target=p.at(-1),lists=target.k?p:p.slice(0,-1),dur=d=>Math.min(1100,300+190*Math.abs(d));
+ // one eased glide back to the deepest level shared with the target, then one eased glide down to it
  syncTrail();let kt=0;while(kt<trail.length&&kt<lists.length&&trail[kt]===lists[kt])kt++;
- if(chain.length&&(kt>0||chain.length)){const v0=railV();if(Math.abs(v0-kt)>.01){goLevel(kt);await sleep(Math.min(1100,300+190*Math.abs(v0-kt))+140)}}
- if(!chain.length){const R=roots.find(t=>t.node===lists[0]);if(!R)return;R.hide=-1;R.dirty=true;chain=[R];stage.append(R.el);R.target=1;await sleep(650);kt=1}
- for(let k=Math.max(1,kt);k<lists.length;k++){const F=front(),i=F.node.k.indexOf(lists[k]);if(i<0)return;F.sc=clamp(F.pos[i]*RHg()-120,0,F.maxSc);F.dirty=true;await sleep(120);
-  const r=F.box.rows.find(r=>r.i===i);if(!r)return;openRow(F,r);await sleep(700)}
+ const glide=async()=>{const t=performance.now();while(lvAnim&&performance.now()-t<4000)await sleep(40);await sleep(90)};
+ const v0=railV();if(v0>kt+.01){goLevel(kt);await glide()}
+ trail=lists.slice();const v1=railV();if(lists.length-v1>.01){goLevel(lists.length);await glide()}
+ // any level the glide could not reach (its row was scrolled away) opens one by one
+ for(let k=Math.max(1,chain.length);k<lists.length;k++){const F=front();if(!F)break;const i=F.node.k.indexOf(lists[k]);if(i<0)return;F.sc=clamp(F.pos[i]*RHg()-120,0,F.maxSc);F.dirty=true;await sleep(120);
+  const r=F.box.rows.find(r=>r.i===i);if(!r)return;openRow(F,r);await sleep(650)}
+ if(!chain.length){const R=roots.find(t=>t.node===lists[0]);if(R){chain=[R];stage.append(R.el);R.target=1;await sleep(650)}}
  noteRecent(lists.at(-1));
  if(!target.k){const F=front(),i=F.node.k.indexOf(target);if(i>=0){F.sc=clamp(F.pos[i]*RHg()-120,0,F.maxSc);F.dirty=true;const l=F.labs[i];l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}}
 }
@@ -1058,7 +1064,9 @@ function railDraw(){syncTrail();const n=trail.length;bar.classList.toggle('off',
   railS.innerHTML=['All',...trail.map(t=>t.t)].map((t,k)=>`<div class="st ${k?'':'home'}" style="left:${railX(k)}px;--c:${k?`linear-gradient(150deg,${rgb(P[1])},${rgb(P[0])})`:'#fff'};--mw:${mw}px"><i></i><span></span></div>`).join('');
   railS.querySelectorAll('span').forEach((s,k)=>s.textContent=k?trail[k-1].t:'All');bar.setAttribute('aria-valuemax',n)}
  const v=railV(),x=railX(v);railF.style.width=x+'px';railTh.style.left=x+'px';bar.setAttribute('aria-valuenow',v.toFixed(2));
- railS.querySelectorAll('.st').forEach((el,k)=>{el.classList.toggle('past',k<=v+.001&&k>0);el.classList.toggle('cur',Math.abs(k-Math.round(v))<.01);el.classList.toggle('far',k>Math.ceil(v-.001))})}
+ const cv=Math.round(v),deep=n>3;railS.querySelectorAll('.st').forEach((el,k)=>{el.classList.toggle('past',k<=v+.001&&k>0);el.classList.toggle('cur',Math.abs(k-cv)<.01);el.classList.toggle('far',k>Math.ceil(v-.001));el.classList.toggle('mute',deep&&k>0&&k!==cv)});
+ if(railCur!==cv+'|'+key){railCur=cv+'|'+key;railS.querySelectorAll('span').forEach((s,k)=>s.textContent=k?trail[k-1].t+(deep&&k===cv?'  ·  '+k:''):'All');const c=railS.children[cv];if(c&&deep&&cv)c.style.setProperty('--mw',Math.min(200,bar.clientWidth*.5)+'px')}}
+let railCur='';
 function railTo(v){v=clamp(v,0,trail.length);
  // close levels that are now past
  while(chain.length>1&&chain.length-1>=v+1e-3){const F=chain.pop();F.el.remove();F.g.getExtension('WEBGL_lose_context')?.loseContext();const Pn=front();Pn.labs.forEach((l,i)=>{const m=l.querySelector('.md');if(m)m.innerHTML=dotsHTML(Pn.node.k[i])});Pn.hide=-1;Pn.dirty=true}
@@ -1071,8 +1079,24 @@ function railTo(v){v=clamp(v,0,trail.length);
 function railFromX(x){const r=bar.getBoundingClientRect(),n=Math.max(1,trail.length),pad=18;return clamp((x-r.left-pad)/(r.width-2*pad)*n,0,trail.length)}
 let railDown=null;bar.addEventListener('pointerdown',e=>{if(!trail.length)return;e.preventDefault();e.stopPropagation();railDown={x:e.clientX};bar.setPointerCapture?.(e.pointerId)});
 bar.addEventListener('pointermove',e=>{if(railDown&&!railDragging&&Math.abs(e.clientX-railDown.x)>6){railDragging=true;lvAnim=null;bar.classList.add('drag');navigator.vibrate?.(6)}if(!railDragging)return;const v=railFromX(e.clientX),was=Math.round(railV());railTo(v);if(Math.round(railV())!==was)navigator.vibrate?.(5)});
-const railEnd=e=>{const d=railDown;railDown=null;if(!railDragging){if(d&&e&&e.type==='pointerup')goLevel(railFromX(e.clientX));return}railDragging=false;bar.classList.remove('drag');goLevel(railV())};
+const railEnd=e=>{const d=railDown;railDown=null;if(!railDragging){if(d&&e&&e.type==='pointerup'){const k=Math.round(railFromX(e.clientX));if(k===Math.round(railV())&&k>0)openWhere();else goLevel(k)}return}railDragging=false;bar.classList.remove('drag');goLevel(railV())};
 bar.addEventListener('pointerup',railEnd);bar.addEventListener('pointercancel',railEnd);
+// "you are here": every level from the board down, tap one to glide there
+function openWhere(){syncTrail();const cv=Math.round(railV());
+ showSheet(`<h3>You are here</h3><div class="k">${cv} level${cv===1?'':'s'} deep${trail.length>cv?' · faded ones are where you came from':''}</div><div class="list">${trail.map((x,k)=>sqRow([x,trail.slice(0,k+1)],k).replace('class="jr"',`class="jr wh ${k+1===cv?'here':''} ${k+1>cv?'ahead':''}"`).replace('<i></i>',`<i></i><u>${k+1}</u>`)).join('')}</div>`);
+ pn.querySelectorAll('.jr').forEach(b=>b.onclick=e=>{const st=e.target.closest('.jst');if(st){const x=trail[+st.dataset.st];x.star=!x.star||undefined;save();st.classList.toggle('on',!!x.star);return}const k=+b.dataset.s+1;hideSheet();setTimeout(()=>goLevel(k),150)})}
+// back and forward through places you have been, kept apart from the levels themselves
+let HIST=[[]],hi=0,histNav=false,jumping=false;const hB=document.getElementById('hBack'),hF=document.getElementById('hFwd');
+const pathOk=p=>p.every((x,k)=>k?p[k-1].k?.includes(x):ROOTS.includes(x));
+function histTick(){const settled=!lvAnim&&!jumping&&!railDragging&&chain.every(t=>t.p>.999||t.p<.001&&!t.target)&&!chain.some(t=>t.target);if(!settled)return;
+ const loc=chain.filter(t=>t.p>.999).map(t=>t.node),cur=HIST[hi];
+ if(!(loc.length===cur.length&&loc.every((x,k)=>x===cur[k]))){if(histNav)histNav=false;else{HIST=[...HIST.slice(0,hi+1),loc].slice(-40);hi=HIST.length-1}}
+ if(histNav&&loc.length===cur.length&&loc.every((x,k)=>x===cur[k]))histNav=false;
+ hB.disabled=hi<1;hF.disabled=hi>=HIST.length-1}
+setInterval(histTick,350);
+async function histGo(d){histTick();let k=hi+d;while(k>=0&&k<HIST.length&&!pathOk(HIST[k]))k+=d;if(k<0||k>=HIST.length)return;hi=k;histNav=true;navigator.vibrate?.(6);const p=HIST[k];
+ if(!p.length)goLevel(0);else{jumping=true;try{await jumpTo(p)}finally{jumping=false}}hB.disabled=hi<1;hF.disabled=hi>=HIST.length-1}
+hB.onclick=()=>histGo(-1);hF.onclick=()=>histGo(1);
 let td=null;
 function beginOne(e,target){const F=front(),b=F&&F.box;
  const h=target.closest('.hdl');if(F&&h&&h.closest('.tile')===F.el&&startReorder(F,+h.dataset.i,e)){moved=true;return true}
@@ -1102,8 +1126,11 @@ addEventListener('pointercancel',e=>{if(e.pointerType==='touch')return;drag=null
 let backK=-1,lvAnim=null,openAfter=null;
 function goLevel(v1){syncTrail();v1=clamp(Math.round(v1),0,trail.length);const v0=railV();if(Math.abs(v1-v0)<.004){lvAnim=null;return}
  lvAnim={v0,v1,t0:performance.now(),dur:Math.min(1100,300+190*Math.abs(v1-v0))};chain.forEach(t=>{t.target=null;t.vel=0});navigator.vibrate?.(8)}
-function lvStep(){if(!lvAnim)return;const A=lvAnim,q=Math.min(1,(performance.now()-A.t0)/A.dur),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
- const v=A.v0+(A.v1-A.v0)*e;railTo(q<1?v:(A.v1<A.v0?A.v1-.002:A.v1));
+function lvStep(){if(!lvAnim)return;const A=lvAnim,now=performance.now();
+ // going forward, hold the clock while the next level is still being brought on screen, so levels never pop in late
+ if(A.v1>A.v0&&A.last&&A.lag>.05&&(A.stall=(A.stall||0)+now-A.last)<900)A.t0+=now-A.last;A.last=now;
+ const q=Math.min(1,(now-A.t0)/A.dur),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
+ const v=A.v0+(A.v1-A.v0)*e;railTo(q<1?v:(A.v1<A.v0?A.v1-.002:A.v1));A.lag=v-railV();
  if(q>=1){lvAnim=null;const F=front();if(!F)return;if(A.v1===0){F.p=0;F.target=null;settled(F);if(openAfter){const t=openAfter;openAfter=null;roots.forEach(r=>r._row=null);setTimeout(()=>openRoot(t),60)}}else{F.p=1;F.pv=1;F.target=null;F.dirty=true}}}
 function backTo(k){if(k>=chain.length-1)return;goLevel(k+1)}
 function tap(e){
@@ -1123,7 +1150,7 @@ function tap(e){
 }
 addEventListener('resize',()=>{layoutGrid();live().forEach(t=>t.dirty=true)});
 updateDue();requestAnimationFrame(frame);
-window.__liq={v:()=>railV(),dbg:()=>[backK,chain.map(t=>[t.node.t,+t.p.toFixed(2),t.target])],cam:()=>cam,pis:()=>roots.map(t=>[t.node.t,t.pi,t.node.pal]),data:()=>ROOTS,persist:()=>save(),get squares(){return roots.map(t=>{const B=bbox(t);return [t.node.t,...toScreen(B.sx+B.sw/2,B.sy+B.shh/2),Math.round(t.box.sw),Math.round(t.box.shh)]})},close:()=>closeFront(),get rows(){return front()?.box?.rows.map(r=>[r.i,Math.round(r.y),front().node.k[r.i].t,Math.round(r.x1)])},get depth(){return chain.length},get p(){return front()?.p},tapAt:(x,y)=>tap({clientX:x,clientY:y,target:document.body}),jump:n=>{let pp;walk((x,p)=>{if(x.t===n)pp=p});return jumpTo(pp)}};
+window.__liq={hist:()=>[hi,HIST.map(p=>p.map(x=>x.t.slice(0,8)).join(">")),!!lvAnim,jumping,railDragging,chain.map(t=>[+t.p.toFixed(4),t.target])],v:()=>railV(),dbg:()=>[backK,chain.map(t=>[t.node.t,+t.p.toFixed(2),t.target])],cam:()=>cam,pis:()=>roots.map(t=>[t.node.t,t.pi,t.node.pal]),data:()=>ROOTS,persist:()=>save(),get squares(){return roots.map(t=>{const B=bbox(t);return [t.node.t,...toScreen(B.sx+B.sw/2,B.sy+B.shh/2),Math.round(t.box.sw),Math.round(t.box.shh)]})},close:()=>closeFront(),get rows(){return front()?.box?.rows.map(r=>[r.i,Math.round(r.y),front().node.k[r.i].t,Math.round(r.x1)])},get depth(){return chain.length},get p(){return front()?.p},tapAt:(x,y)=>tap({clientX:x,clientY:y,target:document.body}),jump:n=>{let pp;walk((x,p)=>{if(x.t===n)pp=p});return jumpTo(pp)}};
 }
 </script>
 </body>
