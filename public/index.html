@@ -248,6 +248,7 @@ body.compact .ch .ml{display:none}body.compact .lab.ch{font-size:16px}
 .ch em{font:600 12px/22px var(--sans);font-style:normal;color:#fff3ea;background:rgba(255,240,228,.2);border-radius:99px;padding:0 8px;margin-left:6px}
 .grip{position:absolute;left:0;top:0;width:44px;height:44px;display:grid;grid-template-columns:repeat(3,5px);gap:5px;place-content:center;touch-action:none;cursor:grab;z-index:5}
 .grip b{width:5px;height:5px;border-radius:50%;background:rgba(70,25,10,.45);box-shadow:inset 0 1px 1.5px rgba(0,0,0,.55),0 1px 0 rgba(255,225,205,.35)}
+#sibTag{position:fixed;top:calc(64px + env(safe-area-inset-top));z-index:9;font:600 13px var(--sans);color:var(--ink);padding:8px 14px;border-radius:99px;background:light-dark(rgba(255,250,245,.85),rgba(40,30,24,.8));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;opacity:0;display:none;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sibTag.on{display:block}#sibTag.r{right:16px}#sibTag.l{left:16px}
 #hist{display:flex;margin:0 auto 0 8px;pointer-events:none}#top #hist button{width:40px;padding:0;justify-content:center;animation:hIn .3s cubic-bezier(.2,1.3,.4,1)}#top #hist button:disabled{display:none}#top #hist button:not(:disabled)+button:not(:disabled){border-top-left-radius:0;border-bottom-left-radius:0;border-left:0}#top #hist button:not(:disabled):has(+button:not(:disabled)){border-top-right-radius:0;border-bottom-right-radius:0}@keyframes hIn{from{transform:scale(.6);opacity:0}}#hist svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #top{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;padding:0 16px;z-index:10;pointer-events:none}
 #top button{pointer-events:auto;font:500 15px var(--sans);color:var(--ink);background:light-dark(rgba(255,250,245,.75),rgba(255,240,228,.1));border:1px solid light-dark(rgba(120,80,60,.15),rgba(255,230,210,.12));border-radius:99px;min-height:44px;padding:0 16px;display:flex;align-items:center;gap:8px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -464,8 +465,8 @@ function draw(T,time){
  const wantW=Math.min(OWMax,T.needW||OWMax),wantH=Math.min(HfMax,Math.max(214,98+nRows*RHg()+20));
  if(T.ow==null){T.ow=wantW;T.oh=wantH}else{T.ow+=(wantW-T.ow)*.22;T.oh+=(wantH-T.oh)*.22;if(Math.abs(wantW-T.ow)>.5||Math.abs(wantH-T.oh)>.5)T.dirty=true;else{T.ow=wantW;T.oh=wantH}}
  const s0=160,Hf=T.oh,OW=T.ow;let sw,shh,cx,cy,rad;
- if(T.child){const R=T.from,m=ss(0,1,c);sw=lerp(R.w,OW,c);shh=lerp(R.h,Hf,c);cx=lerp(R.cx,W/2+Math.min(RX/2,8)+T.ox,m);cy=lerp(R.cy,80+RY+Hf/2+T.oy,m);rad=lerp(20,34,ss(0,.5,c))}
- else{sw=lerp(s0,OW,c);shh=lerp(s0,Hf,c);const m=ss(0,1,c);cx=lerp(W/2,W/2+Math.min(RX/2,8)+(T.qx||0),m);cy=lerp(H/2,80+RY+shh/2+(T.qy||0),m);rad=lerp(40,34,c)}
+ if(T.child){const R=T.from,m=ss(0,1,c);sw=lerp(R.w,OW,c);shh=lerp(R.h,Hf,c);cx=lerp(R.cx,W/2+Math.min(RX/2,8)+T.ox+(T.slx||0),m);cy=lerp(R.cy,80+RY+Hf/2+T.oy,m);rad=lerp(20,34,ss(0,.5,c))}
+ else{sw=lerp(s0,OW,c);shh=lerp(s0,Hf,c);const m=ss(0,1,c);cx=lerp(W/2,W/2+Math.min(RX/2,8)+(T.qx||0)+(T.slx||0),m);cy=lerp(H/2,80+RY+shh/2+(T.qy||0),m);rad=lerp(40,34,c)}
  const sx=cx-sw/2,sy=cy-shh/2;
  const amp=(2.2+Math.min(energy,1)*16+5*Math.sin(Math.PI*clamp(P,0,1)))*(T.child?ss(0,.2,c):1);
  g.uniform1f(U.LIFT,T.child?1-ss(0,.45,c):0);{const P=PALS[T.pi%PALS.length],dk=dark();g.uniform3fv(U.LO,dk?P[0]:P[2]);g.uniform3fv(U.HI,dk?P[1]:P[3])}grip.style.opacity=T.child?ss(.5,.9,c):1;
@@ -629,6 +630,22 @@ function noteRecent(n){let fresh=false;if(!n.id){n.id=Math.random().toString(36)
 function byId(ids){const m=new Map();walk((x,p)=>{if(x.k&&x.id)m.set(x.id,[x,p])});return ids.map(i=>m.get(i)).filter(r=>r&&!asleep(r[1][0]))}
 function openRoot(t){if(chain.length)return;noteRecent(t.node);chain=[t];stage.append(t.el);t.target=1;t.vel=0;stopRing()}
 function openRow(F,r){const node=F.node.k[r.i];if(!node.k)return;noteRecent(node);const T2=makeTile(node,{cx:(r.x0+r.x1)/2,cy:r.y,w:r.x1-r.x0,h:52,lx:r.x0+18},F.pi);F.hide=r.i;F.dirty=true;chain.push(T2);T2.target=1;navigator.vibrate?.(10)}
+// squares beside the open one: same parent, lists only, in their shown order
+function siblings(F){const ci=chain.indexOf(F);let pool;
+ if(ci<=0)pool=roots.filter(t=>!asleep(t.node)).map(t=>t.node);else{const P=chain[ci-1].node;pool=(P.order||P.k.map((_,i)=>i)).map(i=>P.k[i]).filter(x=>x&&x.k)}
+ const i=pool.indexOf(F.node);return {prev:i>0?pool[i-1]:null,next:i>=0&&i<pool.length-1?pool[i+1]:null}}
+// a whisper of the neighbour's name at the edge while you drag
+const sibTag=document.createElement('div');sibTag.id='sibTag';document.body.append(sibTag);
+function sibHint(T,dx,S){if(!dx||!S){sibTag.classList.remove('on');return}const n=dx<0?S.next:S.prev;if(!n){sibTag.classList.remove('on');return}
+ sibTag.textContent=(dx<0?'':'‹ ')+n.t+(dx<0?' ›':'');sibTag.className='on '+(dx<0?'r':'l');sibTag.style.opacity=clamp(Math.abs(dx)/90,0,1)}
+function tweenQx(T,to,ms){return new Promise(res=>{const f=T.slx||0,t0=performance.now();const st=()=>{const q=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-q,3);T.slx=f+(to-f)*e;T.dirty=true;q<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)})}
+async function sibRelease(d){const T=d.T,dx=T.slx||0,go=d.ok?(dx<0?d.sibs.next:d.sibs.prev):null;
+ if(!go){await tweenQx(T,d.q0,260);return}
+ const W=innerWidth,dir=dx<0?-1:1;await tweenQx(T,d.q0+dir*W,200);
+ const ci=chain.indexOf(T);let N;
+ if(ci===0){const R=roots.find(t=>t.node===go);if(!R){T.slx=0;return}T.p=T.pv=0;T.target=null;T.slx=0;T.hide=-1;T.dirty=true;chain=[R];stage.append(R.el);R.p=R.pv=1;R.target=null;N=R}
+ else{const P=chain[ci-1],si=P.node.k.indexOf(go),r=P.box?.rows?.find(r=>r.i===si);N=makeTile(go,r?{cx:(r.x0+r.x1)/2,cy:r.y,w:r.x1-r.x0,h:FHg(),lx:r.x0+18}:T.from,P.pi);N.p=N.pv=1;N.target=null;N.sc=0;T.el.remove();T.g.getExtension('WEBGL_lose_context')?.loseContext();chain[ci]=N;P.hide=si;P.dirty=true}
+ noteRecent(go);trail=chain.map(t=>t.node);N.slx=-dir*W;N.dirty=true;navigator.vibrate?.(6);await tweenQx(N,d.q0,300)}
 function closeFront(){const F=front();if(!F)return;F.target=0;F.vel=0}
 // rebuild a square after its rows change (adding an item)
 function replaceTile(F){const N=makeTile(F.node,F.from,F.pi);['p','pv','ox','oy','qx','qy','gx','gy','sc','hide','ow','oh'].forEach(k=>N[k]=F[k]);
@@ -1103,13 +1120,16 @@ function beginOne(e,target){const F=front(),b=F&&F.box;
  const gp=target.closest('.grip');if(gp){const t=[...roots,...chain].find(x=>x.grip===gp);if(t&&(front()===t||(!chain.length&&!t.child))){if(!chain.length)stage.append(t.el);const op=!t.child&&chain[0]===t;drag={k:'move',T:t,x:e.clientX,y:e.clientY,ox:op?t.qx||0:t.ox,oy:op?t.qy||0:t.oy,open:op,board:!chain.length};moved=false;return true}}
  if(!F&&!drag&&!D0&&!sheet.classList.contains('on')){const t=hitRoot(e.clientX,e.clientY);if(t){stage.append(t.el);drag={k:'move',T:t,x:e.clientX,y:e.clientY,ox:t.ox,oy:t.oy,board:true}}else drag={k:'pan',x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};moved=false;camAnim=null;return true}
  if(drag||D0||!b)return false;
+ if(b.c>.97&&!lvAnim&&e.clientY>b.sy&&e.clientY<b.top&&e.clientX>b.sx&&e.clientX<b.sx+b.sw){drag={k:'sib',T:F,x:e.clientX,y:e.clientY,q0:0,sibs:siblings(F)};return true}
  if(b.c>.97&&e.clientY>b.top&&e.clientY<b.bot&&e.clientX>b.sx&&e.clientX<b.sx+b.sw){const r=b.rows.find(r=>Math.abs(r.y-e.clientY)<28&&e.clientX>r.x0&&e.clientX<r.x1-90);drag={k:'scroll',T:F,x:e.clientX,y:e.clientY,s:F.sc,row:r};return true}return false}
 function moveOne(e){if(reo){reo.x=e.clientX;reo.y=e.clientY;return}if(!drag||D0)return;const T=drag.T,dx=e.clientX-(drag.x??e.clientX),dy=e.clientY-drag.y;if(Math.abs(dy)+Math.abs(dx)>5)moved=true;
  if(drag.k==='pan'){cam.x=drag.cx+dx;cam.y=drag.cy+dy;const [ox,oy]=camOver(cam);cam.x+=ox*.7;cam.y+=oy*.7;return}
  if(drag.k==='move'){if(drag.board){T.ox=drag.ox+dx/cam.z;T.oy=drag.oy+dy/cam.z;const was=nestT;nestT=nestTarget(T);if(nestT&&nestT!==was)navigator.vibrate?.(8)}else if(drag.open){T.qx=clamp(drag.ox+dx,-innerWidth*.8,innerWidth*.8);T.qy=clamp(drag.oy+dy,-innerHeight*.7,innerHeight*.7)}else{T.ox=clamp(drag.ox+dx,-innerWidth*.8,innerWidth*.8);T.oy=clamp(drag.oy+dy,-innerHeight*.7,innerHeight*.7)}T.dirty=true;return}
+ if(drag.k==='sib'){if(!drag.mode&&Math.abs(dx)+Math.abs(dy)>8)drag.mode=Math.abs(dx)>Math.abs(dy)?'side':'none';if(drag.mode!=='side')return;
+  const S=drag.sibs,has=dx<0?S.next:S.prev,was=drag.ok;T.slx=has?dx:dx*.22;drag.ok=has&&Math.abs(dx)>90;if(drag.ok&&!was)navigator.vibrate?.(8);T.dirty=true;sibHint(T,dx,S);return}
  if(!drag.mode&&Math.abs(dx)+Math.abs(dy)>8)drag.mode=drag.row&&Math.abs(dx)>Math.abs(dy)*1.2&&(dx<0||!T.node.k[drag.row.i].k)?'swipe':'scroll';
  if(drag.mode==='swipe'){T.swipe={i:drag.row.i,dx:T.node.k[drag.row.i].k?Math.min(0,dx):dx>0?Math.min(dx,120)+Math.max(0,dx-120)*.25:dx,held:true,to:0}}else if(drag.mode==='scroll'){T.sc=clamp(drag.s-dy,0,T.maxSc);if(drag.s<=0&&dy>0&&front()===T&&T.box){drag.pull=dy;T.pullHeld=true;const R=RHg();T.pullY=dy<R?dy*.8:R*.8+(dy-R)*.3;T.ghr.classList.toggle('go',dy>90);T.ghr.querySelector('span').textContent=dy>90?'Release to add':'Pull to add'}else{drag.pull=0;T.pullHeld=false}}}
-function endOne(){if(drag&&drag.k==='move'&&drag.board&&moved){const tg=nestTarget(drag.T);nestT=null;if(tg)askNest(drag.T,tg,drag.ox,drag.oy);else{drag.T.node.px=Math.round(drag.T.ox);drag.T.node.py=Math.round(drag.T.oy);save()}}if(drag&&drag.k==='pan'&&moved)settleCam();if(drag&&drag.T)drag.T.pullHeld=false;if(drag&&drag.pull>90&&front()===drag.T){const T=drag.T;navigator.vibrate?.(10);T.pullHold=true;T.ghr.querySelector('span').textContent='New item';setTimeout(()=>{fab.onclick();if(!sheet.classList.contains('on')){T.pullHold=false;return}const f=sheet.onHide;sheet.onHide=()=>{T.pullHold=false;f?.()}},60)}if(drag&&drag.mode==='swipe'&&drag.T.swipe){const sw=drag.T.swipe;sw.held=false;sw.to=sw.dx<-110?-innerWidth:0;if(sw.to<0)navigator.vibrate?.(12);if(sw.dx>90)toggle(drag.T,sw.i)}drag=null}
+function endOne(){if(drag&&drag.k==='sib'){const d=drag;drag=null;sibHint(d.T,0);if(d.mode==='side')sibRelease(d);return}if(drag&&drag.k==='move'&&drag.board&&moved){const tg=nestTarget(drag.T);nestT=null;if(tg)askNest(drag.T,tg,drag.ox,drag.oy);else{drag.T.node.px=Math.round(drag.T.ox);drag.T.node.py=Math.round(drag.T.oy);save()}}if(drag&&drag.k==='pan'&&moved)settleCam();if(drag&&drag.T)drag.T.pullHeld=false;if(drag&&drag.pull>90&&front()===drag.T){const T=drag.T;navigator.vibrate?.(10);T.pullHold=true;T.ghr.querySelector('span').textContent='New item';setTimeout(()=>{fab.onclick();if(!sheet.classList.contains('on')){T.pullHold=false;return}const f=sheet.onHide;sheet.onHide=()=>{T.pullHold=false;f?.()}},60)}if(drag&&drag.mode==='swipe'&&drag.T.swipe){const sw=drag.T.swipe;sw.held=false;sw.to=sw.dx<-110?-innerWidth:0;if(sw.to<0)navigator.vibrate?.(12);if(sw.dx>90)toggle(drag.T,sw.i)}drag=null}
 let oneT=false;
 addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('#sheet,#top,#fab,#toast,#bar,#rem,#paper,#inbox,#next,#focusPill,#mini,#fit,.addb'))return;const t=e.touches[0];moved=false;oneT=beginOne({clientX:t.clientX,clientY:t.clientY},e.target);if(oneT&&(reo||drag?.k==='move'||drag?.k==='pan'))e.preventDefault()},{passive:false});
 addEventListener('touchmove',e=>{if(e.touches.length!==1||!oneT)return;e.preventDefault();const t=e.touches[0];moveOne({clientX:t.clientX,clientY:t.clientY})},{passive:false});
@@ -1150,7 +1170,7 @@ function tap(e){
 }
 addEventListener('resize',()=>{layoutGrid();live().forEach(t=>t.dirty=true)});
 updateDue();requestAnimationFrame(frame);
-window.__liq={hist:()=>[hi,HIST.map(p=>p.map(x=>x.t.slice(0,8)).join(">")),!!lvAnim,jumping,railDragging,chain.map(t=>[+t.p.toFixed(4),t.target])],v:()=>railV(),dbg:()=>[backK,chain.map(t=>[t.node.t,+t.p.toFixed(2),t.target])],cam:()=>cam,pis:()=>roots.map(t=>[t.node.t,t.pi,t.node.pal]),data:()=>ROOTS,persist:()=>save(),get squares(){return roots.map(t=>{const B=bbox(t);return [t.node.t,...toScreen(B.sx+B.sw/2,B.sy+B.shh/2),Math.round(t.box.sw),Math.round(t.box.shh)]})},close:()=>closeFront(),get rows(){return front()?.box?.rows.map(r=>[r.i,Math.round(r.y),front().node.k[r.i].t,Math.round(r.x1)])},get depth(){return chain.length},get p(){return front()?.p},tapAt:(x,y)=>tap({clientX:x,clientY:y,target:document.body}),jump:n=>{let pp;walk((x,p)=>{if(x.t===n)pp=p});return jumpTo(pp)}};
+window.__liq={box:()=>{const b=front()?.box;return b&&[b.sx,b.sy,b.sw,b.top]},hist:()=>[hi,HIST.map(p=>p.map(x=>x.t.slice(0,8)).join(">")),!!lvAnim,jumping,railDragging,chain.map(t=>[+t.p.toFixed(4),t.target])],v:()=>railV(),dbg:()=>[backK,chain.map(t=>[t.node.t,+t.p.toFixed(2),t.target])],cam:()=>cam,pis:()=>roots.map(t=>[t.node.t,t.pi,t.node.pal]),data:()=>ROOTS,persist:()=>save(),get squares(){return roots.map(t=>{const B=bbox(t);return [t.node.t,...toScreen(B.sx+B.sw/2,B.sy+B.shh/2),Math.round(t.box.sw),Math.round(t.box.shh)]})},close:()=>closeFront(),get rows(){return front()?.box?.rows.map(r=>[r.i,Math.round(r.y),front().node.k[r.i].t,Math.round(r.x1)])},get depth(){return chain.length},get p(){return front()?.p},tapAt:(x,y)=>tap({clientX:x,clientY:y,target:document.body}),jump:n=>{let pp;walk((x,p)=>{if(x.t===n)pp=p});return jumpTo(pp)}};
 }
 </script>
 </body>
