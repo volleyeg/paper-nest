@@ -23,7 +23,7 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 - A one-press voice "Drop" from the Lock Screen, Control Center, Action Button and Siri; it saves instantly and is sorted later.
 - BUILT (needs the Mac rebuild): real notifications — buzz at the time, then +15/+30/+60 min until done; Done and Snooze buttons on the notification.
 - BUILT on branch `widgets` (merge after the Drop + reminders test): widgets: Inbox count, Next up, and quick add.
-- BUILT on branch `widgets`: calendar: today's events in the week strip, and drag a task onto a time.
+- BUILT on branch `widgets`: calendar events (read-only) in Today and the week strip. Still to do: drag a task onto a time.
 - Share sheet into the Inbox.
 
 ## Later
