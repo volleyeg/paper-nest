@@ -43,6 +43,12 @@ struct PaperNestShortcuts: AppShortcutsProvider {
             shortTitle: "Drop",
             systemImageName: "tray.and.arrow.down"
         )
+        AppShortcut(
+            intent: OpenAddIntent(),
+            phrases: ["Open \(.applicationName) to add", "New \(.applicationName) task"],
+            shortTitle: "Add",
+            systemImageName: "square.and.pencil"
+        )
     }
 }
 

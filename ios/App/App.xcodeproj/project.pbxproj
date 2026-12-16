@@ -19,6 +19,8 @@
 		A1B2C3D41FED79650016AA01 /* PaperNest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41FED79650016AA02 /* PaperNest.swift */; };
 		B7C8D9E01FED796500BB0002 /* PaperNestWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E01FED796500BB0001 /* PaperNestWidget.swift */; };
 		B7C8D9E01FED796500BB0010 /* PaperNestWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B7C8D9E01FED796500BB0006 /* PaperNestWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B7C8D9E01FED796500BB0014 /* OpenAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E01FED796500BB0013 /* OpenAddIntent.swift */; };
+		B7C8D9E01FED796500BB0015 /* OpenAddIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E01FED796500BB0013 /* OpenAddIntent.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -63,6 +65,7 @@
 		B7C8D9E01FED796500BB0004 /* PaperNestWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PaperNestWidget.entitlements; sourceTree = "<group>"; };
 		B7C8D9E01FED796500BB0005 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		B7C8D9E01FED796500BB0006 /* PaperNestWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PaperNestWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B7C8D9E01FED796500BB0013 /* OpenAddIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAddIntent.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -125,6 +128,7 @@
 			isa = PBXGroup;
 			children = (
 				B7C8D9E01FED796500BB0001 /* PaperNestWidget.swift */,
+				B7C8D9E01FED796500BB0013 /* OpenAddIntent.swift */,
 				B7C8D9E01FED796500BB0003 /* Info.plist */,
 				B7C8D9E01FED796500BB0004 /* PaperNestWidget.entitlements */,
 			);
@@ -245,6 +249,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A1B2C3D41FED79650016AA01 /* PaperNest.swift in Sources */,
+				B7C8D9E01FED796500BB0014 /* OpenAddIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -253,6 +258,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B7C8D9E01FED796500BB0002 /* PaperNestWidget.swift in Sources */,
+				B7C8D9E01FED796500BB0015 /* OpenAddIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

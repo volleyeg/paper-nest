@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import AppIntents
 
 // Paper Nest widgets: Next up and the Inbox count, on the Home Screen and the Lock Screen.
 // The app writes a small snapshot into the shared App Group each time its numbers change.
@@ -161,7 +162,6 @@ struct PNWidgetView: View {
     }
 }
 
-@main
 struct PaperNestWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PaperNestNext", provider: PNProvider()) { entry in
@@ -172,5 +172,27 @@ struct PaperNestWidget: Widget {
         .configurationDisplayName("Next up")
         .description("Your next task, the Inbox count and a quick add button.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
+    }
+}
+
+// Control Center and Lock Screen button: one tap opens Paper Nest ready to add (iOS 18 and later)
+@available(iOS 18.0, *)
+struct AddControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "PaperNestAdd") {
+            ControlWidgetButton(action: OpenAddIntent()) {
+                Label("Add to Paper Nest", systemImage: "square.and.pencil")
+            }
+        }
+        .displayName("Add to Paper Nest")
+        .description("Opens Paper Nest ready to type a new task.")
+    }
+}
+
+@main
+struct PaperNestWidgets: WidgetBundle {
+    var body: some Widget {
+        PaperNestWidget()
+        if #available(iOS 18.0, *) { AddControl() }
     }
 }
