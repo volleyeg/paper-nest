@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Liquid square</title>
+<title>Paper Nest</title>
 <meta name="claude:search" content="A liquid to-do test: four terracotta squares (Work, Home, Health, Goals) with rippling liquid edges. Open one and dots grow into raised lists and see-through tasks; open a list and it lifts into its own square while the rest slides back blurred. Includes quick add, a Today list of due items, search, reminders and drag to reorder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Sans:wght@400;500&display=swap">
 <style>
@@ -276,6 +276,7 @@ body.moving #fab{opacity:0;pointer-events:none}
 #sheet .seg{display:grid;grid-template-columns:1fr 1fr;background:light-dark(#efe4da,#211913);border-radius:14px;padding:4px}
 #sheet .seg button{font:500 15px var(--sans);padding:10px;border-radius:11px;border:0;background:none;color:var(--mut);min-height:44px}#sheet .seg button.on{background:light-dark(#fff,#3a2e26);color:#c8714f}
 #sheet .note{font:13px var(--sans);color:#c8714f}
+#sheet .pcs{display:flex;flex-wrap:wrap;gap:6px;min-height:0;margin:-2px 0 2px}#sheet .pcs:empty{display:none}#sheet .pch{font:600 13px var(--sans);padding:6px 11px;border-radius:999px;background:light-dark(#f1e5d9,#3a2d25);color:light-dark(#6d4a36,#f2dccb);animation:pchIn .25s cubic-bezier(.2,1.3,.4,1)}@keyframes pchIn{from{transform:scale(.8);opacity:0}}
 #next{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.2,1.2,.35,1);
  width:min(360px,calc(100vw - 32px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px 12px 12px;border-radius:22px;border:0;text-align:left;color:var(--ink);font:inherit;
  background:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08)) inset,0 18px 40px -22px rgba(0,0,0,.45);z-index:6}
@@ -718,19 +719,62 @@ function takeOut(node,i){const item=node.k[i],order=[...(node.order||node.k.map(
 // rebuild any square on screen that shows this list
 function rebuildFor(node){[...new Set([...roots,...chain])].forEach(t=>{if(t.node===node){t.hide=-1;replaceTile(t)}})}
 
-// "call mom tomorrow 9am" -> title "call mom", due tomorrow 9:00
-function parseWhen(text){let t=' '+text+' ',d=null,h=null,mi=0;const lc=()=>t.toLowerCase();
- const days=['sun','mon','tue','wed','thu','fri','sat'];
- let m=lc().match(/\s(today|tonight|tomorrow|tmrw)\s/);if(m){d=new Date();if(m[1][0]==='t'&&m[1]!=='today'&&m[1]!=='tonight')d.setDate(d.getDate()+1);if(m[1]==='tonight')h=20;t=t.replace(new RegExp('\\s'+m[1]+'\\s','i'),' ')}
- m=lc().match(/\s(?:on\s)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*\s/);if(m&&!d){d=new Date();const k=(days.indexOf(m[1])-d.getDay()+7)%7||7;d.setDate(d.getDate()+k);t=t.replace(new RegExp('\\s(?:on\\s)?'+m[1]+'[a-z]*\\s','i'),' ')}
- m=lc().match(/\sin\s(\d+)\s(day|days|week|weeks)\s/);if(m&&!d){d=new Date();d.setDate(d.getDate()+(+m[1])*(m[2][0]==='w'?7:1));t=t.replace(m[0],' ')}
- m=lc().match(/\s(?:at\s)?(\d{1,2})(?::(\d\d))?\s?(am|pm)\s/)||lc().match(/\sat\s(\d{1,2})(?::(\d\d))?()\s/);
- if(m){h=+m[1]%12+(m[3]==='pm'||(!m[3]&&+m[1]<8)?12:0);if(m[3]==='am'&&+m[1]===12)h=0;mi=+(m[2]||0);t=t.slice(0,t.toLowerCase().indexOf(m[0]))+' '+t.slice(t.toLowerCase().indexOf(m[0])+m[0].length);if(!d)d=new Date()}
- if(!d)return {title:text.trim()};if(h===null)h=9;d.setHours(h,mi,0,0);
- return {title:t.replace(/\s+/g,' ').trim(),due:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}}
+// typed or spoken shorthand -> a ready item: "call printer tomorrow 9am @Work #print !"
+// reads a date, a time, a repeat, a square (@), tags (#) and a flag (!), and leaves the rest as the title
+const WK=['sun','mon','tue','wed','thu','fri','sat'],MO=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const allLists=()=>{const o=[];walk((x,p)=>{if(x.k)o.push([x,p])});return o};
+function parseWhen(text){let t=' '+String(text).replace(/\s+/g,' ')+' ',d=null,h=null,mi=0,repeat,days,dest,flag,tags=[];
+ const now=new Date(),cut=re=>{const m=t.match(re);if(m)t=t.slice(0,m.index)+' '+t.slice(m.index+m[0].length);return m},day0=()=>{const x=new Date();x.setHours(0,0,0,0);return x};
+ // @square: the longest list name that follows the @, or the first list starting with the word typed
+ {const i=t.indexOf(' @');if(i>=0){const rest=t.slice(i+2).toLowerCase(),L=allLists();let best=null,len=0;
+  L.forEach(([x,p])=>{const n=x.t.toLowerCase().trim();if(n&&rest.startsWith(n)&&/^[\s.,!]?$/.test(rest[n.length]||'')&&n.length>len){best=[x,p];len=n.length}});
+  if(!best){const w=rest.split(' ')[0];if(w){const c=L.filter(([x])=>x.t.toLowerCase().startsWith(w)).sort((a,b)=>a[1].length-b[1].length);if(c[0]){best=c[0];len=w.length}}}
+  if(best){dest=best;t=t.slice(0,i)+' '+t.slice(i+2+len)}}}
+ let m;while((m=cut(/\s#([\p{L}\p{N}_-]+)(?=\s)/u)))tags.push(m[1]);
+ if(cut(/\s!{1,3}(?=\s)/))flag=true;
+ // repeats
+ if((m=cut(/\s(?:every\s?(day|weekday|week|month|year)|(daily|weekly|monthly))(?=\s)/i))){const k=(m[1]||m[2]).toLowerCase();
+  if(k==='weekday'){repeat='days';days=[1,2,3,4,5]}else repeat={day:'daily',daily:'daily',week:'weekly',weekly:'weekly',month:'monthly',monthly:'monthly',year:'yearly'}[k];if(repeat==='yearly')repeat='monthly'}
+ else if((m=cut(/\severy\s((?:(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?(?:\s?(?:,|and|&)\s?|\s(?=(?:sun|mon|tue|wed|thu|fri|sat)))?)+)(?=\s)/i))){
+  days=[...new Set([...m[1].toLowerCase().matchAll(/(sun|mon|tue|wed|thu|fri|sat)/g)].map(x=>WK.indexOf(x[1])))].sort();repeat=days.length===7?'daily':'days';if(repeat==='daily')days=undefined}
+ // relative time
+ if((m=cut(/\sin\s(\d+|an?|half an)\s?(min|mins|minutes?|hours?|hrs?|h)(?=\s)/i))){const n=/^an?$/i.test(m[1])?1:/half/i.test(m[1])?.5:+m[1],x=new Date(now.getTime()+n*(m[2][0].toLowerCase()==='h'?36e5:6e4));d=x;h=x.getHours();mi=x.getMinutes()}
+ if(!d&&(m=cut(/\sin\s(\d+|a|an)\s(days?|weeks?|months?)(?=\s)/i))){const n=/^an?$/i.test(m[1])?1:+m[1];d=day0();if(m[2][0]==='m')d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+n*(m[2][0]==='w'?7:1))}
+ if(!d&&(m=cut(/\s(today|tonight|tomorrow|tmrw|tmr)(?=\s)/i))){const k=m[1].toLowerCase();d=day0();if(k[0]==='t'&&k!=='today'&&k!=='tonight')d.setDate(d.getDate()+1);if(k==='tonight')h=20}
+ if(!d&&(m=cut(/\snext\sweek(?=\s)/i))){d=day0();d.setDate(d.getDate()+((8-d.getDay())%7||7))}
+ if(!d&&(m=cut(/\s(?:this\s)?weekend(?=\s)/i))){d=day0();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7))}
+ if(!d&&(m=cut(/\s(?:on\s|next\s|this\s)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?(?=\s)/i))){d=day0();d.setDate(d.getDate()+((WK.indexOf(m[1].toLowerCase())-d.getDay()+7)%7||7))}
+ // calendar dates: dec 20, 20 dec, 12/20
+ if(!d){let mo=null,dd=null;if((m=cut(/\s(?:on\s)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s(\d{1,2})(?:st|nd|rd|th)?(?=\s)/i))){mo=MO.indexOf(m[1].toLowerCase());dd=+m[2]}
+  else if((m=cut(/\s(?:on\s)?(\d{1,2})(?:st|nd|rd|th)?\s(?:of\s)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?=\s)/i))){mo=MO.indexOf(m[2].toLowerCase());dd=+m[1]}
+  else if((m=cut(/\s(?:on\s)?(\d{1,2})\/(\d{1,2})(?=\s)/))&&+m[1]<=12){mo=+m[1]-1;dd=+m[2]}
+  if(mo!==null&&dd>=1&&dd<=31){d=new Date(now.getFullYear(),mo,dd);if(d<day0())d.setFullYear(d.getFullYear()+1)}}
+ // time of day
+ {let tm;if((tm=cut(/\s(?:at\s)?(\d{1,2})(?::(\d\d))?\s?(am|pm|a|p)(?=\s)/i))){h=+tm[1]%12+(tm[3][0].toLowerCase()==='p'?12:0);mi=+(tm[2]||0)}
+  else if((tm=cut(/\s(?:at\s)?(\d{1,2}):(\d\d)(?=\s)/))){h=+tm[1];mi=+tm[2];if(h<8)h+=12}
+  else if((tm=cut(/\sat\s(\d{1,2})(?=\s)/i))){h=+tm[1];mi=0;if(h<8)h+=12}
+  else if((tm=cut(/\s(?:at\s)?(noon|midday|midnight)(?=\s)/i))){h=/midnight/i.test(tm[1])?0:12;mi=0}
+  else if((tm=cut(/\s(?:in\sthe\s|this\s)?(morning|afternoon|evening)(?=\s)/i))){h={morning:9,afternoon:14,evening:18}[tm[1].toLowerCase()];mi=0}
+  if(tm&&!d){d=day0();if(h*60+mi<=now.getHours()*60+now.getMinutes())d.setDate(d.getDate()+1)}}
+ // a repeat with no date starts at its next turn
+ if(repeat&&!d){d=day0();if(repeat==='days'){for(let k=0;k<8;k++){const x=new Date(d);x.setDate(d.getDate()+k);if(days.includes(x.getDay())&&(k>0||h===null||h*60+mi>now.getHours()*60+now.getMinutes())){d=x;break}}}}
+ const timed=h!==null;let title=t.replace(/\s+/g,' ').replace(/\s([,.;:])/g,'$1').replace(/^[\s,.;:-]+|[\s,;:-]+$/g,'').trim();if(!title)title=String(text).trim();
+ const out={title,dest,flag,tags:tags.length?tags:undefined,repeat,days};
+ if(d){if(h===null){h=9;mi=0;if(+d===+day0()&&now.getHours()>=9){h=now.getHours()+1}}d.setHours(h,mi,0,0);out.due=stamp(d);out.remind=timed||undefined}
+ return out}
+// the preview under an add box: one chip per thing it understood
+function parseChips(r){const ch=[];const c=(txt,st='')=>`<span class="pch"${st?` style="${st}"`:''}>${esc(txt)}</span>`;
+ if(r.dest){const root=r.dest[1][0],P=PALS[(root.pal??ROOTS.indexOf(root))%PALS.length],rgb=v=>`rgb(${v.map(q=>q*255|0)})`;ch.push(c(r.dest[1].map(x=>x.t).join(' › '),`background:linear-gradient(135deg,${rgb(P[1])},${rgb(P[0])});color:#fff`))}
+ if(r.due)ch.push(c(fmt(r.due)));
+ if(r.repeat)ch.push(c(r.repeat==='days'?'Every '+r.days.map(k=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][k]).join(', '):{daily:'Every day',weekly:'Every week',monthly:'Every month'}[r.repeat]));
+ if(r.flag)ch.push(c('Flagged'));(r.tags||[]).forEach(g=>ch.push(c('#'+g)));
+ return ch.join('')}
+// turn a read item into a stored one
+function itemFrom(r){const n={t:r.title};['due','remind','repeat','days','flag','tags'].forEach(k=>{if(r[k]!==undefined)n[k]=r[k]});return n}
+function pushTo(node,n){node.k.push(n);(node.order=node.order||node.k.slice(0,-1).map((_,q)=>q)).push(node.k.length-1)}
 fab.onclick=()=>{const F=front();
  if(!F){const full=false;
-  showSheet(`<h3>Capture</h3><div style="display:flex;gap:8px"><input type="text" id="cap" placeholder="Jot it down, sort it later" autocomplete="off" enterkeyhint="done"><button class="go" id="capok" style="flex:none;padding:0 18px">Add</button></div><div class="note">Goes to your Inbox.</div><hr><div class="k" style="margin:0">${full?'Your squares':'New square'}</div>${full?'<p class="note">Six main squares is the most in this test.</p>':'<input type="text" id="an" placeholder="Name it, like Travel or Family" autocomplete="off"><button class="go" id="aok">Add square</button>'}
+  showSheet(`<h3>Capture</h3><div style="display:flex;gap:8px"><input type="text" id="cap" placeholder="Jot it down, sort it later" autocomplete="off" enterkeyhint="done"><button class="go" id="capok" style="flex:none;padding:0 18px">Add</button></div><div class="pcs" id="capp"></div><div class="note" id="capn">Goes to your Inbox. Add @ and a square's name to file it now.</div><hr><div class="k" style="margin:0">${full?'Your squares':'New square'}</div>${full?'<p class="note">Six main squares is the most in this test.</p>':'<input type="text" id="an" placeholder="Name it, like Travel or Family" autocomplete="off"><button class="go" id="aok">Add square</button>'}
   <div class="menu"><button class="mi" id="bk">Back up everything</button><button class="mi" id="rs">Restore from a backup</button></div><input type="file" id="rf" accept="application/json,.json" hidden>`);
   pn.querySelector('#bk').onclick=async()=>{hideSheet();const txt=JSON.stringify({app:'paper-nest',v:2,at:new Date().toISOString(),roots:ROOTS},null,1),name=`paper-nest-backup-${new Date().toISOString().slice(0,10)}.json`;
    try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'Paper Nest backup'});return}}catch(e){if(e.name==='AbortError')return}
@@ -739,11 +783,14 @@ fab.onclick=()=>{const F=front();
   const rf=pn.querySelector('#rf');pn.querySelector('#rs').onclick=()=>rf.click();
   rf.onchange=async()=>{try{const d=JSON.parse(await rf.files[0].text()),r=d.roots||d;if(!Array.isArray(r)||!r.every(x=>x&&typeof x.t==='string'&&Array.isArray(x.k)))throw 0;
     const old=localStorage.getItem('pn-data');localStorage.setItem('pn-data',JSON.stringify(r));localStorage.setItem('pn-undo',old||'');location.reload()}catch(e){toast('That file is not a Paper Nest backup','OK',()=>{})}};
-  {const cap=pn.querySelector('#cap'),go=()=>{const t=cap.value.replace(/\s+/g,' ').trim();if(!t)return;INBOX.unshift({t,at:Date.now()});saveInbox();hideSheet();chime(1);toast('Added to Inbox','Open',openInbox)};cap.onkeydown=e=>{if(e.key==='Enter')go()};pn.querySelector('#capok').onclick=go;setTimeout(()=>cap.focus(),80)}
+  {const cap=pn.querySelector('#cap'),capp=pn.querySelector('#capp');cap.oninput=()=>{capp.innerHTML=cap.value.trim()?parseChips(parseWhen(cap.value)):''};
+   const go=()=>{const t=cap.value.replace(/\s+/g,' ').trim();if(!t)return;const r=parseWhen(t);hideSheet();chime(1);
+    if(r.dest){const to=r.dest[0];pushTo(to,itemFrom(r));save();rebuildFor(to);updateDue();toast('Added to '+to.t,'OK',()=>{});return}
+    INBOX.unshift({...itemFrom(r),at:Date.now()});saveInbox();updateDue();toast('Added to Inbox','Open',openInbox)};cap.onkeydown=e=>{if(e.key==='Enter')go()};pn.querySelector('#capok').onclick=go;setTimeout(()=>cap.focus(),80)}
   if(full)return;
   pn.querySelector('#aok').onclick=()=>{const t=pn.querySelector('#an').value.trim();if(!t)return;const node={t,k:[]};ROOTS.push(node);node.pal=ROOTS.length-1;const T=makeTile(node,null,node.pal);roots.push(T);layoutGrid();save();hideSheet()};return}
  let kind='task';
- showSheet(`<h3>Add to ${esc(F.node.t)}</h3><div style="display:flex;gap:8px"><input type="text" id="an" placeholder="Try: call the printer tomorrow 9am" autocomplete="off">${SR?'<button class="mic" id="amic" aria-label="Speak it"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>':''}</div><div class="note" id="ap"></div>
+ showSheet(`<h3>Add to ${esc(F.node.t)}</h3><div style="display:flex;gap:8px"><input type="text" id="an" placeholder="Try: call the printer tomorrow 9am" autocomplete="off">${SR?'<button class="mic" id="amic" aria-label="Speak it"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>':''}</div><div class="pcs" id="ap"></div>
  <div class="seg"><button class="on" data-k="task">Task</button><button data-k="list">List</button></div>
  
  <button class="go" id="aok">Add</button>`);
@@ -751,12 +798,14 @@ fab.onclick=()=>{const F=front();
  if(mic){let rec=null;mic.onclick=()=>{if(rec){rec.stop();return}try{rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;mic.classList.add('on');navigator.vibrate?.(8);
    rec.onresult=e=>{inp.value=[...e.results].map(r=>r[0].transcript).join(' ');inp.oninput()};rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('The microphone is blocked here, use the keyboard mic instead','OK',()=>{})};
    rec.onend=()=>{mic.classList.remove('on');rec=null};rec.start()}catch(e){mic.classList.remove('on');rec=null;toast('Speaking is not available here','OK',()=>{})}}}
- inp.oninput=()=>{const r=parseWhen(inp.value);ap.textContent=kind==='task'&&r.due?'Due '+fmt(r.due)+(dayKey(r.due)>1?' '+new Date(r.due).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''):''};
+ inp.oninput=()=>{ap.innerHTML=kind==='task'&&inp.value.trim()?parseChips(parseWhen(inp.value)):''};
  pn.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;pn.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));inp.oninput()});
  setTimeout(()=>inp.focus(),80);
- pn.querySelector('#aok').onclick=()=>{const raw=inp.value.trim();if(!raw)return;const r=parseWhen(raw);
-  const item=kind==='list'?{t:raw,k:[]}:{t:r.title||raw,due:r.due};F.node.k.push(item);F.node.order.push(F.node.k.length-1);save();hideSheet();
+ const done=()=>{const raw=inp.value.trim();if(!raw)return;const r=kind==='list'?{title:raw}:parseWhen(raw);
+  const to=r.dest&&r.dest[0]!==F.node?r.dest[0]:null;pushTo(to||F.node,kind==='list'?{t:raw,k:[]}:itemFrom(r));save();hideSheet();
+  if(to){rebuildFor(to);updateDue();chime(1);toast('Added to '+to.t,'OK',()=>{});return}
   const N=replaceTile(F);N.sc=N.maxSc+999;updateDue();setTimeout(()=>{const l=N.labs.at(-1);l.classList.add('flash')},350)};
+ pn.querySelector('#aok').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter')done()};
 };
 // every item with the path to reach it
 let INBOX=[];try{INBOX=JSON.parse(localStorage.getItem('pn-inbox')||'[]')}catch(e){}
@@ -769,8 +818,8 @@ function openInbox(){const rgb=c=>`rgb(${c.map(v=>v*255|0)})`;
  pn.querySelectorAll('.ibi').forEach(el=>{const j=+el.dataset.j;el.querySelector('.ibt span').textContent=INBOX[j].t;el.querySelectorAll('.ibs button').forEach(b=>b.textContent=ROOTS[+b.dataset.r].t);
   el.querySelector('.ibx').onclick=()=>{const it=INBOX.splice(j,1)[0];saveInbox();openInbox();toast('Deleted from Inbox','Undo',()=>{INBOX.splice(j,0,it);saveInbox();if(sheet.classList.contains('on'))openInbox()})};
   el.querySelectorAll('.ibs button').forEach(b=>b.onclick=()=>{const r=ROOTS[+b.dataset.r];
-   const it=INBOX.splice(j,1)[0],n={t:it.t};r.k.push(n);(r.order=r.order||r.k.slice(0,-1).map((_,q)=>q)).push(r.k.length-1);save();saveInbox();rebuildFor(r);updateDue();chime(1);el.classList.add('gone');setTimeout(()=>{if(sheet.classList.contains('on'))openInbox()},260)})});
- const inp=pn.querySelector('#ibn'),add=()=>{const t=inp.value.replace(/\s+/g,' ').trim();if(!t)return;INBOX.unshift({t,at:Date.now()});saveInbox();openInbox();setTimeout(()=>pn.querySelector('#ibn')?.focus(),60)};
+   const it=INBOX.splice(j,1)[0],{at,...n}=it;pushTo(r,n);save();saveInbox();rebuildFor(r);updateDue();chime(1);el.classList.add('gone');setTimeout(()=>{if(sheet.classList.contains('on'))openInbox()},260)})});
+ const inp=pn.querySelector('#ibn'),add=()=>{const t=inp.value.replace(/\s+/g,' ').trim();if(!t)return;const r=parseWhen(t);if(r.dest){pushTo(r.dest[0],itemFrom(r));save();rebuildFor(r.dest[0]);updateDue();chime(1);toast('Added to '+r.dest[0].t,'OK',()=>{})}else INBOX.unshift({...itemFrom(r),at:Date.now()});saveInbox();openInbox();setTimeout(()=>pn.querySelector('#ibn')?.focus(),60)};
  inp.onkeydown=e=>{if(e.key==='Enter')add()};pn.querySelector('#ibok').onclick=add}
 const asleep=r=>!!(r&&r.snooze&&r.snooze>Date.now());
 function walkAwake(cb){walk((x,p)=>{if(!asleep(p[0]))cb(x,p)})}
