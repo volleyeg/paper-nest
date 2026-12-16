@@ -1,0 +1,13 @@
+{
+  "appId": "com.ginzgroup.papernest",
+  "appName": "Paper Nest",
+  "webDir": "public",
+  "server": {
+    "url": "https://paper-nest.ginzgroup.workers.dev",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": true
+  }
+}
