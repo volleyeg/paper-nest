@@ -373,7 +373,7 @@ try{if(localStorage.getItem('pn-long')!=='1'){const add=(rootName,item)=>{const 
  add('Goals',{t:'Read one book a month, alternating fiction and non-fiction, and keep short notes on each'});
  localStorage.setItem('pn-data',JSON.stringify(ROOTS));localStorage.setItem('pn-long','1')}}catch(e){}
 try{if(localStorage.getItem('pn-v')!=='2'){(function w(n){n.forEach(x=>{if(x.k)w(x.k);else if(x.t==='Stretch break'){const d=new Date(Date.now()+60e3);x.due=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;x.remind=true;x.done=false;delete x.fired}})})(ROOTS);localStorage.setItem('pn-v','2')}}catch(e){}
-const save=()=>{try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}cloud.changed()};
+const save=()=>{try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}cloud.changed();schedSoon()};
 // ---- cloud: one private row per person in the Hero App database; the phone keeps working offline and catches up ----
 const cloud=(()=>{const URL='https://twofmetwoiawuswhjdml.supabase.co',KEY='sb_publishable_6wNZy8jZn2NzMLaQ0GJmCA_oIYir3Cq';
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
@@ -1027,7 +1027,7 @@ bTheme.onclick=()=>{setTheme({auto:'light',light:'dark',dark:'auto'}[theme]);toa
 function setFocus(on){focus=on;try{localStorage.setItem('pn-focus',on?'1':'0')}catch(x){}document.body.classList.toggle('focus',on);document.getElementById('focusPill').classList.toggle('on',on);live().forEach(relayout);syncHide?.();navigator.vibrate?.(6)}
 document.getElementById('focusOff').onclick=()=>setFocus(false);document.body.classList.toggle('focus',focus);document.getElementById('focusPill').classList.toggle('on',focus);
 const bHide=document.getElementById('bHide');const syncHide=()=>{bHide.classList.toggle('on',hideDone||compact||focus);document.body.classList.toggle('compact',compact)};syncHide();
-bHide.onclick=()=>{showSheet(`<h3>View</h3><div class="tgl"><span>Hide finished tasks<small>Finished tasks fade out of their squares</small></span><button class="sw2 ${hideDone?'on':''}" id="vh" aria-label="Hide finished tasks"></button></div><div class="tgl"><span>Focus on today<small>Squares show only today, overdue and flagged tasks</small></span><button class="sw2 ${focus?'on':''}" id="vf" aria-label="Focus on today"></button></div><div class="tgl"><span>Sounds<small>A soft chime when you finish something</small></span><button class="sw2 ${sounds?'on':''}" id="vs" aria-label="Sounds"></button></div><div class="tgl"><span>Compact rows<small>Smaller rows so more fit in each square</small></span><button class="sw2 ${compact?'on':''}" id="vc" aria-label="Compact rows"></button></div><button class="mi" id="vsy" style="border:0;text-align:left">${cloud.email?`Synced as ${esc(cloud.email)}<small style="display:block;font:13px var(--sans);color:var(--mut)">${cloud.status==='err'?'Offline right now — will catch up':'Saved to your account'} · tap to sign out</small>`:'Sign in to back up and sync<small style="display:block;font:13px var(--sans);color:var(--mut)">Use your Hero App email and password</small>'}</button><div class="tgl"><span>Liquid look<small>The older wobbly glass style, kept for comparison</small></span><button class="sw2 ${FLAT?'':'on'}" id="vl" aria-label="Liquid look"></button></div><button class="mi" id="vt" style="border:0">Show the tour again</button><div class="note" style="color:var(--mut);font-size:12px">Drop button: ${window.Capacitor?.isNativePlatform?.()?(DROPS_STATE==='web'?'step 0: never started':esc(DROPS_STATE)):'only in the iPhone app'}</div>`);
+bHide.onclick=()=>{showSheet(`<h3>View</h3><div class="tgl"><span>Hide finished tasks<small>Finished tasks fade out of their squares</small></span><button class="sw2 ${hideDone?'on':''}" id="vh" aria-label="Hide finished tasks"></button></div><div class="tgl"><span>Focus on today<small>Squares show only today, overdue and flagged tasks</small></span><button class="sw2 ${focus?'on':''}" id="vf" aria-label="Focus on today"></button></div><div class="tgl"><span>Sounds<small>A soft chime when you finish something</small></span><button class="sw2 ${sounds?'on':''}" id="vs" aria-label="Sounds"></button></div><div class="tgl"><span>Compact rows<small>Smaller rows so more fit in each square</small></span><button class="sw2 ${compact?'on':''}" id="vc" aria-label="Compact rows"></button></div><button class="mi" id="vsy" style="border:0;text-align:left">${cloud.email?`Synced as ${esc(cloud.email)}<small style="display:block;font:13px var(--sans);color:var(--mut)">${cloud.status==='err'?'Offline right now — will catch up':'Saved to your account'} · tap to sign out</small>`:'Sign in to back up and sync<small style="display:block;font:13px var(--sans);color:var(--mut)">Use your Hero App email and password</small>'}</button><div class="tgl"><span>Liquid look<small>The older wobbly glass style, kept for comparison</small></span><button class="sw2 ${FLAT?'':'on'}" id="vl" aria-label="Liquid look"></button></div><button class="mi" id="vt" style="border:0">Show the tour again</button><div class="note" style="color:var(--mut);font-size:12px">Phone reminders: ${window.Capacitor?.isNativePlatform?.()?esc(LN_STATE==='web'?'waiting':LN_STATE):'only in the iPhone app'}<br>Drop button: ${window.Capacitor?.isNativePlatform?.()?(DROPS_STATE==='web'?'step 0: never started':esc(DROPS_STATE)):'only in the iPhone app'}</div>`);
  pn.querySelector('#vsy').onclick=()=>{if(cloud.email){cloud.signOut();hideSheet();toast('Signed out. This phone keeps its copy.','OK',()=>{})}else{hideSheet();setTimeout(openSignIn,250)}};
  pn.querySelector('#vl').onclick=e=>{FLAT=!FLAT;e.currentTarget.classList.toggle('on',!FLAT);try{localStorage.setItem('pn-look',FLAT?'flat':'liquid')}catch(x){}document.documentElement.classList.toggle('flat',FLAT);[...new Set([...roots,...chain])].forEach(t=>{t.flatOn=false;t.dirty=true;measure(t)});navigator.vibrate?.(6)};
  pn.querySelector('#vt').onclick=()=>{hideSheet();setTimeout(showDemo,250)};
@@ -1090,6 +1090,31 @@ function nextReminder(){if(rShow||!rq.length)return;const [x,p]=rq.shift();rShow
  let sy=null;remEl.ontouchstart=e=>{sy=e.touches[0].clientY};remEl.ontouchmove=e=>{if(sy!==null&&e.touches[0].clientY-sy<-40){sy=null;close()}};
  clearTimeout(rT);rT=setTimeout(close,120000)}
 let rT=0;
+
+// ---- phone reminders: each timed task buzzes at its time, then again at +15, +30 and +60 min until it's done ----
+const NAGS=[0,15,30,60];let LN_STATE='web',schedT=0;
+const LN=(m,o={})=>{const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return null;return C.nativePromise('LocalNotifications',m,o)};
+function schedSoon(){clearTimeout(schedT);schedT=setTimeout(schedNotifs,1200)}
+async function schedNotifs(){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;try{
+ let fresh=false;const list=[],now=Date.now()+5000;
+ walk((x,p)=>{if(x.k||!x.remind||!x.due||x.done)return;if(!x.nid){x.nid=1+Math.floor(Math.random()*9e7);fresh=true}const t0=new Date(x.due).getTime();
+  NAGS.forEach((m,k)=>{const at=t0+m*6e4;if(at>now)list.push({id:x.nid*10+k,title:x.t,body:k?`Still to do · ${p.slice(0,-1).map(y=>y.t).join(' › ')}`:p.slice(0,-1).map(y=>y.t).join(' › '),schedule:{at:new Date(at),allowWhileIdle:true},sound:'default',foreground:false,actionTypeId:'PN_TASK',extra:{nid:x.nid},_at:at})})});
+ if(fresh)try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}
+ list.sort((a,b)=>a._at-b._at);const pick=list.slice(0,60).map(({_at,...n})=>n);
+ let old=[];try{old=JSON.parse(localStorage.getItem('pn-nids')||'[]')}catch(e){}
+ if(old.length)await LN('cancel',{notifications:old.map(id=>({id}))});
+ if(pick.length)await LN('schedule',{notifications:pick});
+ try{localStorage.setItem('pn-nids',JSON.stringify(pick.map(n=>n.id)))}catch(e){}
+ LN_STATE=`${pick.length} set · ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`}catch(e){LN_STATE='error: '+(e?.message||e)}}
+function findNid(nid){let f=null;walk((x,p)=>{if(!f&&x.nid===nid)f=[x,p]});return f}
+(function(){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.addListener)return;
+ LN('registerActionTypes',{types:[{id:'PN_TASK',actions:[{id:'done',title:'Done'},{id:'snooze',title:'Remind me in 1 hour'}]}]})?.catch(()=>{});
+ C.addListener('LocalNotifications','localNotificationActionPerformed',d=>{const nid=d?.notification?.extra?.nid,hit=nid&&findNid(nid);if(!hit)return;const [x]=hit;
+  if(d.actionId==='done'){if(x.repeat){x.due=nextDue(x.due,x.repeat,x.days);x.fired=0;x.doneAt=Date.now()}else{x.done=true;x.doneAt=Date.now()}}
+  else if(d.actionId==='snooze'){const t=new Date(Date.now()+36e5);t.setSeconds(0,0);x.due=stamp(t);x.fired=0}
+  else return;
+  save();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue();toast(d.actionId==='done'?`Finished “${esc(x.t)}”`:`Snoozed “${esc(x.t)}” for an hour`,'OK',()=>{})});
+ setTimeout(schedNotifs,1500)})();
 setInterval(()=>{walk((x,p)=>{if(!x.k&&x.remind&&x.due&&!x.done&&!x.fired&&new Date(x.due)<=new Date()){x.fired=1;rq.push([x,p]);save()}});nextReminder()},3000);
 try{const u=localStorage.getItem('pn-undo');if(u!==null){localStorage.removeItem('pn-undo');setTimeout(()=>toast('Restored from backup','Undo',()=>{if(u)localStorage.setItem('pn-data',u);else localStorage.removeItem('pn-data');location.reload()}),800)}}catch(e){}
 setTimeout(()=>{lastStreak=streak()},0);
