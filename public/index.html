@@ -1321,7 +1321,7 @@ syncInbox();document.getElementById('inbox').onclick=openInbox;
 
 // ---- first-run tour: five short looping scenes of the main moves ----
 const DEMO=[
- ['Open a square','Tap a square, or spread two fingers on it, to step inside. Tap the back arrow, slide the bar at the bottom, or pinch to step back out.',
+ ['Open a square','Tap a square, or spread two fingers on it, to step inside. Spread two fingers on one item to open it, or across two items to add a task between them. Tap the back arrow, slide the bar at the bottom, or pinch to step back out.',
   `<div class="dq c1 A" style="animation-name:dOpen">Work<div class="A" style="animation-name:dRows;position:absolute;inset:44px 0 0"><div class="dr" style="top:0">Review mockups</div><div class="dr" style="top:42px">Budget</div><div class="dr" style="top:84px">Call Sam</div></div></div><div class="fg A" style="animation-name:dF1"></div><div class="fg A" style="animation-name:dF2"></div>`],
  ['Move the board','Drag empty space to slide all your squares around. Pinch the board to zoom.',
   `<div class="A" style="position:absolute;inset:0;animation-name:dPan"><div class="dq c1" style="left:70px;top:46px;width:76px;height:76px">Work</div><div class="dq c2" style="left:156px;top:46px;width:76px;height:76px">Health</div><div class="dq c3" style="left:70px;top:132px;width:76px;height:76px">Home</div><div class="dq c4" style="left:156px;top:132px;width:76px;height:76px">Ideas</div></div><div class="fg A" style="animation-name:dFp"></div>`],
@@ -1362,13 +1362,18 @@ addEventListener('touchend',e=>{if(zoomG&&e.touches.length<2){zoomG=null;D0=0;se
 // ---- pinch two rows apart (fingers one above the other) to slot a new task in between ----
 {let ins=null;const line=document.createElement('div');line.id='insLine';document.body.append(line);
  const at=(F,y)=>{const ord=(F.node.order||F.node.k.map((_,i)=>i));let pos=0;ord.forEach(i=>{const l=F.labs[i];if(!l)return;const r=l.getBoundingClientRect();if(r.height&&r.top+r.height/2<y)pos++});return pos};
+ const rowAt=(F,t)=>{const b=F.box;return b&&b.rows.find(r=>Math.abs(r.y-t.clientY)<28&&t.clientX>r.x0&&t.clientX<r.x1)};
+ // two fingers on ONE item → spread opens it (inner square, or its details); fingers on TWO items → spread adds a task between them
  addEventListener('touchstart',e=>{ins=null;if(e.touches.length!==2)return;const F=front();if(!F||F.p<.98||e.target.closest('#sheet,#paper,#demo'))return;const [a,b]=e.touches;
-  if(Math.abs(a.clientY-b.clientY)<Math.abs(a.clientX-b.clientX))return;const y=(a.clientY+b.clientY)/2;ins={F,d0:Math.abs(a.clientY-b.clientY),y,go:false}},{passive:true});
- addEventListener('touchmove',e=>{if(!ins||e.touches.length!==2)return;const [a,b]=e.touches,dy=Math.abs(a.clientY-b.clientY),dx=Math.abs(a.clientX-b.clientX);
-  if(dx>dy){ins=null;line.classList.remove('on');return}const grew=dy-ins.d0;if(grew>36&&!ins.go){ins.go=true;navigator.vibrate?.(8)}
-  if(ins.go){if(pinchT){pinchT.p=1;pinchT.target=null}const r=ins.F.el.getBoundingClientRect();line.style.left=r.left+24+'px';line.style.width=r.width-48+'px';line.style.top=ins.y+'px';line.classList.add('on')}},{passive:true});
- addEventListener('touchend',e=>{if(!ins||e.touches.length)return;const go=ins.go,F=ins.F,pos=at(F,ins.y);ins=null;line.classList.remove('on');if(!go)return;
-  if(pinchT){pinchT.p=1;pinchT.target=1}F.target=1;setTimeout(()=>{window.__insAt={node:F.node,pos};fab.onclick()},60)})}
+  const ra=rowAt(F,a),rb=rowAt(F,b);if(!ra||!rb)return;D0=0;pinchT=null;
+  if(ra===rb){ins={F,d0:dist(a,b),row:ra,mode:'open'};return}
+  const up=ra.y<rb.y?ra:rb,dn=ra.y<rb.y?rb:ra;ins={F,d0:dist(a,b),y:(up.y+Math.min(dn.y,up.y+56))/2,pos:at(F,up.y+1),mode:'ins',go:false}},{passive:true});
+ addEventListener('touchmove',e=>{if(!ins||e.touches.length!==2)return;e.preventDefault();const grew=dist(e.touches[0],e.touches[1])-ins.d0;
+  if(ins.mode==='open'){if(grew>30){const {F,row}=ins;ins=null;navigator.vibrate?.(10);if(F.node.k[row.i]?.k)openRow(F,row);else details(F,row.i)}return}
+  if(grew>36&&!ins.go){ins.go=true;navigator.vibrate?.(8)}
+  if(ins.go){const r=ins.F.el.getBoundingClientRect();line.style.left=r.left+24+'px';line.style.width=r.width-48+'px';line.style.top=ins.y+'px';line.classList.add('on')}},{passive:false});
+ addEventListener('touchend',e=>{if(!ins||e.touches.length)return;const {go,F,pos,mode}=ins;ins=null;line.classList.remove('on');if(mode!=='ins'||!go)return;
+  F.target=1;setTimeout(()=>{window.__insAt={node:F.node,pos};fab.onclick()},60)})}
 ['gesturestart','gesturechange'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
 let WT;addEventListener('wheel',e=>{const F=front();if(!F)return;if(!e.ctrlKey){if(F.box&&F.box.c>.97){F.sc=clamp(F.sc+e.deltaY,0,F.maxSc)}return}e.preventDefault();F.target=null;F.p=clamp(F.p-e.deltaY*.006,0,1);clearTimeout(WT);WT=setTimeout(()=>F.target=F.p>.5?1:0,250)},{passive:false});
 
