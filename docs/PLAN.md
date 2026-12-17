@@ -39,8 +39,7 @@ Web, no Mac needed:
 - Voice "brain dump": one recording becomes several tasks with dates and squares (needs an AI service).
 - Break a task into steps / make a list from a description (AI).
 - Templates and reusable checklists.
-- Rapid add: keyboard stays up for several items in a row; pinch two rows apart to insert between; shake to undo.
-- Undo history (step back through recent changes).
+- DONE: rapid add (box stays open, return adds the next) and undo history (curved arrow for a minute after a change; hold for the list; Redo in the toast). Not done: pinch two rows apart to insert, shake to undo.
 - Repeat after done ("every 3 months after I finish it"), and more than one reminder per task.
 - Priorities beyond the flag; separate start date and deadline; a "This Evening" bucket.
 - Headings inside a list; saved searches; mirrors (one item in two squares).
