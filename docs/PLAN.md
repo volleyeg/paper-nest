@@ -30,7 +30,7 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 - TestFlight setup so others can install the app (tomorrow morning).
 - Built but not yet tested on Eric's phone (next Mac build): widgets, Control Center add button, share sheet, calendar, location reminders.
 - Voice Drop straight from the Lock Screen / Control Center (today those open the app to add; the voice Drop is on the Action Button and Siri).
-- Shared squares: instant updates (today ~15 s).
+- DONE: shared squares update instantly (live connection; 15 s polling stays as a fallback).
 - Email-in address: forward an email and it lands in the Inbox.
 - Apple Watch app.
 

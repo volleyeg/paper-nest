@@ -412,7 +412,7 @@ const cloud=(()=>{const URL='https://ovoaerswrzgedqnfnpju.supabase.co',KEY='sb_p
    if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'Could not create the account');
    if(j.access_token){ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60e3,uid:j.user?.id,email:j.user?.email};ls('pn-auth',JSON.stringify(ses));status='idle';await pull(true);tell();return 'in'}return 'confirm'},
   signOut(){ses=null;ls('pn-auth',null);ls('pn-synced',null);status='off';tell()},
-  api:rest,async rpc(fn,args){return rest('rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})})},get uid(){return ses?.uid},
+  api:rest,tok:token,get base(){return URL},get key(){return KEY},async rpc(fn,args){return rest('rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})})},get uid(){return ses?.uid},
   get email(){return ses?.email},get status(){return status},get last(){return last},on(f){listeners.add(f);return()=>listeners.delete(f)}}})();
 const count=n=>n.k?n.k.reduce((a,x)=>a+count(x),0):(n.done?0:1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1205,25 +1205,38 @@ function addPlace(back){const C=window.Capacitor;let pick=null;
  pn.querySelector('#plF').onclick=find;pn.querySelector('#plQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
  pn.querySelector('#plOk').onclick=()=>{const name=pn.querySelector('#plN').value.trim();if(!pick||!name)return;PLACES.push({id:'p'+Date.now().toString(36),name,lat:pick.lat,lng:pick.lng});savePlaces();back()}}
 // ---- shared squares: a square's contents live in paper_nest_squares; members see each other's changes ----
-var shT=0,shSent=new Map(),shBusy=false;
+var shT=0,shSent=new Map(),shBusy=false,shDirty=false;
 const shStrip=n=>{const c=JSON.parse(JSON.stringify(n));delete c.sh;return c};
 const shNodes=()=>{const out=[];walk(x=>{if(x.k&&x.sh?.id)out.push(x)});return out};
 const shLink=inv=>`https://paper-nest.ginzgroup.workers.dev/#join=${inv}`;
 const shPersist=()=>{try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}cloud.changed()};
-function sharedSoon(){clearTimeout(shT);shT=setTimeout(sharedPush,1200)}
-async function sharedPush(){if(!cloud.uid)return;for(const n of shNodes()){const d=shStrip(n),j=JSON.stringify(d);if(shSent.get(n.sh.id)===j)continue;
- try{await cloud.api(`paper_nest_squares?id=eq.${n.sh.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data:d,updated_at:new Date().toISOString(),updated_by:cloud.uid})});shSent.set(n.sh.id,j)}catch(e){}}}
+function sharedSoon(){shDirty=true;clearTimeout(shT);shT=setTimeout(sharedPush,1200)}
+async function sharedPush(){if(!cloud.uid)return;let ok=true;for(const n of shNodes()){const d=shStrip(n),j=JSON.stringify(d);if(shSent.get(n.sh.id)===j)continue;
+ try{await cloud.api(`paper_nest_squares?id=eq.${n.sh.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({data:d,updated_at:new Date().toISOString(),updated_by:cloud.uid})});shSent.set(n.sh.id,j)}catch(e){ok=false}}if(ok)shDirty=false}
 async function sharedPull(){if(!cloud.uid||shBusy||document.visibilityState!=='visible')return;shBusy=true;try{
  const mem=await cloud.api(`paper_nest_members?select=square_id&user_id=eq.${cloud.uid}`);const ids=(mem||[]).map(r=>r.square_id);if(!ids.length)return;
  const rows=await cloud.api(`paper_nest_squares?select=id,data,invite&id=in.(${ids.join(',')})`);const local=new Map(shNodes().map(n=>[n.sh.id,n]));let added=false,changed=false;
  for(const r of rows||[]){const j=JSON.stringify(r.data),n=local.get(r.id);
   if(!n){const node={t:'Shared square',k:[],...r.data,sh:{id:r.id,inv:r.invite}};if(!Array.isArray(node.k))node.k=[];ROOTS.push(node);shSent.set(r.id,j);added=true;continue}
   n.sh.inv=r.invite;const mine=JSON.stringify(shStrip(n));if(mine===j){shSent.set(r.id,j);continue}
-  if(shSent.has(r.id)&&mine!==shSent.get(r.id))continue; // my own edit is still on its way up
+  if(shDirty&&shSent.has(r.id)&&mine!==shSent.get(r.id))continue; // my own edit is still on its way up
   const sh=n.sh;Object.keys(n).forEach(k=>delete n[k]);Object.assign(n,r.data,{sh});if(!Array.isArray(n.k))n.k=[];shSent.set(r.id,j);changed=true}
  if(added){shPersist();setTimeout(()=>location.reload(),300);return}
  if(changed){shPersist();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue()}}catch(e){}finally{shBusy=false}}
-window.__sh={share:n=>shareSquare(n),pull:()=>sharedPull(),push:()=>sharedPush(),R:()=>ROOTS,save:()=>save()};setInterval(sharedPull,15000);setTimeout(sharedPull,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(sharedPull,400)});
+
+// ---- live updates for shared squares: a websocket hears every change at once (polling stays as the fallback) ----
+var rtWs=null,rtLive=false,rtHb=0,rtRef=1,rtT=0;
+async function rtStart(){if(rtWs||!cloud.uid||!shNodes().length||document.visibilityState!=='visible')return;let at;try{at=await cloud.tok()}catch(e){return}
+ const ws=new WebSocket(cloud.base.replace('https','wss')+`/realtime/v1/websocket?apikey=${cloud.key}&vsn=1.0.0`);rtWs=ws;const send=o=>{try{ws.send(JSON.stringify({...o,ref:String(rtRef++)}))}catch(e){}};
+ ws.onopen=()=>{send({topic:'realtime:pn-shared',event:'phx_join',join_ref:'1',payload:{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'UPDATE',schema:'public',table:'paper_nest_squares'}]},access_token:at}});
+  rtHb=setInterval(()=>send({topic:'phoenix',event:'heartbeat',payload:{}}),25000);rtT=setTimeout(()=>{rtStop();rtStart()},45*60e3)};
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.event==='phx_reply'&&m.topic==='realtime:pn-shared'&&m.payload?.status==='ok')rtLive=true;
+  if(m.event==='postgres_changes'){const r=m.payload?.data?.record;if(!r||r.updated_by===cloud.uid)return;if(shBusy)setTimeout(sharedPull,1500);else sharedPull()}};
+ ws.onclose=()=>{rtLive=false;clearInterval(rtHb);clearTimeout(rtT);if(rtWs===ws)rtWs=null;if(document.visibilityState==='visible')setTimeout(rtStart,5000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+function rtStop(){rtLive=false;clearInterval(rtHb);clearTimeout(rtT);const w=rtWs;rtWs=null;try{w?.close()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(rtStart,800);else rtStop()});setTimeout(rtStart,3500);setInterval(rtStart,20000);
+window.__sh={share:n=>shareSquare(n),pull:()=>sharedPull(),push:()=>sharedPush(),R:()=>ROOTS,save:()=>save()};setInterval(()=>{if(!rtLive)sharedPull()},15000);setInterval(()=>{if(rtLive)sharedPull()},90000);setTimeout(sharedPull,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(sharedPull,400)});
 async function shareSquare(n){if(!cloud.uid){toast('Sign in first so the square can be shared','Sign in',openSignIn);return}
  if(!n.sh){try{const r=await cloud.api('paper_nest_squares',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({owner:cloud.uid,data:shStrip(n)})});const row=r?.[0];if(!row)throw 0;n.sh={id:row.id,inv:row.invite};shSent.set(row.id,JSON.stringify(row.data));save();[...new Set([...roots,...chain])].forEach(t=>t.dirty=true)}catch(e){toast('Could not share right now. Check your connection.','OK',()=>{});return}}
  let who=[];try{who=await cloud.api(`paper_nest_members?select=email,user_id&square_id=eq.${n.sh.id}`)||[]}catch(e){}
