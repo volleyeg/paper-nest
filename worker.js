@@ -127,6 +127,8 @@ async function api(req, env, path) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // a plain yes/no the View screen shows, so a missing key is visible without guessing
+    if (url.pathname === '/api/status') return json({ ai: !!env.OPENAI_API_KEY });
     if (url.pathname.startsWith('/api/')) {
       try { return await api(req, env, url.pathname); }
       catch (e) { return err(502, String(e?.message || e)); }

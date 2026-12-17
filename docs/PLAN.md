@@ -26,6 +26,12 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 - DONE: calendar events (read-only) in Today and the week strip, and Plan the day: hold a task and drag it onto a time.
 - BUILT on branch `widgets`: share sheet into the Inbox.
 
+## Test list (Eric, on the phone)
+- AI: View → bottom line "AI:" should say "ready". Then + on the board → Brain dump with AI → type a few things → Sort it out → Add. In a square: + → List → "packing for a ski weekend" → Make this list with AI. Task details → Suggest steps with AI.
+- Talking into Brain dump inside the iPhone app (after the next Mac build; microphone permission).
+- Next Mac build: widgets, Control Center add, share sheet, calendar, place reminders, papernest://go links.
+- Rapid add, undo/redo, smarter repeats, extra reminders, templates, priorities/start/This evening, headings, saved searches, import, links, shared squares live, sign-up confirm page.
+
 ## Still to do (2026-12-17)
 - TestFlight setup so others can install the app (tomorrow morning).
 - Built but not yet tested on Eric's phone (next Mac build): widgets, Control Center add button, share sheet, calendar, location reminders.
