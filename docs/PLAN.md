@@ -26,9 +26,17 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 - DONE: calendar events (read-only) in Today and the week strip, and Plan the day: hold a task and drag it onto a time.
 - BUILT on branch `widgets`: share sheet into the Inbox.
 
+## Still to do (2026-12-17)
+- TestFlight setup so others can install the app (tomorrow morning).
+- Built but not yet tested on Eric's phone (next Mac build): widgets, Control Center add button, share sheet, calendar, location reminders.
+- Voice Drop straight from the Lock Screen / Control Center (today those open the app to add; the voice Drop is on the Action Button and Siri).
+- Shared squares: instant updates (today ~15 s).
+- Email-in address: forward an email and it lands in the Inbox.
+- Apple Watch app.
+
 ## Later
 Sync and an account (on an existing database), shared squares, location reminders, Apple Watch, and an email-in address.
 
 - BUILT (needs the Mac build): location reminders — saved places (current spot or address), Arrive/Leave per task, geofences that post the reminder even when the app is closed (max 20).
-- BUILT: shared squares — Share with someone (square or list menu) makes an invite link; members sign in with a Hero App account; changes sync every ~15 s (last edit wins per square). Tables paper_nest_squares + paper_nest_members, function pn_join. Not yet: creating an account in the app, live (instant) updates.
-- DONE 2026-12-16: Paper Nest moved to its own Supabase project `paper-nest` (ovoaerswrzgedqnfnpju, ca-central-1) with paper_nest, paper_nest_squares, paper_nest_members, pn_join. Create an account added to sign-in. Old paper_nest* tables still sit in the Hero App database until Eric approves removing them.
+- BUILT: shared squares — Share with someone (square or list menu) makes an invite link; members sign in or create an account; changes sync every ~15 s (last edit wins per square). Tables paper_nest_squares + paper_nest_members, function pn_join. Not yet: creating an account in the app, live (instant) updates.
+- DONE 2026-12-16: Paper Nest moved to its own Supabase project `paper-nest` (ovoaerswrzgedqnfnpju, ca-central-1) with paper_nest, paper_nest_squares, paper_nest_members, pn_join. Create an account added to sign-in. Old paper_nest* tables removed from the Hero App database 2026-12-17. Email confirmation page + app auto sign-in added.
