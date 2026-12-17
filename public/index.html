@@ -397,12 +397,12 @@ const cloud=(()=>{const URL='https://ovoaerswrzgedqnfnpju.supabase.co',KEY='sb_p
   if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Sign-in failed');ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60e3,uid:j.user?.id,email:j.user?.email};ls('pn-auth',JSON.stringify(ses));return ses};
  const token=async()=>{if(!ses)throw new Error('signed out');if(Date.now()>ses.exp)await auth({refresh_token:ses.rt},'refresh_token');return ses.at};
  const rest=async(path,opt={})=>{const at=await token();const r=await fetch(`${URL}/rest/v1/${path}`,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error('Sync failed ('+r.status+')');return r.status===204?null:r.json().catch(()=>null)};
- const pack=()=>({v:1,roots:ROOTS,inbox:JSON.parse(ls('pn-inbox')||'[]'),recent:JSON.parse(ls('pn-recent')||'[]'),mod:+(ls('pn-mod')||0)});
+ const pack=()=>({v:1,roots:ROOTS,tpl:JSON.parse(ls('pn-templates')||'[]'),inbox:JSON.parse(ls('pn-inbox')||'[]'),recent:JSON.parse(ls('pn-recent')||'[]'),mod:+(ls('pn-mod')||0)});
  const push=async()=>{if(!ses||busy)return;busy=true;try{const d=pack();await rest('paper_nest',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ses.uid,data:d,updated_at:new Date(d.mod||Date.now()).toISOString()})});last=Date.now();ls('pn-synced',String(last));ls('pn-dirty',null);status='ok'}catch(e){status='err'}finally{busy=false;tell()}};
  // newest copy wins: if the saved one is newer than this phone's last change, it replaces what is here
  const pull=async(first)=>{if(!ses)return;try{const rows=await rest(`paper_nest?select=data,updated_at&user_id=eq.${ses.uid}`);const row=rows?.[0];const mine=+(ls('pn-mod')||0);
   if(!row){await push();return}const theirs=new Date(row.updated_at).getTime();
-  if(theirs>mine+500&&!(ls('pn-dirty')&&mine>theirs)){const d=row.data;ls('pn-data',JSON.stringify(d.roots));ls('pn-inbox',JSON.stringify(d.inbox||[]));ls('pn-recent',JSON.stringify(d.recent||[]));ls('pn-mod',String(theirs));ls('pn-synced',String(Date.now()));location.reload();return}
+  if(theirs>mine+500&&!(ls('pn-dirty')&&mine>theirs)){const d=row.data;ls('pn-data',JSON.stringify(d.roots));ls('pn-inbox',JSON.stringify(d.inbox||[]));ls('pn-recent',JSON.stringify(d.recent||[]));if(d.tpl)ls('pn-templates',JSON.stringify(d.tpl));ls('pn-mod',String(theirs));ls('pn-synced',String(Date.now()));location.reload();return}
   if(mine>theirs+500||ls('pn-dirty'))await push();else{status='ok';last=Date.now();ls('pn-synced',String(last));tell()}}catch(e){status='err';tell()}};
  const listeners=new Set(),tell=()=>listeners.forEach(f=>f());
  addEventListener('online',()=>ses&&push());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
@@ -759,12 +759,12 @@ function clearDone(n){const gone=[];(function w(x){const keep=x.k.map((y,j)=>[y,
  if(!gone.length){toast('Nothing finished to clear','OK',()=>{});return}save();fixHide();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue();
  toast(`Cleared finished tasks`,'Undo',()=>{gone.forEach(([x,k,o])=>{x.k=k;x.order=o});save();fixHide();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue()})}
 function rowMenu(F,i){const n=F.node.k[i];navigator.vibrate?.(15);
- showSheet(`<div style="font:500 22px Newsreader,serif">${esc(n.t)}</div><div class="menu">${[['ed','Edit details'],...(n.k?[['star',n.star?'Remove star':'Star'],['out','Pull out to the board'],['pp','Printable checklist'],['shw',n.sh?'Shared · see who':'Share with someone'],['sh','Share as text'],['cl','Clear finished']]:[['rm','Remind me…'],['fl',n.flag?'Remove flag':'Flag']]),['mv','Move to…'],['top','Move to top'],['dup','Duplicate'],['del','Delete']].map(([k,l])=>`<button data-m="${k}" class="mi ${k==='del'?'red':''}">${l}</button>`).join('')}</div>`);
+ showSheet(`<div style="font:500 22px Newsreader,serif">${esc(n.t)}</div><div class="menu">${[['ed','Edit details'],...(n.k?[['star',n.star?'Remove star':'Star'],['out','Pull out to the board'],['pp','Printable checklist'],['shw',n.sh?'Shared · see who':'Share with someone'],['sh','Share as text'],['cl','Clear finished'],['tpl','Save as template'],['unt','Untick everything']]:[['rm','Remind me…'],['fl',n.flag?'Remove flag':'Flag']]),['mv','Move to…'],['top','Move to top'],['dup','Duplicate'],['del','Delete']].map(([k,l])=>`<button data-m="${k}" class="mi ${k==='del'?'red':''}">${l}</button>`).join('')}</div>`);
  pn.querySelectorAll('.mi').forEach(b=>b.onclick=()=>{const m=b.dataset.m;hideSheet();
   if(m==='ed')setTimeout(()=>details(F,i),260);
   if(m==='mv')setTimeout(()=>moveSheet(F,i),260);
   if(m==='del')deleteItem(F,i);
-  if(m==='sh')shareList(n);if(m==='shw')shareSquare(n);
+  if(m==='sh')shareList(n);if(m==='shw')shareSquare(n);if(m==='tpl')saveTemplate(n);if(m==='unt')untickAll(n);
   if(m==='pp')setTimeout(()=>openPaper(n),260);
   if(m==='out'){const back=takeOut(F.node,i);n.pal=ROOTS.length%PALS.length;delete n.px;delete n.py;ROOTS.push(n);const T=makeTile(n,null,n.pal);roots.push(T);layoutGrid();save();rebuildFor(F.node);updateDue();chime(1);navigator.vibrate?.([10,40,10]);
    toast(`${esc(n.t)} is now its own square`,'Undo',()=>{const ri=roots.indexOf(T);if(ri<0)return;roots.splice(ri,1);ROOTS.splice(ROOTS.indexOf(n),1);T.el.remove();T.g.getExtension('WEBGL_lose_context')?.loseContext();delete n.pal;back();layoutGrid();save();rebuildFor(F.node);updateDue()})}
@@ -778,10 +778,10 @@ function rowMenu(F,i){const n=F.node.k[i];navigator.vibrate?.(15);
   if(m==='dup'){const c=JSON.parse(JSON.stringify(n));c.t+=' copy';c.done=false;delete c.fired;F.node.k.push(c);const o=F.node.order,at=o.indexOf(i);o.splice(at+1,0,F.node.k.length-1);save();rebuildFor(F.node);updateDue()}})}
 function squareMenu(T){const n=T.node;navigator.vibrate?.(15);
  showSheet(`<textarea id="sqn" rows="1" aria-label="Name" class="nm" enterkeyhint="done">${esc(n.t)}</textarea><div class="k">Colour</div><div class="sw">${PALS.map((P,j)=>`<button data-c="${j}" aria-label="Colour ${j+1}" class="${j===T.pi%PALS.length?'on':''}" style="background:linear-gradient(145deg,rgb(${P[1].map(v=>v*255|0)}),rgb(${P[0].map(v=>v*255|0)}))"></button>`).join('')}</div>
- <div class="k">Snooze this square</div><div class="qd sz">${asleep(n)?`<button data-z="0" class="on">Wake it up</button>`:''}${[['1','Until tomorrow'],['3','3 days'],['7','A week']].map(([k,l])=>`<button data-z="${k}">${l}</button>`).join('')}</div><div class="menu"><button class="mi" id="sqp">Printable checklist</button><button class="mi" id="sqsh">${n.sh?'Shared · see who and the link':'Share with someone'}</button><button class="mi" id="sqs">Share as text</button><button class="mi" id="sqc">Clear finished</button></div>
+ <div class="k">Snooze this square</div><div class="qd sz">${asleep(n)?`<button data-z="0" class="on">Wake it up</button>`:''}${[['1','Until tomorrow'],['3','3 days'],['7','A week']].map(([k,l])=>`<button data-z="${k}">${l}</button>`).join('')}</div><div class="menu"><button class="mi" id="sqp">Printable checklist</button><button class="mi" id="sqsh">${n.sh?'Shared · see who and the link':'Share with someone'}</button><button class="mi" id="sqs">Share as text</button><button class="mi" id="sqc">Clear finished</button><button class="mi" id="sqtp">Save as template</button><button class="mi" id="squn">Untick everything</button></div>
  <div style="display:flex;gap:10px"><button class="go" id="sqd" style="background:none;color:#c8714f;border:1.5px solid #c8714f;flex:1">Delete</button><button class="go" id="sqok" style="flex:2">Done</button></div>`);
  pn.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{n.pal=+b.dataset.c;T.pi=n.pal;T.dirty=true;pn.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));save();navigator.vibrate?.(6)});
- pn.querySelector('#sqp').onclick=()=>{hideSheet();openPaper(n)};pn.querySelector('#sqsh').onclick=()=>shareSquare(n);pn.querySelector('#sqs').onclick=()=>{hideSheet();shareList(n)};pn.querySelector('#sqc').onclick=()=>{hideSheet();clearDone(n)};
+ pn.querySelector('#sqp').onclick=()=>{hideSheet();openPaper(n)};pn.querySelector('#sqsh').onclick=()=>shareSquare(n);pn.querySelector('#sqtp').onclick=()=>{hideSheet();saveTemplate(n)};pn.querySelector('#squn').onclick=()=>{hideSheet();untickAll(n)};pn.querySelector('#sqs').onclick=()=>{hideSheet();shareList(n)};pn.querySelector('#sqc').onclick=()=>{hideSheet();clearDone(n)};
  pn.querySelectorAll('.sz button').forEach(b=>b.onclick=()=>{const k=+b.dataset.z;if(k){const d=dayStart(k);d.setHours(6,0,0,0);n.snooze=+d}else delete n.snooze;save();updateDue();T.dirty=true;hideSheet();toast(k?`${esc(n.t)} is snoozed until ${d2(n.snooze)}`:`${esc(n.t)} is awake`,'OK',()=>{})});
  pn.querySelector('#sqok').onclick=()=>{const t=pn.querySelector('#sqn').value.replace(/\s+/g,' ').trim();hideSheet();if(t&&t!==n.t){n.t=t;save();replaceTile(T)}};
  pn.querySelector('#sqd').onclick=()=>{if(roots.length<2){toast('Keep at least one square','OK',()=>{});return}hideSheet();const at=ROOTS.indexOf(n),ri=roots.indexOf(T);
@@ -949,10 +949,11 @@ fab.onclick=()=>{const F=front();
   pn.querySelector('#aok').onclick=()=>{const t=pn.querySelector('#an').value.trim();if(!t)return;const node={t,k:[]};ROOTS.push(node);node.pal=ROOTS.length-1;const T=makeTile(node,null,node.pal);roots.push(T);layoutGrid();save();hideSheet()};return}
  let kind='task';
  showSheet(`<h3>Add to ${esc(F.node.t)}</h3><div style="display:flex;gap:8px"><input type="text" id="an" placeholder="Try: call the printer tomorrow 9am" autocomplete="off">${SR?'<button class="mic" id="amic" aria-label="Speak it"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>':''}</div><div class="pcs" id="ap"></div>
- <div class="seg"><button class="on" data-k="task">Task</button><button data-k="list">List</button></div>
+ <div class="seg"><button class="on" data-k="task">Task</button><button data-k="list">List</button></div>${TEMPLATES.length?`<div class="k" style="margin:0">From a template <button id="tpm" style="border:0;background:none;color:var(--mut);font:13px var(--sans);text-decoration:underline">edit</button></div><div class="qd" id="tpls">${TEMPLATES.map((x,j)=>`<button type="button" data-tp="${j}">${esc(x.t)}</button>`).join('')}</div>`:''}
  
  <div style="display:flex;gap:8px"><button class="go" id="aok" style="flex:1">Add</button><button class="go" id="afin" style="flex:none;background:none;color:var(--mut);box-shadow:none;border:1.5px solid light-dark(#e6d8cb,#4a3a30)">Done</button></div><div class="note" id="aadd" style="margin:0">Press return to add and keep typing the next one.</div>`);
  const inp=pn.querySelector('#an'),ap=pn.querySelector('#ap'),mic=pn.querySelector('#amic'),added=[];
+ pn.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const into=F.node,c=useTemplate(TEMPLATES[+b.dataset.tp],into);added.push([c.t,null]);showAdded();chime(1);navigator.vibrate?.(8);const cur=chain.find(t=>t.node===into)||roots.find(t=>t.node===into);if(cur)replaceTile(cur);updateDue()});pn.querySelector('#tpm')?.addEventListener('click',()=>manageTemplates());
  pn.querySelector('#afin').onclick=()=>{const raw=inp.value.trim();if(raw)pn.querySelector('#aok').click();hideSheet()};
  const showAdded=()=>{pn.querySelector('#aadd').innerHTML=`Added ${added.length}: ${added.slice(-3).map(([t,to])=>`“${esc(t.length>28?t.slice(0,27)+'…':t)}”${to?` → ${esc(to.t)}`:''}`).join(', ')}${added.length>3?'…':''}`};
  if(mic){let rec=null;mic.onclick=()=>{if(rec){rec.stop();return}try{rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;mic.classList.add('on');navigator.vibrate?.(8);
@@ -1403,6 +1404,19 @@ function histTick(){const settled=!lvAnim&&!jumping&&!railDragging&&chain.every(
  if(histNav&&loc.length===cur.length&&loc.every((x,k)=>x===cur[k]))histNav=false;
  hB.disabled=hi<1;hF.disabled=hi>=HIST.length-1}
 setInterval(histTick,350);
+
+// ---- templates and reusable checklists ----
+var TEMPLATES=[];try{TEMPLATES=JSON.parse(localStorage.getItem('pn-templates')||'[]')}catch(e){}
+const saveTpls=()=>{try{localStorage.setItem('pn-templates',JSON.stringify(TEMPLATES))}catch(e){}cloud.changed()};
+const tplCopy=n=>{const c={t:n.t};if(n.note)c.note=n.note;if(n.tags)c.tags=[...n.tags];if(n.flag)c.flag=true;if(n.sub)c.sub=n.sub.map(z=>({t:z.t}));if(n.repeat&&!n.k){c.repeat=n.repeat;if(n.days)c.days=[...n.days];if(n.every)c.every={...n.every};if(n.after)c.after=true}
+ if(n.k){const ord=n.order||n.k.map((_,i)=>i);c.k=ord.map(i=>n.k[i]).filter(Boolean).map(tplCopy)}return c};
+function saveTemplate(n){const c=tplCopy(n),at=TEMPLATES.findIndex(x=>x.t.toLowerCase()===n.t.toLowerCase());if(at>=0)TEMPLATES[at]=c;else TEMPLATES.push(c);saveTpls();navigator.vibrate?.(10);
+ toast(`Saved “${esc(n.t)}” as a template. Tap + in any square to use it.`,'OK',()=>{})}
+function useTemplate(tp,into){const c=JSON.parse(JSON.stringify(tp));(function fix(x){if(x.repeat&&!x.k)x.due=nextDue(null,x.repeat,x.days,{every:x.every});if(x.k)x.k.forEach(fix)})(c);pushTo(into,c);save();return c}
+function untickAll(n){const before=[];(function w(x){x.k.forEach(y=>{if(y.k)w(y);else{before.push([y,y.done,y.doneAt,y.sub?y.sub.map(z=>z.done):null]);y.done=false;delete y.doneAt;(y.sub||[]).forEach(z=>z.done=false)}})})(n);save();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue();
+ toast(`Unticked everything in “${esc(n.t)}”`,'Undo',()=>{before.forEach(([y,d,a,sd])=>{y.done=d;if(a)y.doneAt=a;if(sd)y.sub.forEach((z,j)=>z.done=sd[j])});save();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue()})}
+function manageTemplates(back){showSheet(`<h3>Templates</h3><div class="k">Save any list or square as a template from its menu (hold it).</div><div class="menu">${TEMPLATES.map((x,j)=>`<div class="mi" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${esc(x.t)} <small style="color:var(--mut)">${(x.k||[]).length} item${(x.k||[]).length===1?'':'s'}</small></span><button data-tx="${j}" style="border:0;background:none;color:#c8714f;font:600 14px var(--sans);min-height:40px">Delete</button></div>`).join('')||'<p class="note">No templates yet.</p>'}</div>`);
+ pn.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{const [x]=TEMPLATES.splice(+b.dataset.tx,1);saveTpls();manageTemplates(back);toast(`Deleted template “${esc(x.t)}”`,'Undo',()=>{TEMPLATES.push(x);saveTpls()})})}
 // ---- undo: the curved arrow appears for a minute after any change; tap to step back, hold for the full list ----
 const hU=document.getElementById('hUndo');
 function pathIdx(){const idx=[];let a=ROOTS;for(const t of chain.filter(t=>t.p>.999)){const i=a.indexOf(t.node);if(i<0)break;idx.push(i);a=t.node.k||[]}return idx}
