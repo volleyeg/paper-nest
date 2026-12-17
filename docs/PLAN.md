@@ -43,8 +43,8 @@ Web, no Mac needed:
 - DONE: repeat every N days/weeks/months/years, "after done" counting, "every year" fixed; extra reminders before the due time (2 days … 15 min).
 - DONE: priorities (p1/p2/p3 or !! typed; picker in details; shown on rows; sorts Today), start dates ("starting friday"; dims the row and keeps it out of Today until then), This evening group in Today + quick date.
 - DONE: headings inside a list (+ → Heading), saved searches (Search → + Save this search; hold a chip to remove). Still to do: mirrors (one item in two squares).
-- Import from Apple Reminders, Todoist and others.
-- Links straight to any square (papernest://square/…).
+- DONE: import (View → Import tasks: paste a list with indents, or a Todoist/TickTick CSV or text file → new square).
+- DONE: links to any square (menu → Copy a link; web #go=… works now, papernest://go/… after the next Mac build).
 Needs the Mac build:
 - Tick tasks off right on the widget; Live Activity for the next task; Spotlight search of tasks.
 - Apple Watch app.

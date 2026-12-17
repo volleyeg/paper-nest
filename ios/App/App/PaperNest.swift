@@ -148,6 +148,8 @@ class MainViewController: CAPBridgeViewController {
 enum PNLink {
     static func handle(_ url: URL?) {
         guard let url = url, url.scheme == "papernest" else { return }
-        UserDefaults.standard.set(url.host ?? "open", forKey: "pn-link")
+        // keep everything after papernest:// so links like papernest://go/Work/Q1%20plan reach the page
+        let rest = url.absoluteString.replacingOccurrences(of: "papernest://", with: "")
+        UserDefaults.standard.set(rest.isEmpty ? "open" : rest, forKey: "pn-link")
     }
 }
