@@ -44,10 +44,10 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 Web, no Mac needed:
 - BUILT (needs OPENAI_API_KEY secret on the paper-nest worker): AI brain dump (say or type → separate tasks with dates, squares, priorities, checked before adding), Suggest steps in task details, Make this list with AI. worker.js serves the app + /api/*, same approach as Vault's ai-proxy (whisper-1 + gpt-4o-mini tool calls, Supabase sign-in checked).
 - DONE: templates (Save as template in any list or square menu; use from + ; synced) and Untick everything for reusable checklists.
-- DONE: rapid add (box stays open, return adds the next) and undo history (curved arrow for a minute after a change; hold for the list; Redo in the toast). Not done: pinch two rows apart to insert, shake to undo.
+- DONE: rapid add (box stays open, return adds the next) and undo history (curved arrow for a minute after a change; hold for the list; Redo in the toast). DONE: pinch two rows apart (fingers one above the other) to add a task in between. Not done: shake to undo.
 - DONE: repeat every N days/weeks/months/years, "after done" counting, "every year" fixed; extra reminders before the due time (2 days … 15 min).
 - DONE: priorities (p1/p2/p3 or !! typed; picker in details; shown on rows; sorts Today), start dates ("starting friday"; dims the row and keeps it out of Today until then), This evening group in Today + quick date.
-- DONE: headings inside a list (+ → Heading), saved searches (Search → + Save this search; hold a chip to remove). Still to do: mirrors (one item in two squares).
+- DONE: headings inside a list (+ → Heading), saved searches (Search → + Save this search; hold a chip to remove). DONE: one task in two squares (hold a task → Also show in…; ticking either ticks both; hold the copy to go to the original or remove it).
 - DONE: import (View → Import tasks: paste a list with indents, or a Todoist/TickTick CSV or text file → new square).
 - DONE: links to any square (menu → Copy a link; web #go=… works now, papernest://go/… after the next Mac build).
 Needs the Mac build:

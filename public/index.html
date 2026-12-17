@@ -156,6 +156,8 @@ body.focus #next{top:calc(112px + env(safe-area-inset-top))}
 .lab.ch.later{opacity:.55}#sheet h4.eve{color:#8d6a9c}#sheet #dpr{grid-template-columns:repeat(4,1fr)}#sheet #dpr button{padding-left:4px;padding-right:4px}
 .flat .frow.fh{background:none;box-shadow:none}.lab.ch.hdg{font:700 12px var(--sans)!important;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.lab.ch.hdg span{padding-left:4px}
 #sheet .mic.busy{opacity:.5;animation:pulse 1s ease-in-out infinite}#bdr label b{color:var(--ink)}#bdr input[type=checkbox]{accent-color:#c8714f;width:22px;height:22px}
+.lab.ch .mirm{width:13px;height:13px;margin-left:6px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.75}
+#insLine{position:fixed;z-index:30;pointer-events:none;height:3px;border-radius:3px;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.12);opacity:0;transform:translateY(-50%) scaleX(.6);transition:opacity .15s,transform .2s}#insLine.on{opacity:1;transform:translateY(-50%)}#insLine::after{content:'New task here';position:absolute;left:50%;top:-30px;transform:translateX(-50%);font:600 12px var(--sans);color:#2a1f19;background:#fff;border-radius:10px;padding:4px 10px;white-space:nowrap}
 /* first-run tour */
 #demo{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:light-dark(rgba(241,233,224,.55),rgba(10,7,5,.6));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .35s}
 #demo.on{display:grid}#demo.vis{opacity:1}
@@ -420,7 +422,7 @@ const cloud=(()=>{const URL='https://ovoaerswrzgedqnfnpju.supabase.co',KEY='sb_p
   signOut(){ses=null;ls('pn-auth',null);ls('pn-synced',null);status='off';tell()},
   api:rest,tok:token,get base(){return URL},get key(){return KEY},async rpc(fn,args){return rest('rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})})},get uid(){return ses?.uid},
   get email(){return ses?.email},get status(){return status},get last(){return last},on(f){listeners.add(f);return()=>listeners.delete(f)}}})();
-const count=n=>n.k?n.k.reduce((a,x)=>a+count(x),0):(n.done||n.hd?0:1);
+const count=n=>n.k?n.k.reduce((a,x)=>a+count(x),0):(n.done||n.hd||n.mir?0:1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -505,8 +507,9 @@ function measure(t){const w=[];t.labs.forEach(el=>{const m=el.style.maxWidth;el.
  t.needW=Math.max(250,hw,...w.map(x=>x+154));t.dirty=true}
 document.fonts?.ready.then(()=>[...roots,...chain].forEach(measure));
 function makeTile(node,from,pi=0){
+ const KV=node.k.map(x=>{if(!x.mir)return x;const o=mirOf(x);return o?{...o,_mir:1}:{t:x.t,_mir:2}});
  const el=document.createElement('div');el.className='tile';
- el.innerHTML=`<canvas></canvas><div class="fsq"></div>${node.k.map(x=>`<div class="frow ${x.k?'fl':''} ${x.hd?'fh':''} ${x.done?'fd':''}"></div>`).join('')}<div class="lab sq ${from?'kid':''}"><span class="ic">${ICON}</span><span class="tt">${esc(node.t)}</span><em>${count(node)}</em><small>${count(node)} open${node.sh?' · shared':''}</small></div>`+node.k.map(x=>x.k?`<div class="lab ch bump">${ICON}<span>${esc(x.t)}</span>${(()=>{const s=inside(x);return dueBadge(s)+`<span class="md">${dotsHTML(x)}</span><span class="fc">${s.open||''}</span><span class="chev">›</span>`})()}</div>`:x.hd?`<div class="lab ch hole hdg"><span>${esc(x.t)}</span></div>`:`<div class="lab ch hole ${x.done?'done':''} ${notYet(x)?'later':''} ${x.due||x.sub?.length||x.note||x.tags?.length||x.start?'hd':''}"><i></i><span>${x.pri&&!x.done?`<b class="pri p${x.pri}">${'!'.repeat(4-x.pri)}</b>`:''}${esc(x.t)}${x.flag?`<svg class="fl" viewBox="0 0 14 14"><path d="M3 1.5v11M3 2h8l-2 3 2 3H3"/></svg>`:''}</span>${x.due||x.sub?.length||x.note||x.tags?.length||x.start?`<span class="ml">${notYet(x)?`<small class="nt">Starts ${startTxt(x.start)}</small>`:''}${x.due||x.sub?.length?`<b class="due ${x.due&&!x.done&&new Date(x.due)<new Date()?'late':''}">${[x.due?(x.repeat?'↻ ':'')+fmt(x.due)+(x.repeat==='days'&&x.days?.length?' · '+x.days.map(k=>['Su','Mo','Tu','We','Th','Fr','Sa'][k]).join(' '):''):'',x.sub?.length?`${x.sub.filter(z=>z.done).length}/${x.sub.length} steps`:''].filter(Boolean).join(' · ')}</b>`:''}${x.tags?.length?`<small class="tgx">${x.tags.map(t=>'#'+esc(t)).join(' ')}</small>`:''}${x.note?`<small class="nt">${esc(x.note.split('\n')[0])}</small>`:''}</span>`:''}</div>`).join('')+node.k.map((x,i)=>`<div class="acts ${x.k?'bump':'hole'}"><button class="hdl" data-i="${i}" aria-label="Drag to reorder">${GRIP}</button><button class="det" data-i="${i}" aria-label="Details">${INFO}</button></div>`).join('')+`${from?'':'<div class="peek"></div>'}<div class="grip" aria-label="Drag to move"><b></b><b></b><b></b><b></b><b></b><b></b></div><button class="addb" aria-label="Add an item"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><div class="swd">Delete</div><div class="ghr"><b>+</b><span>Pull to add</span></div><div class="swk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</div><span class="zz"></span><svg class="pr" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/><circle class="pv" cx="14" cy="14" r="11" pathLength="100"/></svg>`;
+ el.innerHTML=`<canvas></canvas><div class="fsq"></div>${KV.map(x=>`<div class="frow ${x.k?'fl':''} ${x.hd?'fh':''} ${x.done?'fd':''}"></div>`).join('')}<div class="lab sq ${from?'kid':''}"><span class="ic">${ICON}</span><span class="tt">${esc(node.t)}</span><em>${count(node)}</em><small>${count(node)} open${node.sh?' · shared':''}</small></div>`+KV.map(x=>x.k?`<div class="lab ch bump">${ICON}<span>${esc(x.t)}</span>${(()=>{const s=inside(x);return dueBadge(s)+`<span class="md">${dotsHTML(x)}</span><span class="fc">${s.open||''}</span><span class="chev">›</span>`})()}</div>`:x.hd?`<div class="lab ch hole hdg"><span>${esc(x.t)}</span></div>`:`<div class="lab ch hole ${x.done?'done':''} ${notYet(x)?'later':''} ${x.due||x.sub?.length||x.note||x.tags?.length||x.start?'hd':''}"><i></i><span>${x.pri&&!x.done?`<b class="pri p${x.pri}">${'!'.repeat(4-x.pri)}</b>`:''}${esc(x.t)}${x.flag?`<svg class="fl" viewBox="0 0 14 14"><path d="M3 1.5v11M3 2h8l-2 3 2 3H3"/></svg>`:''}${x._mir?`<svg class="mirm" viewBox="0 0 14 14" aria-label="Also lives in another square"><rect x="1.5" y="4.5" width="7" height="7" rx="1.5"/><path d="M5.5 4.5V3a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 12.5 3v4A1.5 1.5 0 0 1 11 8.5H8.5"/></svg>`:''}</span>${x.due||x.sub?.length||x.note||x.tags?.length||x.start?`<span class="ml">${notYet(x)?`<small class="nt">Starts ${startTxt(x.start)}</small>`:''}${x.due||x.sub?.length?`<b class="due ${x.due&&!x.done&&new Date(x.due)<new Date()?'late':''}">${[x.due?(x.repeat?'↻ ':'')+fmt(x.due)+(x.repeat==='days'&&x.days?.length?' · '+x.days.map(k=>['Su','Mo','Tu','We','Th','Fr','Sa'][k]).join(' '):''):'',x.sub?.length?`${x.sub.filter(z=>z.done).length}/${x.sub.length} steps`:''].filter(Boolean).join(' · ')}</b>`:''}${x.tags?.length?`<small class="tgx">${x.tags.map(t=>'#'+esc(t)).join(' ')}</small>`:''}${x.note?`<small class="nt">${esc(x.note.split('\n')[0])}</small>`:''}</span>`:''}</div>`).join('')+node.k.map((x,i)=>`<div class="acts ${x.k?'bump':'hole'}"><button class="hdl" data-i="${i}" aria-label="Drag to reorder">${GRIP}</button><button class="det" data-i="${i}" aria-label="Details">${INFO}</button></div>`).join('')+`${from?'':'<div class="peek"></div>'}<div class="grip" aria-label="Drag to move"><b></b><b></b><b></b><b></b><b></b><b></b></div><button class="addb" aria-label="Add an item"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><div class="swd">Delete</div><div class="ghr"><b>+</b><span>Pull to add</span></div><div class="swk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</div><span class="zz"></span><svg class="pr" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/><circle class="pv" cx="14" cy="14" r="11" pathLength="100"/></svg>`;
  stage.append(el);
  const cv=el.querySelector('canvas'),g=cv.getContext('webgl2',{premultipliedAlpha:true,antialias:false});
  const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));return x};
@@ -748,7 +751,8 @@ function endReorder(){if(!reo)return;const F=reo.T,b=F.box,drop=reo.drop,i=reo.i
  save()}
 // check off a task
 function refreshDone(){live().forEach(t=>t.labs.forEach((l,i)=>{const x=t.node.k[i];if(!x.k)l.classList.toggle('done',!!x.done);const m=l.querySelector('.md');if(m)m.innerHTML=dotsHTML(x)}));updateDue()}
-function toggle(F,i){const n=F.node.k[i];if(n.hd){details(F,i);return}n.done=!n.done;if(n.done)n.doneAt=Date.now();else delete n.doneAt;chime(n.done?1:0);setTimeout(streakCheck,350);F.labs[i].classList.toggle('done',n.done);navigator.vibrate?.(8);save();updateDue();
+function toggle(F,i){const n=F.node.k[i];if(n.hd){details(F,i);return}
+ if(n.mir){const o=mirOf(n);if(!o){mirrorMenu(F,i);return}o.done=!o.done;if(o.done)o.doneAt=Date.now();else delete o.doneAt;chime(o.done?1:0);navigator.vibrate?.(8);if(o.done&&o.repeat){o.done=false;o.due=nextDue(o.due,o.repeat,o.days,o);delete o.fired;toast(`Next “${esc(o.t)}”: ${fmt(o.due)}`,'OK',()=>{})}save();refreshAll();return}n.done=!n.done;if(n.done)n.doneAt=Date.now();else delete n.doneAt;chime(n.done?1:0);setTimeout(streakCheck,350);F.labs[i].classList.toggle('done',n.done);navigator.vibrate?.(8);save();updateDue();
  if(n.done&&n.repeat){setTimeout(()=>{n.done=false;n.due=nextDue(n.due,n.repeat,n.days,n);delete n.fired;save();updateDue();rebuildFor(F.node);toast(`Next “${esc(n.t)}”: ${fmt(n.due)}`,'OK',()=>{})},700);return}
  if(hideDone)setTimeout(()=>relayout(F),450)}
 const asText=(n,dep=0)=>n.k.map((x,j)=>n.k[(n.order||[])[j]??j]).filter(Boolean).map(x=>'  '.repeat(dep)+(x.k?`${x.t}\n${asText(x,dep+1)}`:x.hd?`— ${x.t.toUpperCase()} —`:`${x.done?'☑':'☐'} ${x.t}${x.due?` (${fmt(x.due)})`:''}`)).join('\n');
@@ -764,13 +768,13 @@ const fixHide=()=>chain.forEach((t,k)=>{const nx=chain[k+1];t.hide=nx?t.node.k.i
 function clearDone(n){const gone=[];(function w(x){const keep=x.k.map((y,j)=>[y,j]).filter(([y])=>y.k||!y.done);if(keep.length<x.k.length){gone.push([x,x.k,x.order]);const map=new Map(keep.map(([,j],k)=>[j,k]));x.order=(x.order||x.k.map((_,j)=>j)).filter(j=>map.has(j)).map(j=>map.get(j));x.k=keep.map(([y])=>y)}x.k.forEach(y=>y.k&&w(y))})(n);
  if(!gone.length){toast('Nothing finished to clear','OK',()=>{});return}save();fixHide();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue();
  toast(`Cleared finished tasks`,'Undo',()=>{gone.forEach(([x,k,o])=>{x.k=k;x.order=o});save();fixHide();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue()})}
-function rowMenu(F,i){const n=F.node.k[i];navigator.vibrate?.(15);
- showSheet(`<div style="font:500 22px Newsreader,serif">${esc(n.t)}</div><div class="menu">${[['ed','Edit details'],...(n.k?[['star',n.star?'Remove star':'Star'],['out','Pull out to the board'],['pp','Printable checklist'],['shw',n.sh?'Shared · see who':'Share with someone'],['sh','Share as text'],['cl','Clear finished'],['ln','Copy a link to it'],['tpl','Save as template'],['unt','Untick everything']]:[['rm','Remind me…'],['fl',n.flag?'Remove flag':'Flag']]),['mv','Move to…'],['top','Move to top'],['dup','Duplicate'],['del','Delete']].map(([k,l])=>`<button data-m="${k}" class="mi ${k==='del'?'red':''}">${l}</button>`).join('')}</div>`);
+function rowMenu(F,i){const n=F.node.k[i];if(n?.mir){mirrorMenu(F,i);return}navigator.vibrate?.(15);
+ showSheet(`<div style="font:500 22px Newsreader,serif">${esc(n.t)}</div><div class="menu">${[['ed','Edit details'],...(n.k?[['star',n.star?'Remove star':'Star'],['out','Pull out to the board'],['pp','Printable checklist'],['shw',n.sh?'Shared · see who':'Share with someone'],['sh','Share as text'],['cl','Clear finished'],['ln','Copy a link to it'],['tpl','Save as template'],['unt','Untick everything']]:[['rm','Remind me…'],['fl',n.flag?'Remove flag':'Flag'],['mir','Also show in…']]),['mv','Move to…'],['top','Move to top'],['dup','Duplicate'],['del','Delete']].map(([k,l])=>`<button data-m="${k}" class="mi ${k==='del'?'red':''}">${l}</button>`).join('')}</div>`);
  pn.querySelectorAll('.mi').forEach(b=>b.onclick=()=>{const m=b.dataset.m;hideSheet();
   if(m==='ed')setTimeout(()=>details(F,i),260);
   if(m==='mv')setTimeout(()=>moveSheet(F,i),260);
   if(m==='del')deleteItem(F,i);
-  if(m==='sh')shareList(n);if(m==='shw')shareSquare(n);if(m==='tpl')saveTemplate(n);if(m==='ln'){const pth=[];(function f(a,acc){for(const x of a){if(x===n){pth.push(...acc,x);return true}if(x.k&&f(x.k,[...acc,x]))return true}})(ROOTS,[]);copyLink(pth)}if(m==='unt')untickAll(n);
+  if(m==='sh')shareList(n);if(m==='shw')shareSquare(n);if(m==='tpl')saveTemplate(n);if(m==='mir')setTimeout(()=>mirrorSheet(F,i),260);if(m==='ln'){const pth=[];(function f(a,acc){for(const x of a){if(x===n){pth.push(...acc,x);return true}if(x.k&&f(x.k,[...acc,x]))return true}})(ROOTS,[]);copyLink(pth)}if(m==='unt')untickAll(n);
   if(m==='pp')setTimeout(()=>openPaper(n),260);
   if(m==='out'){const back=takeOut(F.node,i);n.pal=ROOTS.length%PALS.length;delete n.px;delete n.py;ROOTS.push(n);const T=makeTile(n,null,n.pal);roots.push(T);layoutGrid();save();rebuildFor(F.node);updateDue();chime(1);navigator.vibrate?.([10,40,10]);
    toast(`${esc(n.t)} is now its own square`,'Undo',()=>{const ri=roots.indexOf(T);if(ri<0)return;roots.splice(ri,1);ROOTS.splice(ROOTS.indexOf(n),1);T.el.remove();T.g.getExtension('WEBGL_lose_context')?.loseContext();delete n.pal;back();layoutGrid();save();rebuildFor(F.node);updateDue()})}
@@ -816,7 +820,7 @@ function dragClose(host,card,close){let y0=null,x0=0,on=false,dy=0,t0=0,tgt=null
  host.addEventListener('touchend',end);host.addEventListener('touchcancel',end)}
 dragClose(pn,pn,()=>hideSheet());
 {const P=document.getElementById('paper');dragClose(P,P.querySelector('.pg'),()=>P.classList.remove('on'))}
-function details(F,i){const n=F.node.k[i];
+function details(F,i){const n=F.node.k[i];if(n?.mir){mirrorMenu(F,i);return}
  const lists=[];walk((x,p)=>{if(x.k&&x!==F.node&&!p.includes(n))lists.push([x,p])});
  showSheet(`<textarea id="dt" rows="1" aria-label="Name" class="nm" enterkeyhint="done">${esc(n.t)}</textarea><div class="k">${n.k?'List · '+count(n)+' open':n.hd?'Heading in '+esc(F.node.t):'Task in '+esc(F.node.t)}</div>
  <label>Notes<textarea id="dn" placeholder="Add a note">${esc(n.note||'')}</textarea></label>
@@ -942,7 +946,7 @@ function parseChips(r){const ch=[];const c=(txt,st='')=>`<span class="pch"${st?`
 // turn a read item into a stored one
 function itemFrom(r){const n={t:r.title};['due','remind','repeat','days','every','after','flag','tags','pri','start'].forEach(k=>{if(r[k]!==undefined)n[k]=r[k]});return n}
 function pushTo(node,n){node.k.push(n);(node.order=node.order||node.k.slice(0,-1).map((_,q)=>q)).push(node.k.length-1)}
-fab.onclick=()=>{const F=front();
+fab.onclick=()=>{const F=front();const insAt=window.__insAt&&window.__insAt.node===F?.node?window.__insAt:null;window.__insAt=null;
  if(!F){const full=false;
   showSheet(`<h3>Capture</h3><div style="display:flex;gap:8px"><input type="text" id="cap" placeholder="Jot it down, sort it later" autocomplete="off" enterkeyhint="done"><button class="go" id="capok" style="flex:none;padding:0 18px">Add</button></div><div class="pcs" id="capp"></div><button class="mi" id="capbd" style="border:0;color:#c8714f;text-align:left;padding-left:0">Brain dump with AI — say it all at once</button><div class="note" id="capn">Goes to your Inbox. Add @ and a square's name to file it now.</div><hr><div class="k" style="margin:0">${full?'Your squares':'New square'}</div>${full?'<p class="note">Six main squares is the most in this test.</p>':'<input type="text" id="an" placeholder="Name it, like Travel or Family" autocomplete="off"><button class="go" id="aok">Add square</button>'}
   <div class="menu"><button class="mi" id="bk">Back up everything</button><button class="mi" id="rs">Restore from a backup</button></div><input type="file" id="rf" accept="application/json,.json" hidden>`);
@@ -978,7 +982,7 @@ fab.onclick=()=>{const F=front();
  pn.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;pn.querySelector('#alai').style.display=kind==='list'?'':'none';pn.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));inp.oninput()});
  setTimeout(()=>inp.focus(),80);
  const done=()=>{const raw=inp.value.trim();if(!raw)return;const r=kind!=='task'?{title:raw}:parseWhen(raw);
-  const to=r.dest&&r.dest[0]!==F.node?r.dest[0]:null;if(r.dest)learn(r.dest[0],r.title);pushTo(to||F.node,kind==='list'?{t:raw,k:[]}:kind==='hd'?{t:raw,hd:true}:itemFrom(r));save();added.push([raw,to]);inp.value='';ap.innerHTML='';inp.focus();chime(1);navigator.vibrate?.(6);showAdded();
+  const to=r.dest&&r.dest[0]!==F.node?r.dest[0]:null;if(r.dest)learn(r.dest[0],r.title);pushTo(to||F.node,kind==='list'?{t:raw,k:[]}:kind==='hd'?{t:raw,hd:true}:itemFrom(r));if(insAt&&!to){const o=F.node.order,ni=F.node.k.length-1;o.splice(o.indexOf(ni),1);o.splice(Math.min(insAt.pos++,o.length),0,ni)}save();added.push([raw,to]);inp.value='';ap.innerHTML='';inp.focus();chime(1);navigator.vibrate?.(6);showAdded();
   if(to){rebuildFor(to);updateDue();return}
   const cur=chain.find(t=>t.node===F.node)||roots.find(t=>t.node===F.node)||F;const N=replaceTile(cur);N.sc=N.maxSc+999;updateDue();setTimeout(()=>{const l=N.labs.at(-1);l?.classList.add('flash')},350)};
  pn.querySelector('#aok').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done()}};
@@ -1006,7 +1010,7 @@ function openInbox(){const rgb=c=>`rgb(${c.map(v=>v*255|0)})`;
  inp.onkeydown=e=>{if(e.key==='Enter')add()};pn.querySelector('#ibok').onclick=add}
 const asleep=r=>!!(r&&r.snooze&&r.snooze>Date.now());
 function walkAwake(cb){walk((x,p)=>{if(!asleep(p[0]))cb(x,p)})}
-function walk(cb){const go=(n,path)=>{(n.order||n.k.map((_,i)=>i)).forEach(i=>{const x=n.k[i];if(!x)return;cb(x,[...path,x]);if(x.k)go(x,[...path,x])})};ROOTS.forEach(r=>{cb(r,[r]);go(r,[r])})}
+function walk(cb){const go=(n,path)=>{(n.order||n.k.map((_,i)=>i)).forEach(i=>{const x=n.k[i];if(!x||x.mir)return;cb(x,[...path,x]);if(x.k)go(x,[...path,x])})};ROOTS.forEach(r=>{cb(r,[r]);go(r,[r])})}
 const pathTxt=p=>p.slice(0,-1).map(x=>esc(x.t)).join(' › ');
 let found=[];
 const itemRow=(x,p,i)=>`<button class="it ${x.done?'done':''}" data-j="${i}">${x.k?'<span class="c" style="border-radius:7px"></span>':'<span class="c" data-c="1"></span>'}<span class="w"><b>${x.pri&&!x.done?`<i class="pri p${x.pri}">${'!'.repeat(4-x.pri)}</i> `:''}${esc(x.t)}</b><small>${pathTxt(p)||'Main square'}</small></span>${x.due?`<span class="dt ${!x.done&&new Date(x.due)<new Date()?'late':''}">${fmt(x.due)}</span>`:''}</button>`;
@@ -1267,7 +1271,7 @@ async function rtStart(){if(rtWs||!cloud.uid||!shNodes().length||document.visibi
  ws.onclose=()=>{rtLive=false;clearInterval(rtHb);clearTimeout(rtT);if(rtWs===ws)rtWs=null;if(document.visibilityState==='visible')setTimeout(rtStart,5000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
 function rtStop(){rtLive=false;clearInterval(rtHb);clearTimeout(rtT);const w=rtWs;rtWs=null;try{w?.close()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(rtStart,800);else rtStop()});setTimeout(rtStart,3500);setInterval(rtStart,20000);
-window.__sh={rl:x=>repLabel(x),nd:(...a)=>nextDue(...a),share:n=>shareSquare(n),pull:()=>sharedPull(),push:()=>sharedPush(),R:()=>ROOTS,save:()=>save()};setInterval(()=>{if(!rtLive)sharedPull()},15000);setInterval(()=>{if(rtLive)sharedPull()},90000);setTimeout(sharedPull,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(sharedPull,400)});
+window.__sh={tog:t=>{const F=front();toggle(F,F.node.k.findIndex(x=>(x.mir?mirOf(x)?.t:x.t)===t))},rl:x=>repLabel(x),nd:(...a)=>nextDue(...a),share:n=>shareSquare(n),pull:()=>sharedPull(),push:()=>sharedPush(),R:()=>ROOTS,save:()=>save()};setInterval(()=>{if(!rtLive)sharedPull()},15000);setInterval(()=>{if(rtLive)sharedPull()},90000);setTimeout(sharedPull,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(sharedPull,400)});
 async function shareSquare(n){if(!cloud.uid){toast('Sign in first so the square can be shared','Sign in',openSignIn);return}
  if(!n.sh){try{const r=await cloud.api('paper_nest_squares',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({owner:cloud.uid,data:shStrip(n)})});const row=r?.[0];if(!row)throw 0;n.sh={id:row.id,inv:row.invite};shSent.set(row.id,JSON.stringify(row.data));save();[...new Set([...roots,...chain])].forEach(t=>t.dirty=true)}catch(e){toast('Could not share right now. Check your connection.','OK',()=>{});return}}
  let who=[];try{who=await cloud.api(`paper_nest_members?select=email,user_id&square_id=eq.${n.sh.id}`)||[]}catch(e){}
@@ -1354,6 +1358,17 @@ addEventListener('touchmove',e=>{if(e.touches.length===2&&zoomG){e.preventDefaul
 addEventListener('wheel',e=>{if(front()||e.target.closest('#sheet,#paper'))return;e.preventDefault();const base={z0:cam.z,x0:cam.x,y0:cam.y,mx0:e.clientX,my0:e.clientY};zoomTo(clamp(cam.z*Math.exp(-e.deltaY*.002),.2,1.8),e.clientX,e.clientY,base);clearTimeout(window.__wz);window.__wz=setTimeout(settleCam,300)},{passive:false});
 addEventListener('touchmove',e=>{if(e.touches.length===2&&D0&&pinchT){e.preventDefault();pinchT.p=clamp(p0+Math.log(dist(e.touches[0],e.touches[1])/D0)/Math.log(3),0,1)}},{passive:false});
 addEventListener('touchend',e=>{if(zoomG&&e.touches.length<2){zoomG=null;D0=0;settleCam();return}if(D0&&e.touches.length<2){D0=0;if(pinchT)pinchT.target=pinchT.p>.5?1:0;pinchT=null}});
+
+// ---- pinch two rows apart (fingers one above the other) to slot a new task in between ----
+{let ins=null;const line=document.createElement('div');line.id='insLine';document.body.append(line);
+ const at=(F,y)=>{const ord=(F.node.order||F.node.k.map((_,i)=>i));let pos=0;ord.forEach(i=>{const l=F.labs[i];if(!l)return;const r=l.getBoundingClientRect();if(r.height&&r.top+r.height/2<y)pos++});return pos};
+ addEventListener('touchstart',e=>{ins=null;if(e.touches.length!==2)return;const F=front();if(!F||F.p<.98||e.target.closest('#sheet,#paper,#demo'))return;const [a,b]=e.touches;
+  if(Math.abs(a.clientY-b.clientY)<Math.abs(a.clientX-b.clientX))return;const y=(a.clientY+b.clientY)/2;ins={F,d0:Math.abs(a.clientY-b.clientY),y,go:false}},{passive:true});
+ addEventListener('touchmove',e=>{if(!ins||e.touches.length!==2)return;const [a,b]=e.touches,dy=Math.abs(a.clientY-b.clientY),dx=Math.abs(a.clientX-b.clientX);
+  if(dx>dy){ins=null;line.classList.remove('on');return}const grew=dy-ins.d0;if(grew>36&&!ins.go){ins.go=true;navigator.vibrate?.(8)}
+  if(ins.go){if(pinchT){pinchT.p=1;pinchT.target=null}const r=ins.F.el.getBoundingClientRect();line.style.left=r.left+24+'px';line.style.width=r.width-48+'px';line.style.top=ins.y+'px';line.classList.add('on')}},{passive:true});
+ addEventListener('touchend',e=>{if(!ins||e.touches.length)return;const go=ins.go,F=ins.F,pos=at(F,ins.y);ins=null;line.classList.remove('on');if(!go)return;
+  if(pinchT){pinchT.p=1;pinchT.target=1}F.target=1;setTimeout(()=>{window.__insAt={node:F.node,pos};fab.onclick()},60)})}
 ['gesturestart','gesturechange'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
 let WT;addEventListener('wheel',e=>{const F=front();if(!F)return;if(!e.ctrlKey){if(F.box&&F.box.c>.97){F.sc=clamp(F.sc+e.deltaY,0,F.maxSc)}return}e.preventDefault();F.target=null;F.p=clamp(F.p-e.deltaY*.006,0,1);clearTimeout(WT);WT=setTimeout(()=>F.target=F.p>.5?1:0,250)},{passive:false});
 
@@ -1451,6 +1466,23 @@ function openImport(){showSheet(`<h3>Import tasks</h3><div class="k">Paste a lis
  pn.querySelector('#imok').onclick=()=>{const n=pending||importText(ta.value);if(!n||!n.k.length){nt.textContent='Nothing to import yet.';return}n.pal=ROOTS.length%PALS.length;ROOTS.push(n);const T=makeTile(n,null,n.pal);roots.push(T);layoutGrid();save();updateDue();hideSheet();chime(1);
   toast(`Imported into “${esc(n.t)}”`,'Open',()=>jumpTo([n]))}}
 
+
+// ---- one task in two squares: a mirror is a pointer to the real task; ticking either ticks both ----
+function mirOf(m){let f=null;walk(x=>{if(!f&&x.mid&&x.mid===m.mir)f=x});return f}
+function mirPath(o){let r=null;walk((x,p)=>{if(!r&&x===o)r=p});return r}
+const refreshAll=()=>{[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue()};
+function mirrorSheet(F,i){const n=F.node.k[i];if(!n||n.k)return;
+ showSheet(`<h3>Also show in…</h3><div class="k" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n.t)} stays where it is and also appears there. Ticking either one ticks both.</div><input type="search" id="mq" placeholder="Type a square's name" autocomplete="off" enterkeyhint="go"><div class="list" id="mres"></div>`);
+ const q=pn.querySelector('#mq'),res=pn.querySelector('#mres');let hits=[];const ok=([x])=>x!==F.node;
+ const run=()=>{const v=q.value.trim();if(v)hits=squareHits(v).filter(ok);else{const seen=new Set();hits=[...byId(RECENT),...roots.map(t=>[t.node,[t.node]])].filter(r=>ok(r)&&!seen.has(r[0])&&seen.add(r[0])).slice(0,7)}
+  res.innerHTML=hits.length?hits.map(sqRow).join(''):'<p class="note" style="color:var(--mut)">No square by that name.</p>';res.querySelectorAll('.jst').forEach(x=>x.remove());res.querySelectorAll('.jr').forEach(b=>b.onclick=()=>go(hits[+b.dataset.s]))};
+ const go=([dest,dp])=>{hideSheet();if(!n.mid)n.mid='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);if(dest.k.some(x=>x.mir===n.mid)){toast('It’s already there','OK',()=>{});return}
+  pushTo(dest,{t:n.t,mir:n.mid});save();refreshAll();navigator.vibrate?.(10);toast(`Also showing in ${esc(dest.t)}`,'Show',()=>jumpTo(dp),'Undo',()=>{const j=dest.k.findIndex(x=>x.mir===n.mid);if(j<0)return;takeOut(dest,j);save();refreshAll()})};
+ q.oninput=run;q.onkeydown=e=>{if(e.key==='Enter'&&hits.length){e.preventDefault();go(hits[0])}};run();setTimeout(()=>q.focus(),80)}
+function mirrorMenu(F,i){const m=F.node.k[i],o=mirOf(m),p=o&&mirPath(o);navigator.vibrate?.(15);
+ showSheet(`<div style="font:500 22px Newsreader,serif">${esc(o?o.t:m.t)}</div><div class="k">${o?`Lives in ${esc(p.slice(0,-1).map(y=>y.t).join(' › '))}. This is a second view of it.`:'The original task was deleted.'}</div><div class="menu">${o?'<button class="mi" id="mgo">Go to where it lives</button>':''}<button class="mi red" id="mrm">Remove from this square</button></div>`);
+ pn.querySelector('#mgo')?.addEventListener('click',()=>{hideSheet();setTimeout(()=>jumpTo(p.slice(0,-1)),200)});
+ pn.querySelector('#mrm').onclick=()=>{hideSheet();const back=takeOut(F.node,i);save();refreshAll();toast('Removed from this square','Undo',()=>{back();save();refreshAll()})}}
 // ---- AI helpers (worker.js holds the key; you must be signed in) ----
 async function aiCall(path,body){if(!cloud.uid)throw Object.assign(new Error('Sign in first to use AI (View → Sign in).'),{signin:1});const at=await cloud.tok();
  const r=await fetch(`https://paper-nest.ginzgroup.workers.dev${path}`,{method:'POST',headers:body instanceof FormData?{Authorization:'Bearer '+at}:{Authorization:'Bearer '+at,'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
