@@ -34,6 +34,24 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 - Email-in address: forward an email and it lands in the Inbox.
 - Apple Watch app.
 
+### Left over from the competitor research (not built yet)
+Web, no Mac needed:
+- Voice "brain dump": one recording becomes several tasks with dates and squares (needs an AI service).
+- Break a task into steps / make a list from a description (AI).
+- Templates and reusable checklists.
+- Rapid add: keyboard stays up for several items in a row; pinch two rows apart to insert between; shake to undo.
+- Undo history (step back through recent changes).
+- Repeat after done ("every 3 months after I finish it"), and more than one reminder per task.
+- Priorities beyond the flag; separate start date and deadline; a "This Evening" bucket.
+- Headings inside a list; saved searches; mirrors (one item in two squares).
+- Import from Apple Reminders, Todoist and others.
+- Links straight to any square (papernest://square/…).
+Needs the Mac build:
+- Tick tasks off right on the widget; Live Activity for the next task; Spotlight search of tasks.
+- Apple Watch app.
+Needs outside services:
+- Email-in address; two-way Google/Outlook calendar sync; Slack/Gmail import; letting Claude or ChatGPT add tasks.
+
 ## Later
 Sync and an account (on an existing database), shared squares, location reminders, Apple Watch, and an email-in address.
 
