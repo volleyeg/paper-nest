@@ -36,8 +36,7 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 
 ### Left over from the competitor research (not built yet)
 Web, no Mac needed:
-- Voice "brain dump": one recording becomes several tasks with dates and squares (needs an AI service).
-- Break a task into steps / make a list from a description (AI).
+- BUILT (needs OPENAI_API_KEY secret on the paper-nest worker): AI brain dump (say or type → separate tasks with dates, squares, priorities, checked before adding), Suggest steps in task details, Make this list with AI. worker.js serves the app + /api/*, same approach as Vault's ai-proxy (whisper-1 + gpt-4o-mini tool calls, Supabase sign-in checked).
 - DONE: templates (Save as template in any list or square menu; use from + ; synced) and Untick everything for reusable checklists.
 - DONE: rapid add (box stays open, return adds the next) and undo history (curved arrow for a minute after a change; hold for the list; Redo in the toast). Not done: pinch two rows apart to insert, shake to undo.
 - DONE: repeat every N days/weeks/months/years, "after done" counting, "every year" fixed; extra reminders before the due time (2 days … 15 min).

@@ -1,5 +1,7 @@
 {
   "name": "paper-nest",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "main": "worker.js",
+  // the app's files are served as they are; only /api/* reaches worker.js
+  "assets": { "directory": "./public", "binding": "ASSETS" }
 }

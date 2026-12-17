@@ -87,5 +87,7 @@
 	<string>Paper Nest uses your location to save places like Home and Office for location reminders.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Paper Nest reminds you about a task when you arrive at or leave a place, even when the app is closed.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Paper Nest listens while you talk out a brain dump, then turns it into tasks.</string>
 </dict>
 </plist>
