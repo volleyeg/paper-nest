@@ -12,6 +12,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         PNLink.handle(connectionOptions.urlContexts.first?.url)
+        PNLink.spotlight(connectionOptions.userActivities.first)
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
@@ -21,6 +22,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        PNLink.spotlight(userActivity)
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
     }
 }

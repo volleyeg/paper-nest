@@ -29,7 +29,7 @@ Rulings: keep the 3D fan of levels; one experience on every device; every panel 
 ## Test list (Eric, on the phone)
 - AI: View → bottom line "AI:" should say "ready". Then + on the board → Brain dump with AI → type a few things → Sort it out → Add. In a square: + → List → "packing for a ski weekend" → Make this list with AI. Task details → Suggest steps with AI.
 - Talking into Brain dump inside the iPhone app (after the next Mac build; microphone permission).
-- Next Mac build: widgets, Control Center add, share sheet, calendar, place reminders, papernest://go links.
+- Next Mac build (after merging native2): tick on widget, Live Activity, iPhone search; widgets, Control Center add, share sheet, calendar, place reminders, papernest://go links.
 - Rapid add, undo/redo, smarter repeats, extra reminders, templates, priorities/start/This evening, headings, saved searches, import, links, shared squares live, sign-up confirm page.
 
 ## Still to do (2026-12-17)
@@ -51,7 +51,7 @@ Web, no Mac needed:
 - DONE: import (View → Import tasks: paste a list with indents, or a Todoist/TickTick CSV or text file → new square).
 - DONE: links to any square (menu → Copy a link; web #go=… works now, papernest://go/… after the next Mac build).
 Needs the Mac build:
-- Tick tasks off right on the widget; Live Activity for the next task; Spotlight search of tasks.
+- BUILT on branch `native2` (merge before the next Mac build): tick tasks off on the widget, next task as a Live Activity (Lock Screen + Dynamic Island, within an hour of due), iPhone search (Spotlight) of squares and tasks.
 - Apple Watch app.
 Needs outside services:
 - Email-in address; two-way Google/Outlook calendar sync; Slack/Gmail import; letting Claude or ChatGPT add tasks.

@@ -4,6 +4,9 @@ import AppIntents
 import WidgetKit
 import EventKit
 import CoreLocation
+import CoreSpotlight
+import ActivityKit
+import UniformTypeIdentifiers
 
 // THE DROP: press the Action Button (or ask Siri), say it, done. The words wait here until Paper Nest next opens,
 // then land in the Inbox with suggested squares. The app does not open while you drop.
@@ -69,8 +72,43 @@ public class DropsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "events", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fences", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "here", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "geocode", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "geocode", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "live", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "liveEnd", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "index", returnType: CAPPluginReturnPromise)
     ]
+    // the next task on the Lock Screen and in the Dynamic Island (started or updated; one at a time)
+    @objc func live(_ call: CAPPluginCall) {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { call.resolve(["ok": false]); return }
+        let st = NextTaskAttributes.ContentState(title: call.getString("title") ?? "", square: call.getString("square") ?? "",
+                                                  due: Date(timeIntervalSince1970: (call.getDouble("due") ?? 0) / 1000), nid: call.getInt("nid") ?? 0)
+        let content = ActivityContent(state: st, staleDate: st.due.addingTimeInterval(3600))
+        Task {
+            if let a = Activity<NextTaskAttributes>.activities.first { await a.update(content) }
+            else { _ = try? Activity.request(attributes: NextTaskAttributes(), content: content) }
+            call.resolve(["ok": true])
+        }
+    }
+    @objc func liveEnd(_ call: CAPPluginCall) {
+        Task {
+            for a in Activity<NextTaskAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+            call.resolve()
+        }
+    }
+    // iPhone search: every square and open task, so typing its name in Spotlight opens it here
+    @objc func index(_ call: CAPPluginCall) {
+        let items = (call.getArray("items") as? [[String: Any]]) ?? []
+        let list: [CSSearchableItem] = items.prefix(2000).compactMap { x in
+            guard let id = x["id"] as? String, let t = x["title"] as? String else { return nil }
+            let a = CSSearchableItemAttributeSet(contentType: UTType.text)
+            a.title = t
+            a.contentDescription = x["path"] as? String
+            return CSSearchableItem(uniqueIdentifier: id, domainIdentifier: "pn", attributeSet: a)
+        }
+        CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: ["pn"]) { _ in
+            CSSearchableIndex.default().indexSearchableItems(list) { _ in call.resolve(["count": list.count]) }
+        }
+    }
     // location reminders: the page sends every task-with-a-place; returns which went off since last time
     @objc func fences(_ call: CAPPluginCall) {
         let list = (call.getArray("list") as? [[String: Any]]) ?? []
@@ -130,7 +168,10 @@ public class DropsPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func take(_ call: CAPPluginCall) {
         let d = UserDefaults.standard, link = d.string(forKey: "pn-link") ?? ""
         d.removeObject(forKey: "pn-link")
-        call.resolve(["drops": DropStore.take(), "link": link])
+        let g = UserDefaults(suiteName: "group.com.ginzgroup.papernest")
+        let done = g?.array(forKey: "pn-done-q") as? [Int] ?? []
+        g?.removeObject(forKey: "pn-done-q")
+        call.resolve(["drops": DropStore.take(), "link": link, "done": done])
     }
     // the page sends its Next up list and Inbox count; the widgets read it from the shared App Group
     @objc func snap(_ call: CAPPluginCall) {
@@ -146,6 +187,10 @@ class MainViewController: CAPBridgeViewController {
 
 // widget taps arrive as papernest://add or papernest://open; the page picks the link up when it next asks for drops
 enum PNLink {
+    static func spotlight(_ a: NSUserActivity?) {
+        guard let a = a, a.activityType == CSSearchableItemActionType, let id = a.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
+        UserDefaults.standard.set(id, forKey: "pn-link")
+    }
     static func handle(_ url: URL?) {
         guard let url = url, url.scheme == "papernest" else { return }
         // keep everything after papernest:// so links like papernest://go/Work/Q1%20plan reach the page

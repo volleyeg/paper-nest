@@ -6,7 +6,7 @@ import AppIntents
 // The app writes a small snapshot into the shared App Group each time its numbers change.
 let PN_GROUP = "group.com.ginzgroup.papernest"
 
-struct PNTask { let title: String; let square: String; let due: Date; let color: Color }
+struct PNTask { let title: String; let square: String; let due: Date; let color: Color; var nid: Int = 0 }
 struct PNSnap {
     var inbox = 0, late = 0, today = 0
     var line = "All clear for today"
@@ -20,7 +20,7 @@ struct PNSnap {
         s.line = d["line"] as? String ?? s.line
         s.next = (d["next"] as? [[String: Any]] ?? []).compactMap { x in
             guard let t = x["t"] as? String, let ms = x["at"] as? Double else { return nil }
-            return PNTask(title: t, square: x["sq"] as? String ?? "", due: Date(timeIntervalSince1970: ms / 1000), color: Color(hex: x["c"] as? String ?? "#c8714f"))
+            return PNTask(title: t, square: x["sq"] as? String ?? "", due: Date(timeIntervalSince1970: ms / 1000), color: Color(hex: x["c"] as? String ?? "#c8714f"), nid: (x["nid"] as? NSNumber)?.intValue ?? 0)
         }
         return s
     }
@@ -92,11 +92,23 @@ struct TaskRow: View {
     let t: PNTask
     var body: some View {
         HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: 3).fill(t.color).frame(width: 6, height: 28)
+            TickButton(t: t)
+            RoundedRectangle(cornerRadius: 3).fill(t.color).frame(width: 4, height: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(t.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.pnInk).lineLimit(1)
                 Text(t.square.isEmpty ? whenText(t.due) : "\(whenText(t.due)) · \(t.square)").font(.system(size: 11)).foregroundStyle(t.due < Date() ? Color.pnAccent : Color.pnMut).lineLimit(1)
             }
+        }
+    }
+}
+
+struct TickButton: View {
+    let t: PNTask
+    var body: some View {
+        if t.nid > 0 {
+            Button(intent: CompleteTaskIntent(nid: t.nid)) {
+                Image(systemName: "circle").font(.system(size: 18, weight: .medium)).foregroundStyle(t.color)
+            }.buttonStyle(.plain)
         }
     }
 }
@@ -107,7 +119,7 @@ struct SmallView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("NEXT UP").font(.system(size: 10, weight: .bold)).tracking(1).foregroundStyle(Color.pnMut)
             if let t = s.next.first {
-                Text(t.title).font(.system(size: 16, weight: .semibold, design: .serif)).foregroundStyle(Color.pnInk).lineLimit(3)
+                HStack(alignment: .top, spacing: 6) { TickButton(t: t); Text(t.title).font(.system(size: 16, weight: .semibold, design: .serif)).foregroundStyle(Color.pnInk).lineLimit(3) }
                 Text(whenText(t.due)).font(.system(size: 12, weight: .semibold)).foregroundStyle(t.due < Date() ? Color.pnAccent : Color.pnMut)
             } else {
                 Text("Nothing due").font(.system(size: 16, weight: .semibold, design: .serif)).foregroundStyle(Color.pnInk)
@@ -189,10 +201,46 @@ struct AddControl: ControlWidget {
     }
 }
 
+struct NextTaskLive: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: NextTaskAttributes.self) { ctx in
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("NEXT UP").font(.system(size: 10, weight: .bold)).tracking(1).foregroundStyle(Color.pnMut)
+                    Text(ctx.state.title).font(.system(size: 17, weight: .semibold, design: .serif)).foregroundStyle(Color.pnInk).lineLimit(1)
+                    Text(ctx.state.square).font(.system(size: 12)).foregroundStyle(Color.pnMut).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                if ctx.state.due > Date() {
+                    Text(timerInterval: Date()...ctx.state.due, countsDown: true).monospacedDigit().font(.system(size: 22, weight: .semibold)).foregroundStyle(Color.pnAccent).frame(width: 90, alignment: .trailing)
+                } else {
+                    Text("Now").font(.system(size: 22, weight: .semibold)).foregroundStyle(Color.pnAccent)
+                }
+            }
+            .padding(16)
+            .activityBackgroundTint(Color.pnPaper)
+            .activitySystemActionForegroundColor(Color.pnInk)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { Image(systemName: "checklist").foregroundStyle(Color.pnAccent) }
+                DynamicIslandExpandedRegion(.trailing) { Text(ctx.state.due, style: .timer).monospacedDigit().frame(width: 64) }
+                DynamicIslandExpandedRegion(.bottom) { Text(ctx.state.title).font(.system(size: 15, weight: .semibold)).lineLimit(1) }
+            } compactLeading: {
+                Image(systemName: "checklist").foregroundStyle(Color.pnAccent)
+            } compactTrailing: {
+                Text(ctx.state.due, style: .timer).monospacedDigit().frame(width: 44)
+            } minimal: {
+                Image(systemName: "checklist").foregroundStyle(Color.pnAccent)
+            }
+        }
+    }
+}
+
 @main
 struct PaperNestWidgets: WidgetBundle {
     var body: some Widget {
         PaperNestWidget()
+        NextTaskLive()
         if #available(iOS 18.0, *) { AddControl() }
     }
 }

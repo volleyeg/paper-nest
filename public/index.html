@@ -387,7 +387,7 @@ try{if(localStorage.getItem('pn-long')!=='1'){const add=(rootName,item)=>{const 
 try{if(localStorage.getItem('pn-v')!=='2'){(function w(n){n.forEach(x=>{if(x.k)w(x.k);else if(x.t==='Stretch break'){const d=new Date(Date.now()+60e3);x.due=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;x.remind=true;x.done=false;delete x.fired}})})(ROOTS);localStorage.setItem('pn-v','2')}}catch(e){}
 var UNDO=[],lastState=null,lastChange=0;try{UNDO=JSON.parse(sessionStorage.getItem('pn-hist')||'[]')}catch(e){}
 const keepUndo=()=>{for(;;){try{sessionStorage.setItem('pn-hist',JSON.stringify(UNDO));return}catch(e){if(UNDO.length<=1){UNDO=[];return}UNDO.shift()}}};
-const save=()=>{const now=JSON.stringify(ROOTS);if(lastState===null)lastState=localStorage.getItem('pn-data');if(lastState&&now!==lastState){UNDO.push({at:Date.now(),d:lastState});if(UNDO.length>25)UNDO.shift();keepUndo();lastChange=Date.now()}lastState=now;try{localStorage.setItem('pn-data',now)}catch(e){}cloud.changed();if(typeof schedSoon==='function'){schedSoon();fenceSoon();sharedSoon()}};
+const save=()=>{const now=JSON.stringify(ROOTS);if(lastState===null)lastState=localStorage.getItem('pn-data');if(lastState&&now!==lastState){UNDO.push({at:Date.now(),d:lastState});if(UNDO.length>25)UNDO.shift();keepUndo();lastChange=Date.now()}lastState=now;try{localStorage.setItem('pn-data',now)}catch(e){}cloud.changed();if(typeof schedSoon==='function'){schedSoon();fenceSoon();sharedSoon();spotSoon()}};
 // ---- cloud: one private row per person in Paper Nest's own database; the phone keeps working offline and catches up ----
 // Paper Nest's own database (moved off the Hero App database on 2026-12-16)
 try{if(localStorage.getItem('pn-db')!=='own1'){['pn-auth','pn-synced'].forEach(k=>localStorage.removeItem(k));
@@ -988,7 +988,7 @@ let INBOX=[];try{INBOX=JSON.parse(localStorage.getItem('pn-inbox')||'[]')}catch(
 const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}cloud.changed();syncInbox();if(typeof snapSoon==='function')snapSoon()};
 // drops made with the Action Button or Siri while the app was closed land here, read the same way as typed text
 let DROPS_STATE='web';const dropsPlugin=()=>{const C=window.Capacitor;if(!C?.isNativePlatform?.())return null;if(C.Plugins?.Drops)return C.Plugins.Drops;if(C.nativePromise)return{take:()=>C.nativePromise('Drops','take',{})};return C.registerPlugin?C.registerPlugin('Drops'):null};
-async function takeDrops(){const C=window.Capacitor;if(!C?.isNativePlatform?.()){DROPS_STATE='not native';return}const P=dropsPlugin();if(!P){DROPS_STATE='step 1: no route to Drop (Capacitor has: '+Object.keys(C).join(',')+')';return}DROPS_STATE='step 2: asking the phone…';try{const {drops,link}=await Promise.race([P.take(),new Promise((_,j)=>setTimeout(()=>j(new Error('step 3: no answer after 4s')),4000))]);DROPS_STATE='ok:'+(drops?.length||0)+' at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if((link==='add'||String(link).startsWith('go/')&&(goLink(String(link).slice(3)),0)))setTimeout(()=>{if(!front())fab.onclick()},450);if(!drops?.length)return;let filed=0;
+async function takeDrops(){const C=window.Capacitor;if(!C?.isNativePlatform?.()){DROPS_STATE='not native';return}const P=dropsPlugin();if(!P){DROPS_STATE='step 1: no route to Drop (Capacitor has: '+Object.keys(C).join(',')+')';return}DROPS_STATE='step 2: asking the phone…';try{const {drops,link,done}=await Promise.race([P.take(),new Promise((_,j)=>setTimeout(()=>j(new Error('step 3: no answer after 4s')),4000))]);DROPS_STATE='ok:'+(drops?.length||0)+' at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if((link==='add'||String(link).startsWith('go/')&&(goLink(String(link).slice(3).split('|')[0]),0)))setTimeout(()=>{if(!front())fab.onclick()},450);if(done?.length)tickedOnWidget(done);if(!drops?.length)return;let filed=0;
  drops.forEach(d=>{const r=parseWhen(d.t);if(r.dest){learn(r.dest[0],r.title);pushTo(r.dest[0],itemFrom(r));rebuildFor(r.dest[0]);filed++}else INBOX.unshift({...itemFrom(r),at:d.at||Date.now()})});
  if(filed)save();saveInbox();updateDue();chime(1);const n=drops.length-filed;toast(n?`${n} drop${n>1?'s':''} in your Inbox`:`${filed} drop${filed>1?'s':''} filed`,n?'Open':'OK',n?openInbox:()=>{})}catch(e){DROPS_STATE='error: '+(e?.message||e)}}
 setTimeout(takeDrops,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(takeDrops,300)});
@@ -1193,7 +1193,9 @@ var snapT=0,lastSnap='',sOd=0,sTd=0;
 function snapSoon(od,td){if(od!=null){sOd=od;sTd=td}clearTimeout(snapT);snapT=setTimeout(()=>pushSnap(sOd,sTd),800)}
 function pushSnap(od,td){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;const rgb=c=>'#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
  const list=[];walkAwake((x,p)=>{if(!x.k&&x.due&&!x.done)list.push([x,p])});list.sort((a,b)=>new Date(a[0].due)-new Date(b[0].due));
- const next=list.slice(0,4).map(([x,p])=>{const r=p[0];return {t:String(x.t||''),sq:p.slice(0,-1).map(y=>y.t).join(' › '),at:new Date(x.due).getTime(),c:rgb(PALS[(r.pal??ROOTS.indexOf(r))%PALS.length][1])}});
+ let fresh=false;const next=list.slice(0,4).map(([x,p])=>{const r=p[0];if(!x.nid){x.nid=1+Math.floor(Math.random()*9e7);fresh=true}return {nid:x.nid,t:String(x.t||''),sq:p.slice(0,-1).map(y=>y.t).join(' › '),at:new Date(x.due).getTime(),c:rgb(PALS[(r.pal??ROOTS.indexOf(r))%PALS.length][1])}});
+ if(fresh)try{localStorage.setItem('pn-data',JSON.stringify(ROOTS));lastState=localStorage.getItem('pn-data')}catch(e){}
+ liveNext(list);
  const snap={inbox:INBOX.length,late:od|0,today:td|0,line:String(gridLine||''),next},k=JSON.stringify(snap);if(k===lastSnap)return;lastSnap=k;
  C.nativePromise('Drops','snap',snap).catch(()=>{lastSnap=''})}
 
@@ -1451,6 +1453,20 @@ function openImport(){showSheet(`<h3>Import tasks</h3><div class="k">Paste a lis
  pn.querySelector('#imok').onclick=()=>{const n=pending||importText(ta.value);if(!n||!n.k.length){nt.textContent='Nothing to import yet.';return}n.pal=ROOTS.length%PALS.length;ROOTS.push(n);const T=makeTile(n,null,n.pal);roots.push(T);layoutGrid();save();updateDue();hideSheet();chime(1);
   toast(`Imported into “${esc(n.t)}”`,'Open',()=>jumpTo([n]))}}
 
+
+// ---- tasks ticked on the Home Screen widget, the Live Activity, and iPhone search ----
+function tickedOnWidget(nids){let n=0;walk(x=>{if(x.k||!x.nid||!nids.includes(x.nid)||x.done)return;if(x.repeat){x.due=nextDue(x.due,x.repeat,x.days,x);x.fired=0;x.doneAt=Date.now()}else{x.done=true;x.doneAt=Date.now()}n++});
+ if(n){save();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue();toast(`Finished ${n} task${n===1?'':'s'} from the widget`,'OK',()=>{})}}
+function liveNext(list){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;const now=Date.now();
+ const hit=list.find(([x])=>{const t=+new Date(x.due);return t>now-2*36e5&&t<now+60*6e4});let was=false;try{was=localStorage.getItem('pn-live')==='1'}catch(e){}
+ if(hit){const [x,p]=hit;C.nativePromise('Drops','live',{title:String(x.t),square:p.slice(0,-1).map(y=>y.t).join(' › '),due:+new Date(x.due),nid:x.nid||0}).catch(()=>{});try{localStorage.setItem('pn-live','1')}catch(e){}}
+ else if(was){C.nativePromise('Drops','liveEnd',{}).catch(()=>{});try{localStorage.removeItem('pn-live')}catch(e){}}}
+var spotT=0;function spotSoon(){clearTimeout(spotT);spotT=setTimeout(spotIndex,20000)}
+function spotIndex(){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;const items=[];
+ walk((x,p)=>{const path=p.map(y=>encodeURIComponent(y.t)).join('/'),where=p.slice(0,-1).map(y=>y.t).join(' › ');
+  if(x.k)items.push({id:'go/'+path,title:x.t,path:where||'Paper Nest'});else if(!x.done&&!x.hd)items.push({id:'go/'+p.slice(0,-1).map(y=>encodeURIComponent(y.t)).join('/')+'|'+items.length,title:x.t,path:where})});
+ C.nativePromise('Drops','index',{items:items.slice(0,2000)}).catch(()=>{})}
+setTimeout(spotIndex,6000);
 // ---- AI helpers (worker.js holds the key; you must be signed in) ----
 async function aiCall(path,body){if(!cloud.uid)throw Object.assign(new Error('Sign in first to use AI (View → Sign in).'),{signin:1});const at=await cloud.tok();
  const r=await fetch(`https://paper-nest.ginzgroup.workers.dev${path}`,{method:'POST',headers:body instanceof FormData?{Authorization:'Bearer '+at}:{Authorization:'Bearer '+at,'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
