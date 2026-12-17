@@ -41,7 +41,7 @@ Web, no Mac needed:
 - DONE: templates (Save as template in any list or square menu; use from + ; synced) and Untick everything for reusable checklists.
 - DONE: rapid add (box stays open, return adds the next) and undo history (curved arrow for a minute after a change; hold for the list; Redo in the toast). Not done: pinch two rows apart to insert, shake to undo.
 - DONE: repeat every N days/weeks/months/years, "after done" counting, "every year" fixed; extra reminders before the due time (2 days … 15 min).
-- Priorities beyond the flag; separate start date and deadline; a "This Evening" bucket.
+- DONE: priorities (p1/p2/p3 or !! typed; picker in details; shown on rows; sorts Today), start dates ("starting friday"; dims the row and keeps it out of Today until then), This evening group in Today + quick date.
 - Headings inside a list; saved searches; mirrors (one item in two squares).
 - Import from Apple Reminders, Todoist and others.
 - Links straight to any square (papernest://square/…).
