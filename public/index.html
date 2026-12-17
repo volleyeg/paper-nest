@@ -480,7 +480,13 @@ const todayOK=x=>x.k?x.k.some(todayOK):(x.done?!!(x.doneAt&&dayKey(x.doneAt)===0
 const hiddenItem=(node,i)=>{const x=node.k[i];if(!x)return false;if(hideDone&&!x.k&&x.done)return true;return focus&&!todayOK(x)};
 function relayout(T){const o=T.node.order;let p=0;o.forEach(i=>{if(!hiddenItem(T.node,i))T.pos[i]=p++});T.vc=p;T.dirty=true}
 const progress=n=>{let d=0,a=0;(function w(x){x.k.forEach(y=>{if(y.k)w(y);else{a++;if(y.done)d++}})})(n);return [d,a]};
-const nextDue=(due,rep,days)=>{let d=due?new Date(due):new Date();if(!due)d.setHours(9,0,0,0);const step=()=>{if(rep==='days'&&days?.length){do d.setDate(d.getDate()+1);while(!days.includes(d.getDay()))}else if(rep==='daily')d.setDate(d.getDate()+1);else if(rep==='weekly')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1)};step();while(d<new Date())step();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const nextDue=(due,rep,days,ex)=>{const after=!!ex?.after,ev=ex?.every,o=due?new Date(due):null;let d=after?new Date():(o?new Date(o):new Date());
+ if(after)d.setHours(o?o.getHours():9,o?o.getMinutes():0,0,0);else if(!due)d.setHours(9,0,0,0);
+ const step=()=>{if(rep==='custom'&&ev){const k=Math.max(1,ev.n|0);if(ev.u==='d')d.setDate(d.getDate()+k);else if(ev.u==='w')d.setDate(d.getDate()+7*k);else if(ev.u==='y')d.setFullYear(d.getFullYear()+k);else d.setMonth(d.getMonth()+k)}
+  else if(rep==='days'&&days?.length){do d.setDate(d.getDate()+1);while(!days.includes(d.getDay()))}else if(rep==='daily')d.setDate(d.getDate()+1);else if(rep==='weekly')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1)};
+ step();if(!after)while(d<new Date())step();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const ALERTS=[[2880,'2 days before'],[1440,'1 day before'],[120,'2 hours before'],[60,'1 hour before'],[30,'30 min before'],[15,'15 min before']];
+const repLabel=x=>{if(!x?.repeat)return '';const U={d:'day',w:'week',m:'month',y:'year'};let l=x.repeat==='custom'&&x.every?(x.every.n>1?`Every ${x.every.n} ${U[x.every.u]}s`:`Every ${U[x.every.u]}`):x.repeat==='days'?'Every '+(x.days||[]).map(k=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][k]).join(', '):{daily:'Every day',weekly:'Every week',monthly:'Every month'}[x.repeat]||'';return l+(x.after?' after done':'')};
 function inside(n){let open=0,late=0,today=0;const now=new Date();(function w(x){x.k.forEach(y=>{if(y.k){w(y);return}if(y.done)return;open++;if(y.due){if(new Date(y.due)<now)late++;else if(dayKey(y.due)===0)today++}})})(n);return {open,late,today}}
 const dueBadge=(s,big)=>s.late?`<b class="dub late"><i></i>${s.late}${big?' late':''}</b>`:s.today?`<b class="dub"><i></i>${s.today}${big?' today':''}</b>`:'';
 const dotsHTML=n=>(n.order||n.k.map((_,i)=>i)).slice(0,8).map(i=>{const x=n.k[i];return `<b class="${x.k?'r':x.done?'f':'s'}"></b>`}).join('');
@@ -737,7 +743,7 @@ function endReorder(){if(!reo)return;const F=reo.T,b=F.box,drop=reo.drop,i=reo.i
 // check off a task
 function refreshDone(){live().forEach(t=>t.labs.forEach((l,i)=>{const x=t.node.k[i];if(!x.k)l.classList.toggle('done',!!x.done);const m=l.querySelector('.md');if(m)m.innerHTML=dotsHTML(x)}));updateDue()}
 function toggle(F,i){const n=F.node.k[i];n.done=!n.done;if(n.done)n.doneAt=Date.now();else delete n.doneAt;chime(n.done?1:0);setTimeout(streakCheck,350);F.labs[i].classList.toggle('done',n.done);navigator.vibrate?.(8);save();updateDue();
- if(n.done&&n.repeat){setTimeout(()=>{n.done=false;n.due=nextDue(n.due,n.repeat,n.days);delete n.fired;save();updateDue();rebuildFor(F.node);toast(`Next “${esc(n.t)}”: ${fmt(n.due)}`,'OK',()=>{})},700);return}
+ if(n.done&&n.repeat){setTimeout(()=>{n.done=false;n.due=nextDue(n.due,n.repeat,n.days,n);delete n.fired;save();updateDue();rebuildFor(F.node);toast(`Next “${esc(n.t)}”: ${fmt(n.due)}`,'OK',()=>{})},700);return}
  if(hideDone)setTimeout(()=>relayout(F),450)}
 const asText=(n,dep=0)=>n.k.map((x,j)=>n.k[(n.order||[])[j]??j]).filter(Boolean).map(x=>'  '.repeat(dep)+(x.k?`${x.t}\n${asText(x,dep+1)}`:`${x.done?'☑':'☐'} ${x.t}${x.due?` (${fmt(x.due)})`:''}`)).join('\n');
 function openPaper(n){const P=document.getElementById('paper'),pg=P.querySelector('.pg'),open=x=>x.k?0:x.done?0:1;let cnt=0;(function w(x){x.k.forEach(y=>{if(y.k)w(y);else if(!y.done)cnt++})})(n);
@@ -808,11 +814,11 @@ function details(F,i){const n=F.node.k[i];
  const lists=[];walk((x,p)=>{if(x.k&&x!==F.node&&!p.includes(n))lists.push([x,p])});
  showSheet(`<textarea id="dt" rows="1" aria-label="Name" class="nm" enterkeyhint="done">${esc(n.t)}</textarea><div class="k">${n.k?'List · '+count(n)+' open':'Task in '+esc(F.node.t)}</div>
  <label>Notes<textarea id="dn" placeholder="Add a note">${esc(n.note||'')}</textarea></label>
- ${n.k?'':`<div class="k" style="margin:0">Tags</div><div class="tg" id="dtg"></div><div class="k" style="margin:0">Steps</div><div id="dsub"></div><input type="text" id="dsa" placeholder="Add a step" enterkeyhint="done"><label>Due<input id="dd" type="datetime-local" value="${esc(n.due||'')}"></label><div class="qd">${[['0','Today'],['1','Tomorrow'],['7','Next week'],['x','No date']].map(([k,l])=>`<button type="button" data-d="${k}">${l}</button>`).join('')}</div><div class="row"><input id="dr" type="checkbox" ${n.remind?'checked':''}>Remind me</div><label>Repeat<select id="dp" style="font:16px var(--sans);padding:12px;border-radius:14px;min-height:48px;border:1px solid light-dark(#e6d8cb,#4a3a30);background:light-dark(#fff,#211913);color:var(--ink)">${[['','Never'],['daily','Every day'],['days','On certain days'],['weekly','Every week'],['monthly','Every month']].map(([v,l])=>`<option value="${v}" ${(n.repeat||'')===v?'selected':''}>${l}</option>`).join('')}</select></label><div class="qd wd" id="dpd" style="display:${n.repeat==='days'?'flex':'none'}">${['S','M','T','W','T','F','S'].map((l,k)=>`<button type="button" data-w="${k}" class="${(n.days||[]).includes(k)?'on':''}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][k]}">${l}</button>`).join('')}</div><div class="row"><input id="dx" type="checkbox" ${n.done?'checked':''}>Done</div>`}
+ ${n.k?'':`<div class="k" style="margin:0">Tags</div><div class="tg" id="dtg"></div><div class="k" style="margin:0">Steps</div><div id="dsub"></div><input type="text" id="dsa" placeholder="Add a step" enterkeyhint="done"><label>Due<input id="dd" type="datetime-local" value="${esc(n.due||'')}"></label><div class="qd">${[['0','Today'],['1','Tomorrow'],['7','Next week'],['x','No date']].map(([k,l])=>`<button type="button" data-d="${k}">${l}</button>`).join('')}</div><div class="row"><input id="dr" type="checkbox" ${n.remind?'checked':''}>Remind me</div><div class="k" style="margin:0">Also remind me</div><div class="qd al" id="dal">${ALERTS.map(([m,l])=>`<button type="button" data-a="${m}" class="${(n.alerts||[]).includes(m)?'on':''}">${l}</button>`).join('')}</div><label>Repeat<select id="dp" style="font:16px var(--sans);padding:12px;border-radius:14px;min-height:48px;border:1px solid light-dark(#e6d8cb,#4a3a30);background:light-dark(#fff,#211913);color:var(--ink)">${[['','Never'],['daily','Every day'],['days','On certain days'],['weekly','Every week'],['monthly','Every month'],['custom','Every…']].map(([v,l])=>`<option value="${v}" ${(n.repeat||'')===v?'selected':''}>${l}</option>`).join('')}</select></label><div class="row" id="dpc" style="display:${n.repeat==='custom'?'flex':'none'};gap:8px"><span>Every</span><input id="dpn" type="number" min="1" max="99" inputmode="numeric" value="${n.every?.n||2}" style="width:72px;font:16px var(--sans);padding:12px;border-radius:14px;min-height:48px;border:1px solid light-dark(#e6d8cb,#4a3a30);background:light-dark(#fff,#211913);color:var(--ink)"><select id="dpu" style="flex:1;font:16px var(--sans);padding:12px;border-radius:14px;min-height:48px;border:1px solid light-dark(#e6d8cb,#4a3a30);background:light-dark(#fff,#211913);color:var(--ink)">${[['d','days'],['w','weeks'],['m','months'],['y','years']].map(([v,l])=>`<option value="${v}" ${(n.every?.u||'w')===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="row" id="dpa" style="display:${n.repeat?'flex':'none'}"><input id="dpaf" type="checkbox" ${n.after?'checked':''}>Count from when I finish it</div><div class="qd wd" id="dpd" style="display:${n.repeat==='days'?'flex':'none'}">${['S','M','T','W','T','F','S'].map((l,k)=>`<button type="button" data-w="${k}" class="${(n.days||[]).includes(k)?'on':''}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][k]}">${l}</button>`).join('')}</div><div class="row"><input id="dx" type="checkbox" ${n.done?'checked':''}>Done</div>`}
  <label>Move to<select id="dm" style="font:16px var(--sans);padding:12px;border-radius:14px;min-height:48px;border:1px solid light-dark(#e6d8cb,#4a3a30);background:light-dark(#fff,#211913);color:var(--ink)"><option value="">Keep it here</option>${lists.map(([x,p],j)=>`<option value="${j}">${p.map(y=>esc(y.t)).join(' › ')}</option>`).join('')}</select></label>
  <div style="display:flex;gap:10px"><button class="go" id="ddel" style="background:none;color:#c8714f;border:1.5px solid #c8714f;flex:1">Delete</button><button class="go" id="dok" style="flex:2">Save</button></div>`);
- const dp=pn.querySelector('#dp'),dpd=pn.querySelector('#dpd');if(dp&&dpd){dp.onchange=()=>{dpd.style.display=dp.value==='days'?'flex':'none';if(dp.value==='days'&&!dpd.querySelector('.on')){const w=new Date().getDay();dpd.querySelector(`[data-w="${w}"]`).classList.add('on')}};dpd.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');if(!dpd.querySelector('.on'))b.classList.add('on');navigator.vibrate?.(5)})}
- const dd=pn.querySelector('#dd');if(dd){const qd=pn.querySelectorAll('.qd:not(.wd) button'),mark=()=>qd.forEach(b=>b.classList.toggle('on',b.dataset.d==='x'?!dd.value:dd.value&&dayKey(dd.value)===+b.dataset.d));mark();dd.onchange=mark;
+ const dp=pn.querySelector('#dp'),dpd=pn.querySelector('#dpd');pn.querySelectorAll('#dal button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');navigator.vibrate?.(5)});if(dp&&dpd){dp.onchange=()=>{dpd.style.display=dp.value==='days'?'flex':'none';pn.querySelector('#dpc').style.display=dp.value==='custom'?'flex':'none';pn.querySelector('#dpa').style.display=dp.value?'flex':'none';if(dp.value==='days'&&!dpd.querySelector('.on')){const w=new Date().getDay();dpd.querySelector(`[data-w="${w}"]`).classList.add('on')}};dpd.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');if(!dpd.querySelector('.on'))b.classList.add('on');navigator.vibrate?.(5)})}
+ const dd=pn.querySelector('#dd');if(dd){const qd=pn.querySelectorAll('.qd:not(.wd):not(.al) button'),mark=()=>qd.forEach(b=>b.classList.toggle('on',b.dataset.d==='x'?!dd.value:dd.value&&dayKey(dd.value)===+b.dataset.d));mark();dd.onchange=mark;
   qd.forEach(b=>b.onclick=()=>{const k=b.dataset.d;if(k==='x')dd.value='';else{const d=new Date();d.setDate(d.getDate()+ +k);const old=dd.value?new Date(dd.value):null;d.setHours(old?old.getHours():9,old?old.getMinutes():0,0,0);if(k==='0'&&!old&&d<new Date())d.setHours(new Date().getHours()+1,0,0,0);dd.value=stamp(d)}mark();navigator.vibrate?.(5)})}
  const tgEl=pn.querySelector('#dtg');if(tgEl){const X='<svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8"/></svg>';const drawT=()=>{tgEl.innerHTML=(n.tags||[]).map((t,j)=>`<button type="button" data-j="${j}" aria-label="Remove tag ${esc(t)}">#${esc(t)}${X}</button>`).join('')+'<input type="text" id="dtn" placeholder="Add a tag" autocomplete="off" enterkeyhint="done">';
    tgEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{n.tags.splice(+b.dataset.j,1);if(!n.tags.length)delete n.tags;save();drawT()});
@@ -822,7 +828,7 @@ function details(F,i){const n=F.node.k[i];
    sub.querySelectorAll('input').forEach(c=>c.onchange=()=>{n.sub[+c.dataset.j].done=c.checked;save();draw()});sub.querySelectorAll('[data-x]').forEach(bt=>bt.onclick=()=>{n.sub.splice(+bt.dataset.x,1);if(!n.sub.length)delete n.sub;save();draw()})};draw();
   const add=pn.querySelector('#dsa'),push=()=>{if(add.value.trim()){(n.sub=n.sub||[]).push({t:add.value.trim()});add.value='';save();draw()}};add.onkeydown=e=>{if(e.key==='Enter')push()};add.onblur=push}
  pn.querySelector('#dok').onclick=()=>{const nt=pn.querySelector('#dt').value.replace(/\s+/g,' ').trim();if(nt)n.t=nt;n.note=pn.querySelector('#dn').value;
-  if(!n.k){const nd=pn.querySelector('#dd').value;if(nd!==n.due)delete n.fired;n.due=nd||undefined;n.remind=pn.querySelector('#dr').checked;n.done=pn.querySelector('#dx').checked;n.repeat=pn.querySelector('#dp').value||undefined;if(n.repeat==='days'){n.days=[...pn.querySelectorAll('#dpd .on')].map(b=>+b.dataset.w).sort();const d=n.due?new Date(n.due):null;if(!d||!n.days.includes(d.getDay())){const b=d||new Date();const t=new Date(b);if(!d)t.setHours(9,0,0,0);t.setDate(t.getDate()-1);n.due=nextDue(stamp(t),'days',n.days)}}else delete n.days;if(n.repeat&&!n.due)n.due=nextDue(null,n.repeat)}
+  if(!n.k){const nd=pn.querySelector('#dd').value;if(nd!==n.due)delete n.fired;n.due=nd||undefined;n.remind=pn.querySelector('#dr').checked;n.done=pn.querySelector('#dx').checked;n.repeat=pn.querySelector('#dp').value||undefined;if(n.repeat==='custom')n.every={n:Math.max(1,Math.min(99,+pn.querySelector('#dpn').value||1)),u:pn.querySelector('#dpu').value};else delete n.every;if(n.repeat&&pn.querySelector('#dpaf').checked)n.after=true;else delete n.after;{const al=[...pn.querySelectorAll('#dal .on')].map(b=>+b.dataset.a).sort((a,b)=>b-a);if(al.length){n.alerts=al;if(n.due)n.remind=true}else delete n.alerts}if(n.repeat==='days'){n.days=[...pn.querySelectorAll('#dpd .on')].map(b=>+b.dataset.w).sort();const d=n.due?new Date(n.due):null;if(!d||!n.days.includes(d.getDay())){const b=d||new Date();const t=new Date(b);if(!d)t.setHours(9,0,0,0);t.setDate(t.getDate()-1);n.due=nextDue(stamp(t),'days',n.days)}}else delete n.days;if(n.repeat&&!n.due)n.due=nextDue(null,n.repeat,n.days,{every:n.every})}
   const mv=pn.querySelector('#dm').value;hideSheet();
   if(mv!==''){const [dest,dp]=lists[+mv];
    const back=takeOut(F.node,i);dest.k.push(n);(dest.order=dest.order||dest.k.slice(0,-1).map((_,j)=>j)).push(dest.k.length-1);save();rebuildFor(F.node);rebuildFor(dest);updateDue();
@@ -852,7 +858,7 @@ function rebuildFor(node){[...new Set([...roots,...chain])].forEach(t=>{if(t.nod
 // reads a date, a time, a repeat, a square (@), tags (#) and a flag (!), and leaves the rest as the title
 const WK=['sun','mon','tue','wed','thu','fri','sat'],MO=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const allLists=()=>{const o=[];walk((x,p)=>{if(x.k)o.push([x,p])});return o};
-function parseWhen(text){let t=' '+String(text).replace(/\s+/g,' ')+' ',d=null,h=null,mi=0,repeat,days,dest,flag,tags=[];
+function parseWhen(text){let t=' '+String(text).replace(/\s+/g,' ')+' ',d=null,h=null,mi=0,repeat,days,dest,flag,tags=[],every,after;
  const now=new Date(),cut=re=>{const m=t.match(re);if(m)t=t.slice(0,m.index)+' '+t.slice(m.index+m[0].length);return m},day0=()=>{const x=new Date();x.setHours(0,0,0,0);return x};
  // @square: the longest list name that follows the @, or the first list starting with the word typed
  {const i=t.indexOf(' @');if(i>=0){const rest=t.slice(i+2).toLowerCase(),L=allLists();let best=null,len=0;
@@ -862,10 +868,14 @@ function parseWhen(text){let t=' '+String(text).replace(/\s+/g,' ')+' ',d=null,h
  let m;while((m=cut(/\s#([\p{L}\p{N}_-]+)(?=\s)/u)))tags.push(m[1]);
  if(cut(/\s!{1,3}(?=\s)/))flag=true;
  // repeats
- if((m=cut(/\s(?:every\s?(day|weekday|week|month|year)|(daily|weekly|monthly))(?=\s)/i))){const k=(m[1]||m[2]).toLowerCase();
+ const NUM={other:2,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+ if((m=cut(/\severy\s(\d{1,3}|other|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s(day|week|month|year)s?(?=\s)/i))||((m=cut(/\s(?:every\s?year|yearly|annually)(?=\s)/i))&&(m=[m[0],'1','year']))){
+  repeat='custom';every={n:+m[1]||NUM[m[1].toLowerCase()]||1,u:m[2][0].toLowerCase()};if(every.n===1&&every.u!=='y'){repeat={d:'daily',w:'weekly',m:'monthly'}[every.u];every=undefined}}
+ else if((m=cut(/\s(?:every\s?(day|weekday|week|month)|(daily|weekly|monthly))(?=\s)/i))){const k=(m[1]||m[2]).toLowerCase();
   if(k==='weekday'){repeat='days';days=[1,2,3,4,5]}else repeat={day:'daily',daily:'daily',week:'weekly',weekly:'weekly',month:'monthly',monthly:'monthly',year:'yearly'}[k];if(repeat==='yearly')repeat='monthly'}
  else if((m=cut(/\severy\s((?:(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?(?:\s?(?:,|and|&)\s?|\s(?=(?:sun|mon|tue|wed|thu|fri|sat)))?)+)(?=\s)/i))){
   days=[...new Set([...m[1].toLowerCase().matchAll(/(sun|mon|tue|wed|thu|fri|sat)/g)].map(x=>WK.indexOf(x[1])))].sort();repeat=days.length===7?'daily':'days';if(repeat==='daily')days=undefined}
+ if(repeat&&cut(/\s(?:after|from)\s(?:i(?:'ve)?\s)?(?:finish(?:ed)?|do(?:ne)?|complet(?:e|ed|ion|ing))(?:\sit)?(?=\s)/i))after=true;
  // relative time
  if((m=cut(/\sin\s(\d+|an?|half an)\s?(min|mins|minutes?|hours?|hrs?|h)(?=\s)/i))){const n=/^an?$/i.test(m[1])?1:/half/i.test(m[1])?.5:+m[1],x=new Date(now.getTime()+n*(m[2][0].toLowerCase()==='h'?36e5:6e4));d=x;h=x.getHours();mi=x.getMinutes()}
  if(!d&&(m=cut(/\sin\s(\d+|a|an)\s(days?|weeks?|months?)(?=\s)/i))){const n=/^an?$/i.test(m[1])?1:+m[1];d=day0();if(m[2][0]==='m')d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+n*(m[2][0]==='w'?7:1))}
@@ -888,7 +898,7 @@ function parseWhen(text){let t=' '+String(text).replace(/\s+/g,' ')+' ',d=null,h
  // a repeat with no date starts at its next turn
  if(repeat&&!d){d=day0();if(repeat==='days'){for(let k=0;k<8;k++){const x=new Date(d);x.setDate(d.getDate()+k);if(days.includes(x.getDay())&&(k>0||h===null||h*60+mi>now.getHours()*60+now.getMinutes())){d=x;break}}}}
  const timed=h!==null;let title=t.replace(/\s+/g,' ').replace(/\s([,.;:])/g,'$1').replace(/^[\s,.;:-]+|[\s,;:-]+$/g,'').trim();if(!title)title=String(text).trim();
- const out={title,dest,flag,tags:tags.length?tags:undefined,repeat,days};
+ const out={title,dest,flag,tags:tags.length?tags:undefined,repeat,days,every,after:after||undefined};
  if(d){if(h===null){h=9;mi=0;if(+d===+day0()&&now.getHours()>=9){h=now.getHours()+1}}d.setHours(h,mi,0,0);out.due=stamp(d);out.remind=timed||undefined}
  return out}
 // where does this belong? scores every list by the words it shares with the item:
@@ -914,11 +924,11 @@ function learn(node,text){const lw=node.lw=node.lw||{};words(text).forEach(w=>lw
 function parseChips(r){const ch=[];const c=(txt,st='')=>`<span class="pch"${st?` style="${st}"`:''}>${esc(txt)}</span>`;
  if(r.dest){const root=r.dest[1][0],P=PALS[(root.pal??ROOTS.indexOf(root))%PALS.length],rgb=v=>`rgb(${v.map(q=>q*255|0)})`;ch.push(c(r.dest[1].map(x=>x.t).join(' › '),`background:linear-gradient(135deg,${rgb(P[1])},${rgb(P[0])});color:#fff`))}
  if(r.due)ch.push(c(fmt(r.due)));
- if(r.repeat)ch.push(c(r.repeat==='days'?'Every '+r.days.map(k=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][k]).join(', '):{daily:'Every day',weekly:'Every week',monthly:'Every month'}[r.repeat]));
+ if(r.repeat)ch.push(c(repLabel(r)));
  if(r.flag)ch.push(c('Flagged'));(r.tags||[]).forEach(g=>ch.push(c('#'+g)));
  return ch.join('')}
 // turn a read item into a stored one
-function itemFrom(r){const n={t:r.title};['due','remind','repeat','days','flag','tags'].forEach(k=>{if(r[k]!==undefined)n[k]=r[k]});return n}
+function itemFrom(r){const n={t:r.title};['due','remind','repeat','days','every','after','flag','tags'].forEach(k=>{if(r[k]!==undefined)n[k]=r[k]});return n}
 function pushTo(node,n){node.k.push(n);(node.order=node.order||node.k.slice(0,-1).map((_,q)=>q)).push(node.k.length-1)}
 fab.onclick=()=>{const F=front();
  if(!F){const full=false;
@@ -1154,7 +1164,7 @@ function nextReminder(){if(rShow||!rq.length)return;const [x,p]=rq.shift();rShow
  remEl.querySelector('.o').onclick=()=>{close();hideSheet();jumpTo(p)};
  remEl.querySelector('.s').onclick=()=>{remEl.classList.toggle('sn');navigator.vibrate?.(6)};
  remEl.querySelectorAll('.rs button').forEach(b=>b.onclick=()=>{x.due=stamp(at(b.dataset.k));x.fired=0;save();refresh();const more=rq.length;close();if(!more)setTimeout(()=>toast(`Snoozed until ${fmt(x.due)}`,'OK',()=>{}),600)});
- remEl.querySelector('.d').onclick=()=>{chime(1);setTimeout(streakCheck,900);if(x.repeat){x.due=nextDue(x.due,x.repeat,x.days);x.fired=0;x.doneAt=Date.now()}else{x.done=true;x.doneAt=Date.now()}navigator.vibrate?.(10);save();refresh();refreshDone?.();const more=rq.length;close();
+ remEl.querySelector('.d').onclick=()=>{chime(1);setTimeout(streakCheck,900);if(x.repeat){x.due=nextDue(x.due,x.repeat,x.days,x);x.fired=0;x.doneAt=Date.now()}else{x.done=true;x.doneAt=Date.now()}navigator.vibrate?.(10);save();refresh();refreshDone?.();const more=rq.length;close();
   if(!more)setTimeout(()=>toast(x.repeat?`Next “${esc(x.t)}”: ${fmt(x.due)}`:`Finished “${esc(x.t)}”`,'Undo',()=>{if(!x.repeat){x.done=false;delete x.doneAt;save();refresh()}}),600)};
  let sy=null;remEl.ontouchstart=e=>{sy=e.touches[0].clientY};remEl.ontouchmove=e=>{if(sy!==null&&e.touches[0].clientY-sy<-40){sy=null;close()}};
  clearTimeout(rT);rT=setTimeout(close,120000)}
@@ -1240,7 +1250,7 @@ async function rtStart(){if(rtWs||!cloud.uid||!shNodes().length||document.visibi
  ws.onclose=()=>{rtLive=false;clearInterval(rtHb);clearTimeout(rtT);if(rtWs===ws)rtWs=null;if(document.visibilityState==='visible')setTimeout(rtStart,5000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
 function rtStop(){rtLive=false;clearInterval(rtHb);clearTimeout(rtT);const w=rtWs;rtWs=null;try{w?.close()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(rtStart,800);else rtStop()});setTimeout(rtStart,3500);setInterval(rtStart,20000);
-window.__sh={share:n=>shareSquare(n),pull:()=>sharedPull(),push:()=>sharedPush(),R:()=>ROOTS,save:()=>save()};setInterval(()=>{if(!rtLive)sharedPull()},15000);setInterval(()=>{if(rtLive)sharedPull()},90000);setTimeout(sharedPull,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(sharedPull,400)});
+window.__sh={rl:x=>repLabel(x),nd:(...a)=>nextDue(...a),share:n=>shareSquare(n),pull:()=>sharedPull(),push:()=>sharedPush(),R:()=>ROOTS,save:()=>save()};setInterval(()=>{if(!rtLive)sharedPull()},15000);setInterval(()=>{if(rtLive)sharedPull()},90000);setTimeout(sharedPull,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(sharedPull,400)});
 async function shareSquare(n){if(!cloud.uid){toast('Sign in first so the square can be shared','Sign in',openSignIn);return}
  if(!n.sh){try{const r=await cloud.api('paper_nest_squares',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({owner:cloud.uid,data:shStrip(n)})});const row=r?.[0];if(!row)throw 0;n.sh={id:row.id,inv:row.invite};shSent.set(row.id,JSON.stringify(row.data));save();[...new Set([...roots,...chain])].forEach(t=>t.dirty=true)}catch(e){toast('Could not share right now. Check your connection.','OK',()=>{});return}}
  let who=[];try{who=await cloud.api(`paper_nest_members?select=email,user_id&square_id=eq.${n.sh.id}`)||[]}catch(e){}
@@ -1265,6 +1275,7 @@ function schedSoon(){clearTimeout(schedT);schedT=setTimeout(schedNotifs,1200)}
 async function schedNotifs(){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;try{
  let fresh=false;const list=[],now=Date.now()+5000;
  walk((x,p)=>{if(x.k||!x.remind||!x.due||x.done)return;if(!x.nid){x.nid=1+Math.floor(Math.random()*9e7);fresh=true}const t0=new Date(x.due).getTime();
+  (x.alerts||[]).forEach(m=>{const k=ALERTS.findIndex(a=>a[0]===m);if(k<0)return;const at=t0-m*6e4;if(at>now)list.push({id:x.nid*10+4+k,title:x.t,body:`${ALERTS[k][1].replace(' before','')} to go · ${p.slice(0,-1).map(y=>y.t).join(' › ')}`,schedule:{at:new Date(at),allowWhileIdle:true},sound:'default',foreground:false,actionTypeId:'PN_TASK',extra:{nid:x.nid},_at:at})});
   NAGS.forEach((m,k)=>{const at=t0+m*6e4;if(at>now)list.push({id:x.nid*10+k,title:x.t,body:k?`Still to do · ${p.slice(0,-1).map(y=>y.t).join(' › ')}`:p.slice(0,-1).map(y=>y.t).join(' › '),schedule:{at:new Date(at),allowWhileIdle:true},sound:'default',foreground:false,actionTypeId:'PN_TASK',extra:{nid:x.nid},_at:at})})});
  if(fresh)try{localStorage.setItem('pn-data',JSON.stringify(ROOTS))}catch(e){}
  list.sort((a,b)=>a._at-b._at);const pick=list.slice(0,60).map(({_at,...n})=>n);
@@ -1277,7 +1288,7 @@ function findNid(nid){let f=null;walk((x,p)=>{if(!f&&x.nid===nid)f=[x,p]});retur
 (function(){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.addListener)return;
  LN('registerActionTypes',{types:[{id:'PN_TASK',actions:[{id:'done',title:'Done'},{id:'snooze',title:'Remind me in 1 hour'}]}]})?.catch(()=>{});
  C.addListener('LocalNotifications','localNotificationActionPerformed',d=>{const nid=d?.notification?.extra?.nid,hit=nid&&findNid(nid);if(!hit)return;const [x]=hit;
-  if(d.actionId==='done'){if(x.repeat){x.due=nextDue(x.due,x.repeat,x.days);x.fired=0;x.doneAt=Date.now()}else{x.done=true;x.doneAt=Date.now()}}
+  if(d.actionId==='done'){if(x.repeat){x.due=nextDue(x.due,x.repeat,x.days,x);x.fired=0;x.doneAt=Date.now()}else{x.done=true;x.doneAt=Date.now()}}
   else if(d.actionId==='snooze'){const t=new Date(Date.now()+36e5);t.setSeconds(0,0);x.due=stamp(t);x.fired=0}
   else return;
   save();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue();toast(d.actionId==='done'?`Finished “${esc(x.t)}”`:`Snoozed “${esc(x.t)}” for an hour`,'OK',()=>{})});

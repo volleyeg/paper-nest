@@ -40,7 +40,7 @@ Web, no Mac needed:
 - Break a task into steps / make a list from a description (AI).
 - Templates and reusable checklists.
 - DONE: rapid add (box stays open, return adds the next) and undo history (curved arrow for a minute after a change; hold for the list; Redo in the toast). Not done: pinch two rows apart to insert, shake to undo.
-- Repeat after done ("every 3 months after I finish it"), and more than one reminder per task.
+- DONE: repeat every N days/weeks/months/years, "after done" counting, "every year" fixed; extra reminders before the due time (2 days … 15 min).
 - Priorities beyond the flag; separate start date and deadline; a "This Evening" bucket.
 - Headings inside a list; saved searches; mirrors (one item in two squares).
 - Import from Apple Reminders, Todoist and others.
