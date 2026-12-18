@@ -62,3 +62,10 @@ Sync and an account (on an existing database), shared squares, location reminder
 - BUILT (needs the Mac build): location reminders — saved places (current spot or address), Arrive/Leave per task, geofences that post the reminder even when the app is closed (max 20).
 - BUILT: shared squares — Share with someone (square or list menu) makes an invite link; members sign in or create an account; changes sync every ~15 s (last edit wins per square). Tables paper_nest_squares + paper_nest_members, function pn_join. Not yet: creating an account in the app, live (instant) updates.
 - DONE 2026-12-16: Paper Nest moved to its own Supabase project `paper-nest` (ovoaerswrzgedqnfnpju, ca-central-1) with paper_nest, paper_nest_squares, paper_nest_members, pn_join. Create an account added to sign-in. Old paper_nest* tables removed from the Hero App database 2026-12-17. Email confirmation page + app auto sign-in added.
+
+## Your own AI (connector) — built 2026-12-18
+- Hold a square → "Let AI see this square". Only switched-on squares (and what's inside them) are visible.
+- Connector address: https://paper-nest.ginzgroup.workers.dev/mcp (mcp.js). Tools: list_squares, read_square, add_tasks, set_done.
+- Sign-in is Supabase's OAuth 2.1 server; its Allow screen is the app itself (/oauth/consent → /?oauth=id).
+- Repeating tasks can't be ticked by the AI yet (their next date is worked out on the phone).
+- Test: add the address in Claude (Customize → Connectors → + → Add custom connector), Connect, Allow, then ask "what's on my Errands list?" and "add eggs to Errands".

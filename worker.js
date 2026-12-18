@@ -12,6 +12,8 @@
 //   OPENAI_API_KEY
 // Without it every AI door answers 501 "not set up yet", and the app says so plainly.
 
+import { mcp, wellKnown } from './mcp.js';
+
 const SUPABASE_URL = 'https://ovoaerswrzgedqnfnpju.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ql0g-e6lu90WS7L4FOLeBw_E_pONguk';
 const MODEL = 'gpt-4o-mini';
@@ -129,6 +131,14 @@ export default {
     const url = new URL(req.url);
     // a plain yes/no the View screen shows, so a missing key is visible without guessing
     if (url.pathname === '/api/status') return json({ ai: !!env.OPENAI_API_KEY });
+    // the connector a person's own AI uses (mcp.js); its sign-in page is public/oauth/consent.html
+    if (url.pathname === '/mcp' || url.pathname === '/mcp/') {
+      try { return await mcp(req, url); }
+      catch (e) { return err(502, String(e?.message || e)); }
+    }
+    // Supabase's sign-in server sends the person here to allow an AI app; the app itself shows the Allow screen
+    if (url.pathname === '/oauth/consent') return Response.redirect(`${url.origin}/?oauth=${encodeURIComponent(url.searchParams.get('authorization_id') || '')}`, 302);
+    if (url.pathname.startsWith('/.well-known/')) { const w = wellKnown(url); if (w) return w; }
     if (url.pathname.startsWith('/api/')) {
       try { return await api(req, env, url.pathname); }
       catch (e) { return err(502, String(e?.message || e)); }
