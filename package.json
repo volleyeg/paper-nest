@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "ios:phone": "node scripts/ios-phone.mjs"
+    "ios:phone": "node scripts/ios-phone.mjs",
+    "ios:ship": "node scripts/ios-ship.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^8.5.0",
