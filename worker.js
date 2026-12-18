@@ -37,6 +37,51 @@ async function who(req) {
   return u.id;
 }
 
+// APPROVAL: every new account waits until Eric taps Approve in the email it triggers (supabase/0002_approval.sql).
+const NOTIFY_TO = 'ginzgroup@gmail.com', NOTIFY_FROM = 'Paper Nest <signups@zoomtil.com>';
+const rpc = (fn, tok, body = {}) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${tok || SUPABASE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const bearer = (req) => (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+const okSeen = new Map();
+async function approved(req) {
+  const t = bearer(req), had = okSeen.get(t);
+  if (had && Date.now() - had < 5 * 60e3) return true;
+  const r = await rpc('pn_ok', t);
+  const ok = r.ok && (await r.json().catch(() => false)) === true;
+  if (ok) { if (okSeen.size > 500) okSeen.clear(); okSeen.set(t, Date.now()); }
+  return ok;
+}
+const esc = (x) => String(x || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const page = (title, line) => new Response(`<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><body style="font:18px/1.5 -apple-system,system-ui,sans-serif;background:#f7f1ea;color:#2a1f19;display:grid;place-items:center;min-height:90vh;margin:0;text-align:center;padding:20px"><div><div style="font:500 30px Georgia,serif;margin-bottom:8px">${esc(title)}</div><div style="color:#8a7668">${esc(line)}</div></div>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+
+async function signedUp(req, env, url) {
+  if (req.method !== 'POST') return err(405, 'post only');
+  if (!(await who(req))) return err(401, 'sign in first');
+  const r = await rpc('pn_request_approval', bearer(req));
+  if (!r.ok) return err(502, `approval check failed (${r.status})`);
+  const row = (await r.json().catch(() => []))[0];
+  if (!row) return json({ sent: false });          // already approved, or Eric was already told
+  if (!env.EMAIL) return err(501, 'email is not set up yet');
+  const link = `${url.origin}/api/approve?t=${row.token}`;
+  await env.EMAIL.send({
+    to: NOTIFY_TO, from: NOTIFY_FROM,
+    subject: `New Paper Nest sign-up: ${row.email}`,
+    text: `${row.email} just made a Paper Nest account.\n\nApprove them: ${link}\n\nUntil you do, their lists stay on their own device.`,
+    html: `<div style="font:16px/1.5 -apple-system,system-ui,sans-serif;color:#2a1f19"><p><b>${esc(row.email)}</b> just made a Paper Nest account.</p><p><a href="${link}" style="display:inline-block;background:#c8714f;color:#fff;text-decoration:none;padding:12px 22px;border-radius:99px;font-weight:600">Approve</a></p><p style="color:#8a7668;font-size:14px">Until you do, their lists stay on their own device: no syncing, sharing or AI.</p></div>`,
+  });
+  return json({ sent: true });
+}
+
+// opening the link only shows a button: mail apps that pre-open links must not approve anyone by themselves
+async function approve(req, url) {
+  const t = url.searchParams.get('t') || '';
+  if (!/^[0-9a-f-]{36}$/i.test(t)) return page('Link not valid', 'This approve link is broken.');
+  if (req.method !== 'POST') return new Response(`<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Approve sign-up</title><body style="font:18px/1.5 -apple-system,system-ui,sans-serif;background:#f7f1ea;color:#2a1f19;display:grid;place-items:center;min-height:90vh;margin:0;text-align:center"><form method="post"><div style="font:500 30px Georgia,serif;margin-bottom:18px">Approve this sign-up?</div><button style="font:600 18px -apple-system,system-ui,sans-serif;background:#c8714f;color:#fff;border:0;border-radius:99px;padding:14px 34px">Approve</button></form>`, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const r = await rpc('pn_approve', null, { t });
+  if (!r.ok) return page('Couldn’t approve', `Supabase said ${r.status}.`);
+  const email = await r.json().catch(() => null);
+  return email ? page('Approved', `${email} can now sync, share and use AI.`) : page('Link not valid', 'Nobody matches this link.');
+}
+
 // ONE TOOL CALL: the model must answer through the tool, so the reply is always the shape the app expects.
 async function tool(env, system, user, fn, maxTokens = 900) {
   const r = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -86,6 +131,7 @@ async function api(req, env, path) {
   if (req.method !== 'POST') return err(405, 'post only');
   if (!env.OPENAI_API_KEY) return err(501, 'AI is not set up yet');
   if (!(await who(req))) return err(401, 'sign in first');
+  if (!(await approved(req))) return err(403, 'waiting for approval');
 
   if (path === '/api/voice') {
     const form = await req.formData();
@@ -139,6 +185,9 @@ export default {
     // Supabase's sign-in server sends the person here to allow an AI app; the app itself shows the Allow screen
     if (url.pathname === '/oauth/consent') return Response.redirect(`${url.origin}/?oauth=${encodeURIComponent(url.searchParams.get('authorization_id') || '')}`, 302);
     if (url.pathname.startsWith('/.well-known/')) { const w = wellKnown(url); if (w) return w; }
+    // new accounts wait for Eric: the app reports a sign-up, Eric gets an email with an Approve link
+    if (url.pathname === '/api/signed-up') { try { return await signedUp(req, env, url); } catch (e) { return err(502, String(e?.message || e)); } }
+    if (url.pathname === '/api/approve') { try { return await approve(req, url); } catch (e) { return page('Something went wrong', String(e?.message || e)); } }
     if (url.pathname.startsWith('/api/')) {
       try { return await api(req, env, url.pathname); }
       catch (e) { return err(502, String(e?.message || e)); }

@@ -4,6 +4,8 @@
   "main": "worker.js",
   // keep keys set in the Cloudflare dashboard when a push deploys (OPENAI_API_KEY must be a Secret)
   "keep_vars": true,
+  // sends Eric the "new sign-up" email from zoomtil.com (Cloudflare Email Service)
+  "send_email": [{ "name": "EMAIL" }],
   // the app's files are served as they are; anything else (/api, /mcp, /oauth, /.well-known) reaches worker.js
   "assets": { "directory": "./public", "binding": "ASSETS" }
 }
