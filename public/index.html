@@ -543,8 +543,8 @@ function draw(T,time){
  const wantW=Math.min(OWMax,T.needW||OWMax),wantH=Math.min(HfMax,Math.max(214,98+nRows*RHg()+20));
  if(T.ow==null){T.ow=wantW;T.oh=wantH}else{T.ow+=(wantW-T.ow)*.22;T.oh+=(wantH-T.oh)*.22;if(Math.abs(wantW-T.ow)>.5||Math.abs(wantH-T.oh)>.5)T.dirty=true;else{T.ow=wantW;T.oh=wantH}}
  const s0=160,Hf=T.oh,OW=T.ow;let sw,shh,cx,cy,rad;
- if(T.child){const R=T.from,m=ss(0,1,c);sw=lerp(R.w,OW,c);shh=lerp(R.h,Hf,c);cx=lerp(R.cx,W/2+Math.min(RX/2,8)+T.ox+(T.slx||0),m);cy=lerp(R.cy,TY+RY+Hf/2+T.oy,m);rad=lerp(20,34,ss(0,.5,c))}
- else{sw=lerp(s0,OW,c);shh=lerp(s0,Hf,c);const m=ss(0,1,c);cx=lerp(W/2,W/2+Math.min(RX/2,8)+(T.qx||0)+(T.slx||0),m);cy=lerp(H/2,TY+RY+shh/2+(T.qy||0),m);rad=lerp(40,34,c)}
+ if(T.child){const R=T.from,m=ss(0,1,c);sw=lerp(R.w,OW,c);shh=lerp(R.h,Hf,c);cx=lerp(R.cx,W/2+Math.min(RX/2,8)+T.ox+(T.slx||0),m);cy=lerp(R.cy,TY+RY+Hf/2+T.oy,m);rad=lerp(14,24,ss(0,.5,c))}
+ else{sw=lerp(s0,OW,c);shh=lerp(s0,Hf,c);const m=ss(0,1,c);cx=lerp(W/2,W/2+Math.min(RX/2,8)+(T.qx||0)+(T.slx||0),m);cy=lerp(H/2,TY+RY+shh/2+(T.qy||0),m);rad=lerp(26,24,c)}
  const sx=cx-sw/2,sy=cy-shh/2;
  const amp=(2.2+Math.min(energy,1)*16+5*Math.sin(Math.PI*clamp(P,0,1)))*(T.child?ss(0,.2,c):1);
  g.uniform1f(U.LIFT,T.child?1-ss(0,.45,c):0);{const P=PALS[T.pi%PALS.length],dk=dark();g.uniform3fv(U.LO,dk?P[0]:P[2]);g.uniform3fv(U.HI,dk?P[1]:P[3])}grip.style.opacity=T.child?ss(.5,.9,c):1;
