@@ -220,6 +220,7 @@ struct NextTaskLive: Widget {
             .padding(16)
             .activityBackgroundTint(Color.pnPaper)
             .activitySystemActionForegroundColor(Color.pnInk)
+            .widgetURL(URL(string: ctx.state.link))
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { Image(systemName: "checklist").foregroundStyle(Color.pnAccent) }
@@ -232,6 +233,7 @@ struct NextTaskLive: Widget {
             } minimal: {
                 Image(systemName: "checklist").foregroundStyle(Color.pnAccent)
             }
+            .widgetURL(URL(string: ctx.state.link))
         }
     }
 }

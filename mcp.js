@@ -18,6 +18,9 @@ const out = (o, status = 200, extra = {}) => new Response(o === null ? null : JS
 // ---- discovery: where the AI app learns how to sign the person in ----
 export function wellKnown(url) {
   const p = url.pathname;
+  // lets the iPhone app open Paper Nest web links itself (Associated Domains in App.entitlements)
+  if (p === '/.well-known/apple-app-site-association')
+    return out({ applinks: { details: [{ appIDs: ['Z3X6P4YXUA.com.ginzgroup.papernest'], components: [{ '#': 'go=*', comment: 'links to a square' }] }] } });
   if (p.startsWith('/.well-known/oauth-protected-resource'))
     return out({ resource: `${url.origin}/mcp`, authorization_servers: [ISSUER], bearer_methods_supported: ['header'], scopes_supported: ['openid', 'email', 'profile'], resource_name: 'Paper Nest' });
   // some apps look for the sign-in server's details on our own address; pass Supabase's along unchanged

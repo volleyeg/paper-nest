@@ -2,6 +2,8 @@
   "name": "paper-nest",
   "compatibility_date": "2026-12-01",
   "main": "worker.js",
-  // the app's files are served as they are; only /api/* reaches worker.js
+  // keep keys set in the Cloudflare dashboard when a push deploys (OPENAI_API_KEY must be a Secret)
+  "keep_vars": true,
+  // the app's files are served as they are; anything else (/api, /mcp, /oauth, /.well-known) reaches worker.js
   "assets": { "directory": "./public", "binding": "ASSETS" }
 }

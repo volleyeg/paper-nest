@@ -81,7 +81,7 @@ public class DropsPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func live(_ call: CAPPluginCall) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { call.resolve(["ok": false]); return }
         let st = NextTaskAttributes.ContentState(title: call.getString("title") ?? "", square: call.getString("square") ?? "",
-                                                  due: Date(timeIntervalSince1970: (call.getDouble("due") ?? 0) / 1000), nid: call.getInt("nid") ?? 0)
+                                                  due: Date(timeIntervalSince1970: (call.getDouble("due") ?? 0) / 1000), nid: call.getInt("nid") ?? 0, link: call.getString("link") ?? "papernest://open")
         let content = ActivityContent(state: st, staleDate: st.due.addingTimeInterval(3600))
         Task {
             if let a = Activity<NextTaskAttributes>.activities.first { await a.update(content) }
@@ -190,6 +190,12 @@ enum PNLink {
     static func spotlight(_ a: NSUserActivity?) {
         guard let a = a, a.activityType == CSSearchableItemActionType, let id = a.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
         UserDefaults.standard.set(id, forKey: "pn-link")
+    }
+    // a Paper Nest web link (https://paper-nest.ginzgroup.workers.dev/#go=Home/Errands) tapped anywhere opens here, not Safari
+    static func web(_ a: NSUserActivity?) {
+        guard let a = a, a.activityType == NSUserActivityTypeBrowsingWeb, let s = a.webpageURL?.absoluteString,
+              let r = s.range(of: "#go=") else { return }
+        UserDefaults.standard.set("go/" + String(s[r.upperBound...]), forKey: "pn-link")
     }
     static func handle(_ url: URL?) {
         guard let url = url, url.scheme == "papernest" else { return }

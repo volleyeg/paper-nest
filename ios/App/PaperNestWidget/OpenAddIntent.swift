@@ -49,5 +49,6 @@ struct NextTaskAttributes: ActivityAttributes {
         var square: String
         var due: Date
         var nid: Int
+        var link: String = "papernest://open"
     }
 }

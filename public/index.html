@@ -157,7 +157,7 @@ body.focus #next{top:calc(112px + env(safe-area-inset-top))}
 .flat .frow.fh{background:none;box-shadow:none}.lab.ch.hdg{font:700 12px var(--sans)!important;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.lab.ch.hdg span{padding-left:4px}
 #sheet .mic.busy{opacity:.5;animation:pulse 1s ease-in-out infinite}#bdr label b{color:var(--ink)}#bdr input[type=checkbox]{accent-color:#c8714f;width:22px;height:22px}
 .lab.ch .mirm{width:13px;height:13px;margin-left:6px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.75}
-#insLine{position:fixed;z-index:30;pointer-events:none;height:3px;border-radius:3px;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.12);opacity:0;transform:translateY(-50%) scaleX(.6);transition:opacity .15s,transform .2s}#insLine.on{opacity:1;transform:translateY(-50%)}#insLine::after{content:'New task here';position:absolute;left:50%;top:-30px;transform:translateX(-50%);font:600 12px var(--sans);color:#2a1f19;background:#fff;border-radius:10px;padding:4px 10px;white-space:nowrap}
+
 /* first-run tour */
 #demo{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:light-dark(rgba(241,233,224,.55),rgba(10,7,5,.6));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .35s}
 #demo.on{display:grid}#demo.vis{opacity:1}
@@ -557,7 +557,7 @@ function draw(T,time){
  labs.forEach((el,i)=>{
   const fw=sw-32,fx=sx+16,o=T.pos[i]??i,od=Math.min(o,7),os=Math.min(o,7);
   const x0=sx+26+(od%4)*17,y0=sy+shh-44+Math.floor(od/4)*17;
-  const dragging=reo&&reo.T===T&&reo.i===i;let ty=top+(16+T.slot[i]*RH+fh/2)*lf-scE+T.pullY;const carry=dragging&&(reo.drop>=0||reo.y>bot+12);el.classList.toggle('carry',carry);T.acts[i].style.visibility=carry?'hidden':'';if(dragging)ty=carry?reo.y-70:clamp(reo.y-reo.off,top+fh/2,bot-fh/2);
+  const dragging=reo&&reo.T===T&&reo.i===i;let ty=top+(16+T.slot[i]*RH+fh/2)*lf-scE+T.pullY+(T.insY>.05&&T.slot[i]>T.insK-.5?T.insY:0);const carry=dragging&&(reo.drop>=0||reo.y>bot+12);el.classList.toggle('carry',carry);T.acts[i].style.visibility=carry?'hidden':'';if(dragging)ty=carry?reo.y-70:clamp(reo.y-reo.off,top+fh/2,bot-fh/2);
   let aY=ease(ss(.08+os*.02,.38+os*.02,c)),aX=ease(ss(.3+os*.015,.55+os*.015,c)),b=ease(ss(.5+os*.025,.86+os*.012,c)),fIn=1;
   if(FLAT){if(c>.1){aY=aX=b=1;fIn=ss(.22+os*.03,.6+os*.03,c)*fadeAt(y0b(ty))}else fIn=1-ss(.02,.1,c)}
   const d=Math.min(lerp(DOT,14,aY),Math.max(6,lane-8));
@@ -571,7 +571,7 @@ function draw(T,time){
    if(el.classList.contains('bump'))el.style.width=(fw-44)+'px'}else if(el.style.width)el.style.width=''
   const ls=lerp(.35,1,b),op=(FLAT?(c>.1?fIn:0):ss(.35,.75,b))*(dragging?1:fadeAt(y))*(T.hide===i?0:1)*hv*(o>7&&!FLAT?ss(.15,.4,c):1);el.style.transform=`translate(${xl+18*ls}px,${y-(el.classList.contains('hd')&&!compact?20:13)*ls}px) scale(${ls})`;el.style.opacity=op;el.style.maxWidth=(FLAT?Math.max(0,(el.classList.contains('bump')?fw-44:fw-40)-Math.max(0,swx)):fw-114)+'px';if(FLAT){const cl=Math.max(0,fx-(xl+18*ls))/ls;el.style.clipPath=cl>.5?`inset(0 0 0 ${cl}px)`:''}
   const ac=T.acts[i];ac.style.transform=`translate(${fx+fw-88+4*lift+swx}px,${y-22}px)`;{const rr=Math.min(h/2,FLAT?16:14)+'px';if(FLAT&&swx){const S=swx<0?T.swd:T.swk,O=swx<0?T.swk:T.swd;O.style.opacity=0;Object.assign(S.style,{transform:`translate(${fx}px,${y-h/2}px)`,width:fw+'px',height:h+'px',borderRadius:rr,opacity:clamp(Math.abs(swx)/24,0,1)});T.swk.classList.toggle('ok',swx>90)}else if(swx<0){const gw=Math.max(0,-swx-6),R=xl-swx+w;Object.assign(T.swd.style,{transform:`translate(${R-gw}px,${y-h/2}px)`,width:gw+'px',height:h+'px',borderRadius:rr,opacity:clamp(-swx/30,0,1)})}if(!FLAT&&swx>0){const gw=Math.max(0,swx-6);Object.assign(T.swk.style,{transform:`translate(${xl-swx}px,${y-h/2}px)`,width:gw+'px',height:h+'px',borderRadius:rr,opacity:clamp(swx/30,0,1)});T.swk.classList.toggle('ok',swx>90)}}
-  if(T.slot[i]<.5&&b>.9){const gy=ty-RH*lf,gh=Math.max(fh*lf,24),q=clamp(T.pullY/(RH*lf*.9),0,1);Object.assign(T.ghr.style,{transform:`translate(${fx}px,${gy-gh/2}px)`,width:fw+'px',height:gh+'px',borderRadius:Math.min(gh/2,14)+'px',opacity:q*fadeAt(Math.max(gy,top+34))})}ac.style.opacity=ss(.8,1,b)*op*(1-clamp(Math.abs(swx)/50,0,1));ac.style.pointerEvents=b>.95&&op>.5?'':'none';
+  if(T.insY>.05?Math.abs(T.slot[i]-T.insK)<.5&&b>.9:T.slot[i]<.5&&b>.9){const gy=ty-RH*lf,gh=Math.max(fh*lf,24),q=clamp((T.insY>.05?T.insY:T.pullY)/(RH*lf*.9),0,1);Object.assign(T.ghr.style,{transform:`translate(${fx}px,${gy-gh/2}px)`,width:fw+'px',height:gh+'px',borderRadius:Math.min(gh/2,14)+'px',opacity:q*fadeAt(Math.max(gy,top+34))})}ac.style.opacity=ss(.8,1,b)*op*(1-clamp(Math.abs(swx)/50,0,1));ac.style.pointerEvents=b>.95&&op>.5?'':'none';
   if(b>.9&&fadeAt(y)>.5&&hv>.5)rows.push({i,y,x0:fx,x1:fx+fw});
  });
  if(FLAT){const P=PALS[T.pi%PALS.length],mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t),base=mix(P[2],P[1],.55),dk=base.map(v=>v*.84),rgb=c=>`rgb(${c.map(v=>Math.round(v*255))})`,fs=T.fsq;
@@ -662,6 +662,7 @@ function step(t,dt){
  t.done.forEach((v,i)=>{const g=t.node.k[i].done?1:0,nv=v+(g-v)*(1-Math.exp(-dt*12));if(Math.abs(nv-v)>1e-4)busy=true;t.done[i]=nv});
  t.hid.forEach((v,i)=>{const g=hiddenItem(t.node,i)?1:0,nv=v+(g-v)*(1-Math.exp(-dt*10));if(Math.abs(nv-v)>1e-4)busy=true;t.hid[i]=nv});
  if(!t.pullHeld){const g=t.pullHold?RHg()*.8:0,nv=t.pullY+(g-t.pullY)*(1-Math.exp(-dt*14));if(Math.abs(nv-t.pullY)>.05){busy=true;t.pullY=nv}else t.pullY=g}
+ if(!t.insHeld&&(t.insY||t.insHold)){const g=t.insHold?RHg()*.8:0,nv=(t.insY||0)+(g-(t.insY||0))*(1-Math.exp(-dt*14));if(Math.abs(nv-(t.insY||0))>.05){busy=true;t.insY=nv}else t.insY=g}else if(t.insHeld)busy=true;
  if(t.swipe&&!t.swipe.held){t.swipe.dx+=(t.swipe.to-t.swipe.dx)*(1-Math.exp(-dt*16));busy=true;if(Math.abs(t.swipe.to-t.swipe.dx)<.6){const sw=t.swipe;t.swipe=null;if(sw.to<0)deleteItem(t,sw.i)}}
  return busy;
 }
@@ -994,7 +995,7 @@ let INBOX=[];try{INBOX=JSON.parse(localStorage.getItem('pn-inbox')||'[]')}catch(
 const saveInbox=()=>{try{localStorage.setItem('pn-inbox',JSON.stringify(INBOX.map(({_sg,...x})=>x)))}catch(e){}cloud.changed();syncInbox();if(typeof snapSoon==='function')snapSoon()};
 // drops made with the Action Button or Siri while the app was closed land here, read the same way as typed text
 let DROPS_STATE='web';const dropsPlugin=()=>{const C=window.Capacitor;if(!C?.isNativePlatform?.())return null;if(C.Plugins?.Drops)return C.Plugins.Drops;if(C.nativePromise)return{take:()=>C.nativePromise('Drops','take',{})};return C.registerPlugin?C.registerPlugin('Drops'):null};
-async function takeDrops(){const C=window.Capacitor;if(!C?.isNativePlatform?.()){DROPS_STATE='not native';return}const P=dropsPlugin();if(!P){DROPS_STATE='step 1: no route to Drop (Capacitor has: '+Object.keys(C).join(',')+')';return}DROPS_STATE='step 2: asking the phone…';try{const {drops,link,done}=await Promise.race([P.take(),new Promise((_,j)=>setTimeout(()=>j(new Error('step 3: no answer after 4s')),4000))]);DROPS_STATE='ok:'+(drops?.length||0)+' at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if((link==='add'||String(link).startsWith('go/')&&(goLink(String(link).slice(3).split('|')[0]),0)))setTimeout(()=>{if(!front())fab.onclick()},450);if(done?.length)tickedOnWidget(done);if(!drops?.length)return;let filed=0;
+async function takeDrops(){const C=window.Capacitor;if(!C?.isNativePlatform?.()){DROPS_STATE='not native';return}const P=dropsPlugin();if(!P){DROPS_STATE='step 1: no route to Drop (Capacitor has: '+Object.keys(C).join(',')+')';return}DROPS_STATE='step 2: asking the phone…';try{const {drops,link,done}=await Promise.race([P.take(),new Promise((_,j)=>setTimeout(()=>j(new Error('step 3: no answer after 4s')),4000))]);DROPS_STATE='ok:'+(drops?.length||0)+' at '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if((link==='add'||String(link).startsWith('go/')&&(openGo(String(link).slice(3)),0)))setTimeout(()=>{if(!front())fab.onclick()},450);if(done?.length)tickedOnWidget(done);if(!drops?.length)return;let filed=0;
  drops.forEach(d=>{const r=parseWhen(d.t);if(r.dest){learn(r.dest[0],r.title);pushTo(r.dest[0],itemFrom(r));rebuildFor(r.dest[0]);filed++}else INBOX.unshift({...itemFrom(r),at:d.at||Date.now()})});
  if(filed)save();saveInbox();updateDue();chime(1);const n=drops.length-filed;toast(n?`${n} drop${n>1?'s':''} in your Inbox`:`${filed} drop${filed>1?'s':''} filed`,n?'Open':'OK',n?openInbox:()=>{})}catch(e){DROPS_STATE='error: '+(e?.message||e)}}
 setTimeout(takeDrops,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(takeDrops,300)});
@@ -1364,7 +1365,7 @@ addEventListener('touchmove',e=>{if(e.touches.length===2&&D0&&pinchT){e.preventD
 addEventListener('touchend',e=>{if(zoomG&&e.touches.length<2){zoomG=null;D0=0;settleCam();return}if(D0&&e.touches.length<2){D0=0;if(pinchT)pinchT.target=pinchT.p>.5?1:0;pinchT=null}});
 
 // ---- pinch two rows apart (fingers one above the other) to slot a new task in between ----
-{let ins=null;const line=document.createElement('div');line.id='insLine';document.body.append(line);
+{let ins=null;
  const at=(F,y)=>{const ord=(F.node.order||F.node.k.map((_,i)=>i));let pos=0;ord.forEach(i=>{const l=F.labs[i];if(!l)return;const r=l.getBoundingClientRect();if(r.height&&r.top+r.height/2<y)pos++});return pos};
  const rowAt=(F,t)=>{const b=F.box;return b&&b.rows.find(r=>Math.abs(r.y-t.clientY)<28&&t.clientX>r.x0&&t.clientX<r.x1)};
  // two fingers on ONE item → spread opens it (inner square, or its details); fingers on TWO items → spread adds a task between them
@@ -1374,10 +1375,11 @@ addEventListener('touchend',e=>{if(zoomG&&e.touches.length<2){zoomG=null;D0=0;se
   const up=ra.y<rb.y?ra:rb,dn=ra.y<rb.y?rb:ra;ins={F,d0:dist(a,b),y:(up.y+Math.min(dn.y,up.y+56))/2,pos:at(F,up.y+1),mode:'ins',go:false}},{passive:true});
  addEventListener('touchmove',e=>{if(!ins||e.touches.length!==2)return;e.preventDefault();const grew=dist(e.touches[0],e.touches[1])-ins.d0;
   if(ins.mode==='open'){if(grew>30){const {F,row}=ins;ins=null;navigator.vibrate?.(10);if(F.node.k[row.i]?.k)openRow(F,row);else details(F,row.i)}return}
-  if(grew>36&&!ins.go){ins.go=true;navigator.vibrate?.(8)}
-  if(ins.go){const r=ins.F.el.getBoundingClientRect();line.style.left=r.left+24+'px';line.style.width=r.width-48+'px';line.style.top=ins.y+'px';line.classList.add('on')}},{passive:false});
- addEventListener('touchend',e=>{if(!ins||e.touches.length)return;const {go,F,pos,mode}=ins;ins=null;line.classList.remove('on');if(mode!=='ins'||!go)return;
-  F.target=1;setTimeout(()=>{window.__insAt={node:F.node,pos};fab.onclick()},60)})}
+  const T=ins.F,R=RHg(),g=Math.max(0,grew);T.insK=ins.pos;T.insHeld=true;T.insY=g<R?g*.8:R*.8+(g-R)*.3;
+  const go=grew>70;if(go&&!ins.go)navigator.vibrate?.(8);ins.go=go;T.ghr.classList.toggle('go',go);T.ghr.querySelector('span').textContent=go?'Let go to add here':'Spread to add'},{passive:false});
+ addEventListener('touchend',e=>{if(!ins||e.touches.length)return;const {go,F,pos,mode}=ins;ins=null;if(mode!=='ins')return;F.insHeld=false;if(!go)return;
+  navigator.vibrate?.(10);F.insHold=true;F.ghr.querySelector('span').textContent='New item';
+  setTimeout(()=>{window.__insAt={node:F.node,pos};fab.onclick();if(!sheet.classList.contains('on')){F.insHold=false;return}const f=sheet.onHide;sheet.onHide=()=>{F.insHold=false;f&&f()}},120)})}
 ['gesturestart','gesturechange'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
 let WT;addEventListener('wheel',e=>{const F=front();if(!F)return;if(!e.ctrlKey){if(F.box&&F.box.c>.97){F.sc=clamp(F.sc+e.deltaY,0,F.maxSc)}return}e.preventDefault();F.target=null;F.p=clamp(F.p-e.deltaY*.006,0,1);clearTimeout(WT);WT=setTimeout(()=>F.target=F.p>.5?1:0,250)},{passive:false});
 
@@ -1492,9 +1494,10 @@ function aiSheet(n){const inside=()=>{let up=false;(function w(xs,on){xs.forEach
  if(!cloud.uid)pn.querySelector('#aiTog').insertAdjacentHTML('afterend','<p class="note" style="margin:0;color:#c8714f">Sign in first, so your lists are saved where your AI can reach them. <button class="mi" id="aiSi" style="border:0;color:#c8714f;padding:0;text-decoration:underline">Sign in</button></p>');pn.querySelector('#aiSi')?.addEventListener('click',()=>openSignIn())};draw()}
 function copyLink(path){const enc=path.map(x=>encodeURIComponent(x.t)).join('/'),url=`https://paper-nest.ginzgroup.workers.dev/#go=${enc}`;
  (async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied. Paste it in Notes, Calendar or a message.','OK',()=>{})}catch(e){showSheet(`<h3>Link to ${esc(path.at(-1).t)}</h3><input type="text" readonly value="${esc(url)}" id="lnk">`);setTimeout(()=>pn.querySelector('#lnk')?.select(),100)}})()}
-function goLink(enc){const names=enc.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});let arr=ROOTS;const p=[];for(const nm of names){const n=arr.find(x=>x.k&&x.t===nm)||arr.find(x=>x.k&&x.t.toLowerCase()===nm.toLowerCase());if(!n)break;p.push(n);arr=n.k}
- if(p.length)setTimeout(()=>jumpTo(p).catch(()=>{}),600);else toast('That square isn’t here any more','OK',()=>{})}
-{const h=location.hash.match(/^#go=(.+)$/);if(h){history.replaceState(null,'',location.pathname);goLink(h[1])}addEventListener('hashchange',()=>{const g=location.hash.match(/^#go=(.+)$/);if(g){history.replaceState(null,'',location.pathname);goLink(g[1])}})}
+function openGo(l){const [path,tail]=l.split('|');const m=/^n(\d+)$/.exec(tail||'');goLink(path,m?+m[1]:0)}
+function goLink(enc,nid){const names=enc.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});let arr=ROOTS;const p=[];for(const nm of names){const n=arr.find(x=>x.k&&x.t===nm)||arr.find(x=>x.k&&x.t.toLowerCase()===nm.toLowerCase());if(!n)break;p.push(n);arr=n.k}
+ if(p.length)setTimeout(()=>jumpTo(p).then(()=>{if(!nid)return;const F=front(),i=F?F.node.k.findIndex(x=>x.nid===nid):-1;if(i>=0)setTimeout(()=>details(F,i),350)}).catch(()=>{}),600);else toast('That square isn’t here any more','OK',()=>{})}
+{const h=location.hash.match(/^#go=(.+)$/);if(h){history.replaceState(null,'',location.pathname);openGo(h[1])}addEventListener('hashchange',()=>{const g=location.hash.match(/^#go=(.+)$/);if(g){history.replaceState(null,'',location.pathname);openGo(g[1])}})}
 // ---- import: paste a list (indent to nest), or open a Todoist / TickTick CSV or a text file ----
 function importText(txt){const lines=String(txt).replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!lines.length)return null;const root={t:'Imported '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),k:[]},stack=[[-1,root]];
  for(const raw of lines){const ind=(raw.match(/^[\t ]*/)[0].replace(/\t/g,'    ')).length;let t=raw.trim().replace(/^(?:[-*•–]\s+)?/,'');let done=false;const cb=t.match(/^(?:\[( |x|X)\]|(☐|☑|✓|✔))\s*/);if(cb){done=cb[1]?cb[1].toLowerCase()==='x':cb[2]!=='☐';t=t.slice(cb[0].length)}
@@ -1524,12 +1527,12 @@ function tickedOnWidget(nids){let n=0;walk(x=>{if(x.k||!x.nid||!nids.includes(x.
  if(n){save();[...new Set([...roots,...chain])].forEach(t=>replaceTile(t));updateDue();toast(`Finished ${n} task${n===1?'':'s'} from the widget`,'OK',()=>{})}}
 function liveNext(list){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;const now=Date.now();
  const hit=list.find(([x])=>{const t=+new Date(x.due);return t>now-2*36e5&&t<now+60*6e4});let was=false;try{was=localStorage.getItem('pn-live')==='1'}catch(e){}
- if(hit){const [x,p]=hit;C.nativePromise('Drops','live',{title:String(x.t),square:p.slice(0,-1).map(y=>y.t).join(' › '),due:+new Date(x.due),nid:x.nid||0}).catch(()=>{});try{localStorage.setItem('pn-live','1')}catch(e){}}
+ if(hit){const [x,p]=hit;C.nativePromise('Drops','live',{title:String(x.t),square:p.slice(0,-1).map(y=>y.t).join(' › '),due:+new Date(x.due),nid:x.nid||0,link:'papernest://go/'+p.slice(0,-1).map(y=>encodeURIComponent(y.t)).join('/')+(x.nid?'|n'+x.nid:'')}).catch(()=>{});try{localStorage.setItem('pn-live','1')}catch(e){}}
  else if(was){C.nativePromise('Drops','liveEnd',{}).catch(()=>{});try{localStorage.removeItem('pn-live')}catch(e){}}}
 var spotT=0;function spotSoon(){clearTimeout(spotT);spotT=setTimeout(spotIndex,20000)}
 function spotIndex(){const C=window.Capacitor;if(!C?.isNativePlatform?.()||!C.nativePromise)return;const items=[];
  walk((x,p)=>{const path=p.map(y=>encodeURIComponent(y.t)).join('/'),where=p.slice(0,-1).map(y=>y.t).join(' › ');
-  if(x.k)items.push({id:'go/'+path,title:x.t,path:where||'Paper Nest'});else if(!x.done&&!x.hd)items.push({id:'go/'+p.slice(0,-1).map(y=>encodeURIComponent(y.t)).join('/')+'|'+items.length,title:x.t,path:where})});
+  if(x.k)items.push({id:'go/'+path,title:x.t,path:where||'Paper Nest'});else if(!x.done&&!x.hd)items.push({id:'go/'+p.slice(0,-1).map(y=>encodeURIComponent(y.t)).join('/')+'|'+(x.nid?'n'+x.nid:items.length),title:x.t,path:where})});
  C.nativePromise('Drops','index',{items:items.slice(0,2000)}).catch(()=>{})}
 setTimeout(spotIndex,6000);
 // ---- one task in two squares: a mirror is a pointer to the real task; ticking either ticks both ----
