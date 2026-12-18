@@ -97,9 +97,9 @@ function describe(roots, s) {
 const DUE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
 const TOOLS = [
   { name: 'list_squares', title: 'List squares', description: 'The Paper Nest squares (lists) this person has allowed you to see, with how many open tasks each has. Squares nest inside each other; paths use " › ".',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } },
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'read_square', title: 'Read a square', description: 'Every task and inner square in one square, with done state, due date, repeat, priority and notes.',
-    inputSchema: { type: 'object', required: ['square'], properties: { square: { type: 'string', description: 'Square name or full path from list_squares, e.g. "Home › Errands".' } }, additionalProperties: false }, annotations: { readOnlyHint: true } },
+    inputSchema: { type: 'object', required: ['square'], properties: { square: { type: 'string', description: 'Square name or full path from list_squares, e.g. "Home › Errands".' } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'add_tasks', title: 'Add tasks', description: 'Add one or more tasks to the end of a square.',
     inputSchema: { type: 'object', required: ['square', 'tasks'], additionalProperties: false, properties: {
       square: { type: 'string' },
@@ -109,11 +109,11 @@ const TOOLS = [
         note: { type: 'string', description: 'Optional extra detail.' },
         priority: { type: 'integer', enum: [1, 2, 3], description: 'Optional. 1 high, 2 medium, 3 low.' },
       } } },
-    } }, annotations: { readOnlyHint: false, destructiveHint: false } },
+    } }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false } },
   { name: 'set_done', title: 'Tick or untick a task', description: 'Mark a task in a square as done, or not done.',
     inputSchema: { type: 'object', required: ['square', 'task', 'done'], additionalProperties: false, properties: {
       square: { type: 'string' }, task: { type: 'string', description: 'The task title as shown by read_square.' }, done: { type: 'boolean' } } },
-    annotations: { readOnlyHint: false, destructiveHint: false } },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false } },
 ];
 
 async function call(tok, uid, name, a = {}) {
