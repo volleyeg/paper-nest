@@ -413,7 +413,8 @@ const cloud=(()=>{const URL='https://ovoaerswrzgedqnfnpju.supabase.co',KEY='sb_p
  const listeners=new Set(),tell=()=>listeners.forEach(f=>f());
  addEventListener('online',()=>ses&&push());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
  setTimeout(()=>pull(true),1200);
- return {changed(){stamp();if(!ses)return;ls('pn-dirty','1');clearTimeout(timer);timer=setTimeout(push,1500)},
+ return {async flush(){clearTimeout(timer);for(let i=0;i<50&&busy;i++)await new Promise(r=>setTimeout(r,100));await push();return status==='ok'},
+  changed(){stamp();if(!ses)return;ls('pn-dirty','1');clearTimeout(timer);timer=setTimeout(push,1500)},
   async signIn(email,password){await auth({email,password},'password');status='idle';await pull(true);tell()},
   async adopt(at,rt,exp){let p={};try{p=JSON.parse(atob(at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}ses={at,rt,exp:Date.now()+(+exp||3600)*1000-60e3,uid:p.sub,email:p.email};ls('pn-auth',JSON.stringify(ses));status='idle';await pull(true);tell()},
   async signUp(email,password){const r=await fetch(`${URL}/auth/v1/signup?redirect_to=${encodeURIComponent('https://paper-nest.ginzgroup.workers.dev/?confirmed=1')}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});const j=await r.json().catch(()=>({}));
@@ -1421,15 +1422,24 @@ async function tryConsent(){let id=null;try{id=sessionStorage.getItem('pn-oauth'
  const call=async(path,opt={})=>{const r=await fetch(`${cloud.base}/auth/v1/oauth/authorizations/${encodeURIComponent(id)}${path}`,{...opt,headers:{apikey:cloud.key,Authorization:'Bearer '+await cloud.tok(),'Content-Type':'application/json'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||('error '+r.status));return j};
  let d;try{d=await call('')}catch(e){done();showSheet(`<h3>Couldn’t connect your AI</h3><div class="k">${esc(e.message)}</div><p class="note" style="margin:0">Go back to your AI app and start connecting again.</p>`);return}
  if(!d.authorization_id&&d.redirect_url){done();location.href=d.redirect_url;return}
- let on=0;(function w(xs,up){xs.forEach(x=>{if(!x.k)return;if(x.ai&&!up)on++;w(x.k,up||!!x.ai)})})(ROOTS,false);
  const app=esc(d.client?.client_name||d.client?.name||'An AI app');
+ // pick the lists right here: one tick per square; ticking a square includes everything inside it
+ const pick=new Set();(function w(xs){xs.forEach(x=>{if(!x.k)return;if(x.ai)pick.add(x);w(x.k)})})(ROOTS);
+ const rows=()=>{const out=[];(function w(xs,depth,up){xs.forEach(x=>{if(!x.k||x.mir)return;const sel=pick.has(x);out.push(`<label class="mi" style="display:flex;gap:12px;align-items:center;padding-left:${4+depth*22}px;${up?'opacity:.55':''}"><input type="checkbox" data-oc="${out.length}" ${sel||up?'checked':''} ${up?'disabled':''} style="width:22px;height:22px;flex:none;accent-color:#c8714f"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.t)}</span>${up?'<span style="color:var(--mut);font-size:13px">included</span>':''}</label>`);rows.map.push(x);if(depth<2)w(x.k,depth+1,up||sel)})})(ROOTS,0,false);return out.join('')};
+ const draw=()=>{rows.map=[];const list=rows();
  showSheet(`<div style="font:500 22px Newsreader,serif">Connect ${app} to Paper Nest?</div>
  <div class="k">Signed in as ${esc(cloud.email||'')}</div>
- <p class="note" style="margin:0">${app} will be able to read the squares you switch on for AI, add tasks to them and tick tasks off. It can't see any other square.</p>
- <p class="note" style="margin:0;color:${on?'var(--mut)':'#c8714f'}">${on?`${on} square${on===1?' is':'s are'} switched on now.`:'No squares are switched on yet. After connecting, hold a square and tap “Let AI see this square”.'}</p>
- <div style="display:flex;gap:10px"><button class="go" id="ocNo" style="background:none;color:var(--mut);box-shadow:none;border:1.5px solid light-dark(#e6d8cb,#4a3a30);flex:1">Don’t allow</button><button class="go" id="ocOk" style="flex:2">Allow</button></div>`);
- const act=async a=>{pn.querySelectorAll('#ocOk,#ocNo').forEach(b=>b.disabled=true);try{const r=await call('/consent',{method:'POST',body:JSON.stringify({action:a})});done();if(r.redirect_url){toast(a==='approve'?'Connected. Taking you back…':'Not connected','OK',()=>{});location.href=r.redirect_url}else hideSheet()}catch(e){done();showSheet(`<h3>Couldn’t connect your AI</h3><div class="k">${esc(e.message)}</div>`)}};
- pn.querySelector('#ocOk').onclick=()=>act('approve');pn.querySelector('#ocNo').onclick=()=>act('deny')}
+ <p class="note" style="margin:0;color:var(--ink)">Tick the lists ${app} may see. It can read them, add tasks and tick tasks off. It can't see anything you leave unticked.</p>
+ <div id="ocList" style="max-height:42vh;overflow:auto;border-radius:14px">${list||'<p class="note">No squares yet.</p>'}</div>
+ <p class="note" id="ocMsg" style="margin:0;color:var(--mut)">${pick.size?`${pick.size} list${pick.size===1?'':'s'} ticked. You can change this later: hold a square → “Let AI see this square”.`:'Tick at least one list.'}</p>
+ <div style="display:flex;gap:10px"><button class="go" id="ocNo" style="background:none;color:var(--mut);box-shadow:none;border:1.5px solid light-dark(#e6d8cb,#4a3a30);flex:1">Don’t allow</button><button class="go" id="ocOk" style="flex:2" ${pick.size?'':'disabled'}>Allow</button></div>`);
+ pn.querySelectorAll('[data-oc]').forEach(c=>c.onchange=()=>{const x=rows.map[+c.dataset.oc];if(c.checked)pick.add(x);else pick.delete(x);const sc=pn.querySelector('#ocList').scrollTop;draw();pn.querySelector('#ocList').scrollTop=sc});
+ pn.querySelector('#ocOk').onclick=()=>act('approve');pn.querySelector('#ocNo').onclick=()=>act('deny')};
+ const act=async a=>{pn.querySelectorAll('#ocOk,#ocNo').forEach(b=>b.disabled=true);
+  if(a==='approve'){(function w(xs){xs.forEach(x=>{if(!x.k)return;if(pick.has(x))x.ai=true;else delete x.ai;w(x.k)})})(ROOTS);save();
+   if(!await cloud.flush()){pn.querySelectorAll('#ocOk,#ocNo').forEach(b=>b.disabled=false);pn.querySelector('#ocMsg').textContent='Couldn’t save your choice. Check your connection and tap Allow again.';return}}
+  try{const r=await call('/consent',{method:'POST',body:JSON.stringify({action:a})});done();if(r.redirect_url){toast(a==='approve'?'Connected. Taking you back…':'Not connected','OK',()=>{});location.href=r.redirect_url}else hideSheet()}catch(e){done();showSheet(`<h3>Couldn’t connect your AI</h3><div class="k">${esc(e.message)}</div>`)}};
+ draw()}
 setTimeout(tryConsent,1500);cloud.on(()=>{if(cloud.uid)setTimeout(tryConsent,300)});
 var PENDING=null;
 async function tryPending(){if(!PENDING||cloud.email)return;try{await cloud.signIn(PENDING.email,PENDING.password);PENDING=null;hideSheet();toast('Email confirmed. You’re signed in.','OK',()=>{})}catch(e){if(!/not confirmed/i.test(e.message))PENDING=null}}
