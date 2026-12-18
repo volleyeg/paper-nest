@@ -2,8 +2,8 @@
   "mcpServers": {
     "paper-nest": {
       "type": "http",
-      "url": "https://paper-nest.ginzgroup.workers.dev/mcp",
-      "oauth_resource": "https://paper-nest.ginzgroup.workers.dev/mcp"
+      "url": "https://zoomtil.com/mcp",
+      "oauth_resource": "https://zoomtil.com/mcp"
     }
   }
 }

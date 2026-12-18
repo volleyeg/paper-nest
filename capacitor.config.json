@@ -3,7 +3,7 @@
   "appName": "Paper Nest",
   "webDir": "public",
   "server": {
-    "url": "https://paper-nest.ginzgroup.workers.dev",
+    "url": "https://zoomtil.com",
     "cleartext": false
   },
   "ios": {

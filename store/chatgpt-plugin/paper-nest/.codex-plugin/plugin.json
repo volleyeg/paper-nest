@@ -5,9 +5,9 @@
   "author": {
     "name": "GinzGroup Inc.",
     "email": "ginzgroup@gmail.com",
-    "url": "https://paper-nest.ginzgroup.workers.dev"
+    "url": "https://zoomtil.com"
   },
-  "homepage": "https://paper-nest.ginzgroup.workers.dev/connect",
+  "homepage": "https://zoomtil.com/connect",
   "keywords": ["to-do", "tasks", "lists", "reminders", "productivity", "planning"],
   "mcpServers": "./.mcp.json",
   "interface": {
@@ -17,8 +17,8 @@
     "developerName": "GinzGroup Inc.",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
-    "websiteURL": "https://paper-nest.ginzgroup.workers.dev",
-    "privacyPolicyURL": "https://paper-nest.ginzgroup.workers.dev/privacy",
+    "websiteURL": "https://zoomtil.com",
+    "privacyPolicyURL": "https://zoomtil.com/privacy",
     "defaultPrompt": [
       "What's on my Errands list in Paper Nest?",
       "Add milk, eggs and bread to my Errands list",

@@ -10,6 +10,7 @@
 	<string>en</string>
 	<key>WKAppBoundDomains</key>
 	<array>
+		<string>zoomtil.com</string>
 		<string>paper-nest.ginzgroup.workers.dev</string>
 	</array>
 	<key>CFBundleDisplayName</key>

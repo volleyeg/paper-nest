@@ -417,7 +417,7 @@ const cloud=(()=>{const URL='https://ovoaerswrzgedqnfnpju.supabase.co',KEY='sb_p
   changed(){stamp();if(!ses)return;ls('pn-dirty','1');clearTimeout(timer);timer=setTimeout(push,1500)},
   async signIn(email,password){await auth({email,password},'password');status='idle';await pull(true);tell()},
   async adopt(at,rt,exp){let p={};try{p=JSON.parse(atob(at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}ses={at,rt,exp:Date.now()+(+exp||3600)*1000-60e3,uid:p.sub,email:p.email};ls('pn-auth',JSON.stringify(ses));status='idle';await pull(true);tell()},
-  async signUp(email,password){const r=await fetch(`${URL}/auth/v1/signup?redirect_to=${encodeURIComponent('https://paper-nest.ginzgroup.workers.dev/?confirmed=1')}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});const j=await r.json().catch(()=>({}));
+  async signUp(email,password){const r=await fetch(`${URL}/auth/v1/signup?redirect_to=${encodeURIComponent('https://zoomtil.com/?confirmed=1')}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});const j=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'Could not create the account');
    if(j.access_token){ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60e3,uid:j.user?.id,email:j.user?.email};ls('pn-auth',JSON.stringify(ses));status='idle';await pull(true);tell();return 'in'}return 'confirm'},
   signOut(){ses=null;ls('pn-auth',null);ls('pn-synced',null);status='off';tell()},
@@ -1133,7 +1133,7 @@ const bHide=document.getElementById('bHide');const syncHide=()=>{bHide.classList
 bHide.onclick=()=>{showSheet(`<h3>View</h3><div class="tgl"><span>Hide finished tasks<small>Finished tasks fade out of their squares</small></span><button class="sw2 ${hideDone?'on':''}" id="vh" aria-label="Hide finished tasks"></button></div><div class="tgl"><span>Focus on today<small>Squares show only today, overdue and flagged tasks</small></span><button class="sw2 ${focus?'on':''}" id="vf" aria-label="Focus on today"></button></div><div class="tgl"><span>Sounds<small>A soft chime when you finish something</small></span><button class="sw2 ${sounds?'on':''}" id="vs" aria-label="Sounds"></button></div><div class="tgl"><span>Compact rows<small>Smaller rows so more fit in each square</small></span><button class="sw2 ${compact?'on':''}" id="vc" aria-label="Compact rows"></button></div><button class="mi" id="vsy" style="border:0;text-align:left">${cloud.email?`Synced as ${esc(cloud.email)}<small style="display:block;font:13px var(--sans);color:var(--mut)">${cloud.status==='err'?'Offline right now — will catch up':'Saved to your account'} · tap to sign out</small>`:'Sign in to back up and sync<small style="display:block;font:13px var(--sans);color:var(--mut)">Sign in or create a free account</small>'}</button>${window.Capacitor?.isNativePlatform?.()?`<div class="tgl"><span>Show my calendar<small>Your events appear in Today and on the week strip, read-only</small></span><button class="sw2 ${calOn?'on':''}" id="vcal" aria-label="Show my calendar"></button></div>`:''}<div class="tgl"><span>Liquid look<small>The older wobbly glass style, kept for comparison</small></span><button class="sw2 ${FLAT?'':'on'}" id="vl" aria-label="Liquid look"></button></div><button class="mi" id="vim" style="border:0">Import tasks from another app</button><button class="mi" id="vt" style="border:0">Show the tour again</button><div class="note" style="color:var(--mut);font-size:12px">Phone reminders: ${window.Capacitor?.isNativePlatform?.()?esc(LN_STATE==='web'?'waiting':LN_STATE):'only in the iPhone app'}<br>AI: <span id="vai">checking…</span><br>Drop button: ${window.Capacitor?.isNativePlatform?.()?(DROPS_STATE==='web'?'step 0: never started':esc(DROPS_STATE)):'only in the iPhone app'}</div>`);
  pn.querySelector('#vsy').onclick=()=>{if(cloud.email){cloud.signOut();hideSheet();toast('Signed out. This phone keeps its copy.','OK',()=>{})}else{hideSheet();setTimeout(openSignIn,250)}};
  pn.querySelector('#vcal')&&(pn.querySelector('#vcal').onclick=e=>{const b=e.currentTarget;calOn=!calOn;b.classList.toggle('on',calOn);try{localStorage.setItem('pn-cal',calOn?'1':'0')}catch(x){}if(calOn)calFetch(true).then(ok=>{if(!ok){calOn=false;b.classList.remove('on');try{localStorage.setItem('pn-cal','0')}catch(x){}toast('Calendar access is off — turn it on in iPhone Settings › Paper Nest › Calendars','OK',()=>{})}else toast(`${CAL.length} event${CAL.length===1?'':'s'} this week`,'Open',()=>openToday())});else CAL=[]});pn.querySelector('#vl').onclick=e=>{FLAT=!FLAT;e.currentTarget.classList.toggle('on',!FLAT);try{localStorage.setItem('pn-look',FLAT?'flat':'liquid')}catch(x){}document.documentElement.classList.toggle('flat',FLAT);[...new Set([...roots,...chain])].forEach(t=>{t.flatOn=false;t.dirty=true;measure(t)});navigator.vibrate?.(6)};
- pn.querySelector('#vt').onclick=()=>{hideSheet();setTimeout(showDemo,250)};pn.querySelector('#vim').onclick=()=>openImport();fetch('https://paper-nest.ginzgroup.workers.dev/api/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=pn.querySelector('#vai');if(e)e.textContent=j.ai?'ready':'key not found'}).catch(()=>{const e=pn.querySelector('#vai');if(e)e.textContent='can’t reach the server'});
+ pn.querySelector('#vt').onclick=()=>{hideSheet();setTimeout(showDemo,250)};pn.querySelector('#vim').onclick=()=>openImport();fetch(location.origin+'/api/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=pn.querySelector('#vai');if(e)e.textContent=j.ai?'ready':'key not found'}).catch(()=>{const e=pn.querySelector('#vai');if(e)e.textContent='can’t reach the server'});
  pn.querySelector('#vh').onclick=e=>{hideDone=!hideDone;e.currentTarget.classList.toggle('on',hideDone);try{localStorage.setItem('pn-hide',hideDone?'1':'0')}catch(x){}syncHide();live().forEach(relayout);navigator.vibrate?.(6)};
  pn.querySelector('#vf').onclick=e=>{setFocus(!focus);e.currentTarget.classList.toggle('on',focus)};
  pn.querySelector('#vs').onclick=e=>{sounds=!sounds;e.currentTarget.classList.toggle('on',sounds);try{localStorage.setItem('pn-sound',sounds?'1':'0')}catch(x){}if(sounds)chime(1)};
@@ -1248,7 +1248,8 @@ function addPlace(back){const C=window.Capacitor;let pick=null;
 var shT=0,shSent=new Map(),shBusy=false,shDirty=false;
 const shStrip=n=>{const c=JSON.parse(JSON.stringify(n));delete c.sh;return c};
 const shNodes=()=>{const out=[];walk(x=>{if(x.k&&x.sh?.id)out.push(x)});return out};
-const shLink=inv=>`https://paper-nest.ginzgroup.workers.dev/#join=${inv}`;
+const SITE='https://zoomtil.com';
+const shLink=inv=>`${SITE}/#join=${inv}`;
 const shPersist=()=>{lastState=JSON.stringify(ROOTS);try{localStorage.setItem('pn-data',lastState)}catch(e){}cloud.changed()};
 function sharedSoon(){shDirty=true;clearTimeout(shT);shT=setTimeout(sharedPush,1200)}
 async function sharedPush(){if(!cloud.uid)return;let ok=true;for(const n of shNodes()){const d=shStrip(n),j=JSON.stringify(d);if(shSent.get(n.sh.id)===j)continue;
@@ -1476,9 +1477,9 @@ function histTick(){const settled=!lvAnim&&!jumping&&!railDragging&&chain.every(
 setInterval(histTick,350);
 
 
-// ---- links straight to a square: https://paper-nest.ginzgroup.workers.dev/#go=Work/Q1%20plan (and papernest://go/Work/Q1%20plan in the app) ----
+// ---- links straight to a square: https://zoomtil.com/#go=Work/Q1%20plan (and papernest://go/Work/Q1%20plan in the app) ----
 // ---- your own AI (Claude, ChatGPT…) can see a square once it is switched on here; the connector is worker → mcp.js ----
-const MCP_URL='https://paper-nest.ginzgroup.workers.dev/mcp';
+const MCP_URL=SITE+'/mcp';
 function aiSheet(n){const inside=()=>{let up=false;(function w(xs,on){xs.forEach(x=>{if(!x.k)return;if(x===n&&on)up=true;w(x.k,on||!!x.ai)})})(ROOTS,false);return up};
  const draw=()=>{const on=!!n.ai,via=!on&&inside();
  showSheet(`<div style="font:500 22px Newsreader,serif">Your AI and “${esc(n.t)}”</div>
@@ -1492,7 +1493,7 @@ function aiSheet(n){const inside=()=>{let up=false;(function w(xs,on){xs.forEach
  pn.querySelector('#aiTog').onclick=()=>{if(n.ai)delete n.ai;else n.ai=true;save();navigator.vibrate?.(8);toast(n.ai?`Your AI can now see “${esc(n.t)}”`:`Your AI can no longer see “${esc(n.t)}”`,'OK',()=>{});draw()};
  pn.querySelector('#aiCp').onclick=async()=>{try{await navigator.clipboard.writeText(MCP_URL);toast('Address copied','OK',()=>{})}catch(e){const i=pn.querySelector('#aiUrl');i.focus();i.select()}};
  if(!cloud.uid)pn.querySelector('#aiTog').insertAdjacentHTML('afterend','<p class="note" style="margin:0;color:#c8714f">Sign in first, so your lists are saved where your AI can reach them. <button class="mi" id="aiSi" style="border:0;color:#c8714f;padding:0;text-decoration:underline">Sign in</button></p>');pn.querySelector('#aiSi')?.addEventListener('click',()=>openSignIn())};draw()}
-function copyLink(path){const enc=path.map(x=>encodeURIComponent(x.t)).join('/'),url=`https://paper-nest.ginzgroup.workers.dev/#go=${enc}`;
+function copyLink(path){const enc=path.map(x=>encodeURIComponent(x.t)).join('/'),url=`${SITE}/#go=${enc}`;
  (async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied. Paste it in Notes, Calendar or a message.','OK',()=>{})}catch(e){showSheet(`<h3>Link to ${esc(path.at(-1).t)}</h3><input type="text" readonly value="${esc(url)}" id="lnk">`);setTimeout(()=>pn.querySelector('#lnk')?.select(),100)}})()}
 function openGo(l){const [path,tail]=l.split('|');const m=/^n(\d+)$/.exec(tail||'');goLink(path,m?+m[1]:0)}
 function goLink(enc,nid){const names=enc.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});let arr=ROOTS;const p=[];for(const nm of names){const n=arr.find(x=>x.k&&x.t===nm)||arr.find(x=>x.k&&x.t.toLowerCase()===nm.toLowerCase());if(!n)break;p.push(n);arr=n.k}
@@ -1553,7 +1554,7 @@ function mirrorMenu(F,i){const m=F.node.k[i],o=mirOf(m),p=o&&mirPath(o);navigato
  pn.querySelector('#mrm').onclick=()=>{hideSheet();const back=takeOut(F.node,i);save();refreshAll();toast('Removed from this square','Undo',()=>{back();save();refreshAll()})}}
 // ---- AI helpers (worker.js holds the key; you must be signed in) ----
 async function aiCall(path,body){if(!cloud.uid)throw Object.assign(new Error('Sign in first to use AI (View → Sign in).'),{signin:1});const at=await cloud.tok();
- const r=await fetch(`https://paper-nest.ginzgroup.workers.dev${path}`,{method:'POST',headers:body instanceof FormData?{Authorization:'Bearer '+at}:{Authorization:'Bearer '+at,'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
+ const r=await fetch(`${location.origin}${path}`,{method:'POST',headers:body instanceof FormData?{Authorization:'Bearer '+at}:{Authorization:'Bearer '+at,'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===501?'AI isn’t switched on yet.':r.status===401?'Sign in first to use AI.':j.error||`AI failed (${r.status})`);return j}
 const sqPaths=()=>{const out=[];walk((x,p)=>{if(x.k&&!asleep(p[0]))out.push([p.map(y=>y.t).join(' › '),p])});return out};
 const aiSay=(e)=>toast(esc(e.message||String(e)),e.signin?'Sign in':'OK',e.signin?openSignIn:()=>{});

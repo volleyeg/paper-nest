@@ -191,7 +191,7 @@ enum PNLink {
         guard let a = a, a.activityType == CSSearchableItemActionType, let id = a.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
         UserDefaults.standard.set(id, forKey: "pn-link")
     }
-    // a Paper Nest web link (https://paper-nest.ginzgroup.workers.dev/#go=Home/Errands) tapped anywhere opens here, not Safari
+    // a Paper Nest web link (https://zoomtil.com/#go=Home/Errands) tapped anywhere opens here, not Safari
     static func web(_ a: NSUserActivity?) {
         guard let a = a, a.activityType == NSUserActivityTypeBrowsingWeb, let s = a.webpageURL?.absoluteString,
               let r = s.range(of: "#go=") else { return }

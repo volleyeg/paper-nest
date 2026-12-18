@@ -7,12 +7,12 @@ Everything both stores ask for, ready to paste. Eric submits; neither store acce
 | Field | Answer |
 |---|---|
 | Name | Paper Nest |
-| Server URL | https://paper-nest.ginzgroup.workers.dev/mcp |
+| Server URL | https://zoomtil.com/mcp |
 | One-liner (≤200) | Read, add and tick off tasks in the Paper Nest lists you choose — your nested to-do lists, from any chat. |
-| Documentation URL | https://paper-nest.ginzgroup.workers.dev/connect |
-| Privacy policy URL | https://paper-nest.ginzgroup.workers.dev/privacy |
+| Documentation URL | https://zoomtil.com/connect |
+| Privacy policy URL | https://zoomtil.com/privacy |
 | Support contact | ginzgroup@gmail.com |
-| Company | GinzGroup Inc. — https://paper-nest.ginzgroup.workers.dev |
+| Company | GinzGroup Inc. — https://zoomtil.com |
 | Icon | public/icon-512.png (served at /icon-512.png) |
 | Categories | Productivity; Task management |
 | Auth | OAuth 2.1 (Supabase OAuth server, dynamic client registration). No client ID/secret to enter. |
