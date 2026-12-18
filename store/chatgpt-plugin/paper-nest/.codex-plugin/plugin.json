@@ -1,0 +1,33 @@
+{
+  "name": "paper-nest",
+  "version": "1.0.0",
+  "description": "Read, add and tick off tasks in the Paper Nest lists you choose.",
+  "author": {
+    "name": "GinzGroup Inc.",
+    "email": "ginzgroup@gmail.com",
+    "url": "https://paper-nest.ginzgroup.workers.dev"
+  },
+  "homepage": "https://paper-nest.ginzgroup.workers.dev/connect",
+  "keywords": ["to-do", "tasks", "lists", "reminders", "productivity", "planning"],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Paper Nest",
+    "shortDescription": "Your nested to-do lists, from any chat",
+    "longDescription": "Paper Nest is a to-do app where lists nest inside each other like squares within squares. When you connect, you sign in with your Paper Nest account and tick which lists ChatGPT may see; anything you leave unticked stays private. Then ask things like \"What's on my Errands list?\", \"Add milk, eggs and bread to Errands\" or \"Tick off milk\". It can read your ticked lists, add tasks and tick or untick tasks. It never deletes anything.",
+    "developerName": "GinzGroup Inc.",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://paper-nest.ginzgroup.workers.dev",
+    "privacyPolicyURL": "https://paper-nest.ginzgroup.workers.dev/privacy",
+    "defaultPrompt": [
+      "What's on my Errands list in Paper Nest?",
+      "Add milk, eggs and bread to my Errands list",
+      "Tick off milk on my Errands list"
+    ],
+    "brandColor": "#C8714F",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
+    "logoDark": "./assets/logo.png",
+    "screenshots": []
+  }
+}
