@@ -1,4 +1,4 @@
-# Paper Nest connector — store submissions (prepared 2026-12-18)
+# Zoomtil connector — store submissions (prepared 2026-12-18)
 
 Everything both stores ask for, ready to paste. Eric submits; neither store accepts a submission from an outside tool.
 
@@ -6,9 +6,9 @@ Everything both stores ask for, ready to paste. Eric submits; neither store acce
 
 | Field | Answer |
 |---|---|
-| Name | Paper Nest |
+| Name | Zoomtil |
 | Server URL | https://zoomtil.com/mcp |
-| One-liner (≤200) | Read, add and tick off tasks in the Paper Nest lists you choose — your nested to-do lists, from any chat. |
+| One-liner (≤200) | Read, add and tick off tasks in the Zoomtil lists you choose — your nested to-do lists, from any chat. |
 | Documentation URL | https://zoomtil.com/connect |
 | Privacy policy URL | https://zoomtil.com/privacy |
 | Support contact | ginzgroup@gmail.com |
@@ -22,9 +22,9 @@ Everything both stores ask for, ready to paste. Eric submits; neither store acce
 
 ### Description (≤2,000)
 
-Paper Nest is a to-do app where lists nest inside each other like squares within squares. This connector lets your AI work with the lists you choose.
+Zoomtil is a to-do app where lists nest inside each other like squares within squares. This connector lets your AI work with the lists you choose.
 
-When you connect, you sign in with your Paper Nest account and tick which lists the AI may see. Ticking a list includes every list inside it; anything you leave unticked stays private. You can change this at any time in Paper Nest.
+When you connect, you sign in with your Zoomtil account and tick which lists the AI may see. Ticking a list includes every list inside it; anything you leave unticked stays private. You can change this at any time in Zoomtil.
 
 Once connected, you can ask things like:
 - "What's on my Errands list?"
@@ -32,7 +32,7 @@ Once connected, you can ask things like:
 - "Add 'call the plumber' to Home, due tomorrow at 9."
 - "Tick off milk on Errands."
 
-The connector can list your ticked lists, read their tasks (with due dates, priorities and notes), add tasks, and tick or untick tasks. It cannot delete anything, and it cannot see lists you did not tick. Changes appear in Paper Nest the next time you open it, on the web or iPhone app.
+The connector can list your ticked lists, read their tasks (with due dates, priorities and notes), add tasks, and tick or untick tasks. It cannot delete anything, and it cannot see lists you did not tick. Changes appear in Zoomtil the next time you open it, on the web or iPhone app.
 
 ### Tools
 
@@ -47,7 +47,7 @@ Justifications: the two read tools never change data. add_tasks only appends; se
 
 ### Test prompts and expected results (reviewer account)
 
-1. "List my Paper Nest squares." → Home, Home › Errands, Work (and the lists inside them) with open counts.
+1. "List my Zoomtil squares." → Home, Home › Errands, Work (and the lists inside them) with open counts.
 2. "What's on my Errands list?" → the Errands tasks with [ ] / [x].
 3. "Add 'buy batteries' to Errands." → "Added to Home › Errands: buy batteries."
 4. "Tick off buy batteries in Errands." → "Ticked off "buy batteries" in Home › Errands."
@@ -73,5 +73,5 @@ Fields: name, logo, description, company URL, privacy policy URL, server URL + a
 Before submitting: test it in ChatGPT developer mode (Settings → Apps → Advanced settings → Developer mode → Create app with the server URL) and run all four tools.
 
 ## Open questions for Eric
-- Support email: ginzgroup@gmail.com OK, or a Paper Nest address?
+- Support email: ginzgroup@gmail.com OK, or a Zoomtil address?
 - Privacy policy promises deletion within 30 days of an emailed request — OK?

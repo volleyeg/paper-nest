@@ -1,4 +1,4 @@
--- Paper Nest: new accounts wait for Eric's approval before anything syncs, shares or uses AI.
+-- Zoomtil: new accounts wait for Eric's approval before anything syncs, shares or uses AI.
 -- Every account that exists today is approved. Approving is a secret link emailed to Eric (worker.js /api/approve).
 
 create table if not exists public.pn_approval (

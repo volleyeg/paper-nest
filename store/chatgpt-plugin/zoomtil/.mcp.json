@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "paper-nest": {
+    "zoomtil": {
       "type": "http",
       "url": "https://zoomtil.com/mcp",
       "oauth_resource": "https://zoomtil.com/mcp"

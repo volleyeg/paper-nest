@@ -1,11 +1,11 @@
 import AppIntents
 import Foundation
 
-// Opens Paper Nest straight to the add box. Built into both the app and the widget so Control Center,
+// Opens Zoomtil straight to the add box. Built into both the app and the widget so Control Center,
 // the Lock Screen and the Action Button can all run it.
 struct OpenAddIntent: AppIntent {
-    static let title: LocalizedStringResource = "Add to Paper Nest"
-    static let description = IntentDescription("Opens Paper Nest ready to type a new task.")
+    static let title: LocalizedStringResource = "Add to Zoomtil"
+    static let description = IntentDescription("Opens Zoomtil ready to type a new task.")
     static let openAppWhenRun: Bool = true
 
     @MainActor
@@ -21,7 +21,7 @@ import ActivityKit
 // Tick a task off right on the widget. The widget can't reach the page's data, so the tap is queued in the shared
 // App Group and removed from the widget at once; the app marks it done the next time it opens.
 struct CompleteTaskIntent: AppIntent {
-    static let title: LocalizedStringResource = "Finish a Paper Nest task"
+    static let title: LocalizedStringResource = "Finish a Zoomtil task"
     static let isDiscoverable: Bool = false
     @Parameter(title: "Task") var nid: Int
     init() {}

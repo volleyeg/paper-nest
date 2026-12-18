@@ -2,12 +2,12 @@ import UIKit
 import Social
 import UniformTypeIdentifiers
 
-// Share to Paper Nest: whatever you share (words, a link, or both) lands in the Inbox as a drop.
+// Share to Zoomtil: whatever you share (words, a link, or both) lands in the Inbox as a drop.
 // Type @Work, "tomorrow 9am" and so on in the box and it files itself, just like the Drop button.
 class ShareViewController: SLComposeServiceViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Paper Nest"
+        title = "Zoomtil"
         placeholder = "Add a note, @square or a time"
     }
 

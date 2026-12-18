@@ -1,4 +1,4 @@
-# Paper Nest — the plan
+# Zoomtil — the plan
 
 The core idea is speed. Press one button, say it, and close the app. Get anywhere in seconds, and always know where you are, even 40 levels deep.
 Rulings: keep the 3D fan of levels; one experience on every device; every panel must look beautiful in light and dark.
@@ -61,7 +61,7 @@ Sync and an account (on an existing database), shared squares, location reminder
 
 - BUILT (needs the Mac build): location reminders — saved places (current spot or address), Arrive/Leave per task, geofences that post the reminder even when the app is closed (max 20).
 - BUILT: shared squares — Share with someone (square or list menu) makes an invite link; members sign in or create an account; changes sync every ~15 s (last edit wins per square). Tables paper_nest_squares + paper_nest_members, function pn_join. Not yet: creating an account in the app, live (instant) updates.
-- DONE 2026-12-16: Paper Nest moved to its own Supabase project `paper-nest` (ovoaerswrzgedqnfnpju, ca-central-1) with paper_nest, paper_nest_squares, paper_nest_members, pn_join. Create an account added to sign-in. Old paper_nest* tables removed from the Hero App database 2026-12-17. Email confirmation page + app auto sign-in added.
+- DONE 2026-12-16: Zoomtil moved to its own Supabase project `paper-nest` (ovoaerswrzgedqnfnpju, ca-central-1) with paper_nest, paper_nest_squares, paper_nest_members, pn_join. Create an account added to sign-in. Old paper_nest* tables removed from the Hero App database 2026-12-17. Email confirmation page + app auto sign-in added.
 
 ## Your own AI (connector) — built 2026-12-18
 - Hold a square → "Let AI see this square". Only switched-on squares (and what's inside them) are visible.

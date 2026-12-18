@@ -2,7 +2,7 @@ import WidgetKit
 import SwiftUI
 import AppIntents
 
-// Paper Nest widgets: Next up and the Inbox count, on the Home Screen and the Lock Screen.
+// Zoomtil widgets: Next up and the Inbox count, on the Home Screen and the Lock Screen.
 // The app writes a small snapshot into the shared App Group each time its numbers change.
 let PN_GROUP = "group.com.ginzgroup.papernest"
 
@@ -159,7 +159,7 @@ struct PNWidgetView: View {
         case .accessoryCircular:
             ZStack { AccessoryWidgetBackground(); VStack(spacing: 0) { Image(systemName: "tray").font(.system(size: 12)); Text("\(s.inbox)").font(.system(size: 18, weight: .bold)) } }
         case .accessoryInline:
-            Text(s.next.first.map { "\($0.title) · \(whenText($0.due))" } ?? "Paper Nest: nothing due")
+            Text(s.next.first.map { "\($0.title) · \(whenText($0.due))" } ?? "Zoomtil: nothing due")
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 Text("Next up").font(.system(size: 11, weight: .semibold)).opacity(0.7)
@@ -187,17 +187,17 @@ struct PaperNestWidget: Widget {
     }
 }
 
-// Control Center and Lock Screen button: one tap opens Paper Nest ready to add (iOS 18 and later)
+// Control Center and Lock Screen button: one tap opens Zoomtil ready to add (iOS 18 and later)
 @available(iOS 18.0, *)
 struct AddControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "PaperNestAdd") {
             ControlWidgetButton(action: OpenAddIntent()) {
-                Label("Add to Paper Nest", systemImage: "square.and.pencil")
+                Label("Add to Zoomtil", systemImage: "square.and.pencil")
             }
         }
-        .displayName("Add to Paper Nest")
-        .description("Opens Paper Nest ready to type a new task.")
+        .displayName("Add to Zoomtil")
+        .description("Opens Zoomtil ready to type a new task.")
     }
 }
 

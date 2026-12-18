@@ -8,7 +8,7 @@ import CoreSpotlight
 import ActivityKit
 import UniformTypeIdentifiers
 
-// THE DROP: press the Action Button (or ask Siri), say it, done. The words wait here until Paper Nest next opens,
+// THE DROP: press the Action Button (or ask Siri), say it, done. The words wait here until Zoomtil next opens,
 // then land in the Inbox with suggested squares. The app does not open while you drop.
 enum DropStore {
     static let key = "pn-drops"
@@ -31,8 +31,8 @@ enum DropStore {
 }
 
 struct DropIntent: AppIntent {
-    static let title: LocalizedStringResource = "Drop into Paper Nest"
-    static let description = IntentDescription("Say something and it lands in your Paper Nest Inbox.")
+    static let title: LocalizedStringResource = "Drop into Zoomtil"
+    static let description = IntentDescription("Say something and it lands in your Zoomtil Inbox.")
     static let openAppWhenRun: Bool = false
 
     @Parameter(title: "What", requestValueDialog: IntentDialog("What should I drop in?"))
@@ -191,7 +191,7 @@ enum PNLink {
         guard let a = a, a.activityType == CSSearchableItemActionType, let id = a.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
         UserDefaults.standard.set(id, forKey: "pn-link")
     }
-    // a Paper Nest web link (https://zoomtil.com/#go=Home/Errands) tapped anywhere opens here, not Safari
+    // a Zoomtil web link (https://zoomtil.com/#go=Home/Errands) tapped anywhere opens here, not Safari
     static func web(_ a: NSUserActivity?) {
         guard let a = a, a.activityType == NSUserActivityTypeBrowsingWeb, let s = a.webpageURL?.absoluteString,
               let r = s.range(of: "#go=") else { return }

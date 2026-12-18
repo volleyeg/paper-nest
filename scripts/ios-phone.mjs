@@ -1,5 +1,5 @@
 // THE ONE iPHONE COMMAND, run on the Mac with the iPhone plugged in and unlocked:  npm run ios:phone
-// Builds the Paper Nest app, installs it on the phone and opens it. The app shows the live link, so screen changes
+// Builds the Zoomtil app, installs it on the phone and opens it. The app shows the live link, so screen changes
 // never need this again; it is only for the iPhone app's own code (the Drop button, widgets, notifications).
 import { execSync } from 'node:child_process';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -37,4 +37,4 @@ try {
 }
 run(`xcrun devicectl device install app --device ${phone.identifier} "${join(derived, 'Build/Products/Debug-iphoneos/App.app')}"`);
 run(`xcrun devicectl device process launch --device ${phone.identifier} ${APP_ID}`);
-console.log(`\nPaper Nest installed on ${phone.deviceProperties?.name || 'your iPhone'} and opened.`);
+console.log(`\nZoomtil installed on ${phone.deviceProperties?.name || 'your iPhone'} and opened.`);

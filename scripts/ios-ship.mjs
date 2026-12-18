@@ -1,5 +1,5 @@
 // SEND THE iPHONE APP TO TESTFLIGHT, run on the Mac:  npm run ios:ship
-// Builds Paper Nest for the App Store and uploads it to App Store Connect, where it appears under TestFlight
+// Builds Zoomtil for the App Store and uploads it to App Store Connect, where it appears under TestFlight
 // after Apple finishes processing it (usually 10–30 minutes). Needs the app record made once in App Store Connect
 // (bundle ID com.ginzgroup.papernest) and your Apple ID signed in to Xcode (Xcode → Settings → Accounts).
 import { execSync } from 'node:child_process';
@@ -50,4 +50,4 @@ writeFileSync(opts, `<?xml version="1.0" encoding="UTF-8"?>
 
 step('Uploading to App Store Connect', `xcodebuild -exportArchive -archivePath "${archive}" -exportOptionsPlist "${opts}" -exportPath "${join(SHIP, 'export')}" -allowProvisioningUpdates`);
 
-console.log(`\nUploaded Paper Nest 1.0 (${BUILD_NO}). It shows in App Store Connect → Paper Nest → TestFlight once Apple has processed it (usually 10–30 minutes).`);
+console.log(`\nUploaded Zoomtil 1.0 (${BUILD_NO}). It shows in App Store Connect → Zoomtil → TestFlight once Apple has processed it (usually 10–30 minutes).`);

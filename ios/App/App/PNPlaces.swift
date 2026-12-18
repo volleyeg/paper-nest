@@ -3,7 +3,7 @@ import CoreLocation
 import UserNotifications
 
 // Location reminders: each task with a place gets a geofence. When you arrive at (or leave) the place,
-// the phone posts the reminder, even if Paper Nest is closed. iOS allows 20 fences per app.
+// the phone posts the reminder, even if Zoomtil is closed. iOS allows 20 fences per app.
 final class PNPlaces: NSObject, CLLocationManagerDelegate {
     static let shared = PNPlaces()
     let mgr = CLLocationManager()
@@ -53,7 +53,7 @@ final class PNPlaces: NSObject, CLLocationManagerDelegate {
         guard let f = list.first(where: { ($0["id"] as? String) == region.identifier }) else { return }
         if ((f["on"] as? String) == "leave") != leaving { return }
         let c = UNMutableNotificationContent()
-        c.title = f["title"] as? String ?? "Paper Nest"
+        c.title = f["title"] as? String ?? "Zoomtil"
         c.body = f["body"] as? String ?? ""
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: region.identifier + "-\(Int(Date().timeIntervalSince1970))", content: c, trigger: nil))

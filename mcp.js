@@ -18,11 +18,11 @@ const out = (o, status = 200, extra = {}) => new Response(o === null ? null : JS
 // ---- discovery: where the AI app learns how to sign the person in ----
 export function wellKnown(url) {
   const p = url.pathname;
-  // lets the iPhone app open Paper Nest web links itself (Associated Domains in App.entitlements)
+  // lets the iPhone app open Zoomtil web links itself (Associated Domains in App.entitlements)
   if (p === '/.well-known/apple-app-site-association')
     return out({ applinks: { details: [{ appIDs: ['Z3X6P4YXUA.com.ginzgroup.papernest'], components: [{ '#': 'go=*', comment: 'links to a square' }] }] } });
   if (p.startsWith('/.well-known/oauth-protected-resource'))
-    return out({ resource: `${url.origin}/mcp`, authorization_servers: [ISSUER], bearer_methods_supported: ['header'], scopes_supported: ['openid', 'email', 'profile'], resource_name: 'Paper Nest' });
+    return out({ resource: `${url.origin}/mcp`, authorization_servers: [ISSUER], bearer_methods_supported: ['header'], scopes_supported: ['openid', 'email', 'profile'], resource_name: 'Zoomtil' });
   // some apps look for the sign-in server's details on our own address; pass Supabase's along unchanged
   if (p.startsWith('/.well-known/oauth-authorization-server') || p.startsWith('/.well-known/openid-configuration'))
     return fetch(`${SB}/.well-known/oauth-authorization-server/auth/v1`).then(r => r.text()).then(t => new Response(t, { headers: { 'Content-Type': 'application/json', ...cors } }));
@@ -42,7 +42,7 @@ async function load(tok, uid) {
   const r = await rest(tok, `paper_nest?select=data&user_id=eq.${uid}`);
   if (!r.ok) throw new Error(`could not read the lists (${r.status})`);
   const row = (await r.json())[0];
-  if (!row?.data?.roots) throw new Error('No Paper Nest lists yet. Open the app once while signed in.');
+  if (!row?.data?.roots) throw new Error('No Zoomtil lists yet. Open the app once while signed in.');
   return row.data;
 }
 async function save(tok, uid, data) {
@@ -99,7 +99,7 @@ function describe(roots, s) {
 
 const DUE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
 const TOOLS = [
-  { name: 'list_squares', title: 'List squares', description: 'The Paper Nest squares (lists) this person has allowed you to see, with how many open tasks each has. Squares nest inside each other; paths use " › ".',
+  { name: 'list_squares', title: 'List squares', description: 'The Zoomtil squares (lists) this person has allowed you to see, with how many open tasks each has. Squares nest inside each other; paths use " › ".',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'read_square', title: 'Read a square', description: 'Every task and inner square in one square, with done state, due date, repeat, priority and notes.',
     inputSchema: { type: 'object', required: ['square'], properties: { square: { type: 'string', description: 'Square name or full path from list_squares, e.g. "Home › Errands".' } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -123,7 +123,7 @@ async function call(tok, uid, name, a = {}) {
   const data = await load(tok, uid), roots = data.roots;
   if (name === 'list_squares') {
     const v = visible(roots);
-    return v.length ? v.map(s => `${s.path} — ${open(s.node)} open`).join('\n') : 'This person has not switched on any squares for AI yet. In Paper Nest, they hold a square → "Let AI see this square".';
+    return v.length ? v.map(s => `${s.path} — ${open(s.node)} open`).join('\n') : 'This person has not switched on any squares for AI yet. In Zoomtil, they hold a square → "Let AI see this square".';
   }
   const s = findSquare(roots, a.square);
   if (name === 'read_square') return describe(roots, s);
@@ -177,8 +177,8 @@ export async function mcp(req, url) {
       if (method === 'initialize') return ok({
         protocolVersion: params.protocolVersion || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'paper-nest', title: 'Paper Nest', version: '1.0.0' },
-        instructions: 'Paper Nest is the person\'s nested to-do app. Squares are lists that nest inside each other. You can only see squares they switched on for AI. Call list_squares first. Dates are in the person\'s own local time.',
+        serverInfo: { name: 'zoomtil', title: 'Zoomtil', version: '1.0.0' },
+        instructions: 'Zoomtil is the person\'s nested to-do app. Squares are lists that nest inside each other. You can only see squares they switched on for AI. Call list_squares first. Dates are in the person\'s own local time.',
       });
       if (method === 'ping') return ok({});
       if (method === 'tools/list') return ok({ tools: TOOLS });

@@ -1,4 +1,4 @@
-# Paper Nest
+# Zoomtil
 
 A nested to-do and reminders app: coloured liquid squares on an endless board, pinch to go in, with endless nesting.
 

@@ -1,7 +1,7 @@
 // PAPER NEST WORKER — serves the app (public/) and its small AI doors, in one file with no imports.
 //
 // The same approach as Vault's ai-proxy: the OpenAI key lives here as a secret and never reaches a phone,
-// and every call must carry a signed-in Paper Nest user's token, which is checked with Supabase first.
+// and every call must carry a signed-in Zoomtil user's token, which is checked with Supabase first.
 //
 //   POST /api/voice   (form: file)            → { text }          speech to text (whisper-1)
 //   POST /api/ai/tasks { text, squares, now } → { items: [...] }  a brain dump split into separate tasks
@@ -38,7 +38,7 @@ async function who(req) {
 }
 
 // APPROVAL: every new account waits until Eric taps Approve in the email it triggers (supabase/0002_approval.sql).
-const NOTIFY_TO = 'ginzgroup@gmail.com', NOTIFY_FROM = 'Paper Nest <signups@zoomtil.com>';
+const NOTIFY_TO = 'ginzgroup@gmail.com', NOTIFY_FROM = 'Zoomtil <signups@zoomtil.com>';
 const rpc = (fn, tok, body = {}) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${tok || SUPABASE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const bearer = (req) => (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
 const okSeen = new Map();
@@ -64,9 +64,9 @@ async function signedUp(req, env, url) {
   const link = `${url.origin}/api/approve?t=${row.token}`;
   await env.EMAIL.send({
     to: NOTIFY_TO, from: NOTIFY_FROM,
-    subject: `New Paper Nest sign-up: ${row.email}`,
-    text: `${row.email} just made a Paper Nest account.\n\nApprove them: ${link}\n\nUntil you do, their lists stay on their own device.`,
-    html: `<div style="font:16px/1.5 -apple-system,system-ui,sans-serif;color:#2a1f19"><p><b>${esc(row.email)}</b> just made a Paper Nest account.</p><p><a href="${link}" style="display:inline-block;background:#c8714f;color:#fff;text-decoration:none;padding:12px 22px;border-radius:99px;font-weight:600">Approve</a></p><p style="color:#8a7668;font-size:14px">Until you do, their lists stay on their own device: no syncing, sharing or AI.</p></div>`,
+    subject: `New Zoomtil sign-up: ${row.email}`,
+    text: `${row.email} just made a Zoomtil account.\n\nApprove them: ${link}\n\nUntil you do, their lists stay on their own device.`,
+    html: `<div style="font:16px/1.5 -apple-system,system-ui,sans-serif;color:#2a1f19"><p><b>${esc(row.email)}</b> just made a Zoomtil account.</p><p><a href="${link}" style="display:inline-block;background:#c8714f;color:#fff;text-decoration:none;padding:12px 22px;border-radius:99px;font-weight:600">Approve</a></p><p style="color:#8a7668;font-size:14px">Until you do, their lists stay on their own device: no syncing, sharing or AI.</p></div>`,
   });
   return json({ sent: true });
 }
