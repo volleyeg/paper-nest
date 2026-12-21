@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Zoomtil</title>
 <meta name="claude:search" content="A liquid to-do test: four terracotta squares (Work, Home, Health, Goals) with rippling liquid edges. Open one and dots grow into raised lists and see-through tasks; open a list and it lifts into its own square while the rest slides back blurred. Includes quick add, a Today list of due items, search, reminders and drag to reorder.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Sans:wght@400;500&display=swap">
+<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/dm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Newsreader;src:url(/fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-500.woff2) format("woff2");font-weight:500 700;font-display:swap}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f1e9e0,#17120f);--ink:light-dark(#2a1f19,#f3eae1);--mut:light-dark(#8d7d71,#a8978a);--sans:'DM Sans',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -1725,5 +1726,6 @@ updateDue();requestAnimationFrame(frame);
 window.__liq={reo:()=>reo&&[reo.i,reo.over,reo.comb,Math.round(reo.y),reo.T.pos.slice(0,8),reo.T.node.order.slice(0,8),reo.T.node.k.slice(0,5).map(x=>[x.t,!!x.hd,!!x.mir,!!x.k]),reo.off,reo.T.sc],sc:()=>{const F=front();return F?[Math.round(F.sc),Math.round(F.maxSc||0)]:null},dbgReo:()=>[!!lpArm,reo&&[reo.i,Math.round(reo.y)],moved,oneT],menu:t=>rowMenu(front(),front().node.k.findIndex(x=>x.t===t)),box:()=>{const b=front()?.box;return b&&[b.sx,b.sy,b.sw,b.top]},hist:()=>[hi,HIST.map(p=>p.map(x=>x.t.slice(0,8)).join(">")),!!lvAnim,jumping,railDragging,chain.map(t=>[+t.p.toFixed(4),t.target])],v:()=>railV(),dbg:()=>[backK,chain.map(t=>[t.node.t,+t.p.toFixed(2),t.target])],cam:()=>cam,pis:()=>roots.map(t=>[t.node.t,t.pi,t.node.pal]),data:()=>ROOTS,persist:()=>save(),get squares(){return roots.map(t=>{const B=bbox(t);return [t.node.t,...toScreen(B.sx+B.sw/2,B.sy+B.shh/2),Math.round(t.box.sw),Math.round(t.box.shh)]})},close:()=>closeFront(),get rows(){return front()?.box?.rows.map(r=>[r.i,Math.round(r.y),front().node.k[r.i].t,Math.round(r.x1)])},get depth(){return chain.length},get p(){return front()?.p},tapAt:(x,y)=>tap({clientX:x,clientY:y,target:document.body}),jump:n=>{let pp;walk((x,p)=>{if(x.t===n)pp=p});return jumpTo(pp)}};
 }
 </script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>
 </html>
