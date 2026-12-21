@@ -580,6 +580,8 @@ function draw(T,time){
   if(T.insY>.05?Math.abs(T.slot[i]-T.insK)<.5&&b>.9:T.slot[i]<.5&&b>.9){const gy=ty-RH*lf,gh=Math.max(fh*lf,24),q=clamp((T.insY>.05?T.insY:T.pullY)/(RH*lf*.9),0,1);Object.assign(T.ghr.style,{transform:`translate(${fx}px,${gy-gh/2}px)`,width:fw+'px',height:gh+'px',borderRadius:Math.min(gh/2,14)+'px',opacity:q*fadeAt(Math.max(gy,top+34))})}ac.style.opacity=ss(.8,1,b)*op*(1-clamp(Math.abs(swx)/50,0,1));ac.style.pointerEvents=b>.95&&op>.5?'':'none';
   if(b>.9&&fadeAt(y)>.5&&hv>.5)rows.push({i,y,x0:fx,x1:fx+fw});
  });
+ // an empty square (or one with every row hidden) still shows the pull-down pill where the first row would be
+ if(!(T.insY>.05)&&![...labs].some((_,i)=>T.slot[i]<.5&&T.hid[i]<.5)){const fw=sw-32,fx=sx+16,gy=top+(16+fh/2)*lf-scE+T.pullY-RH*lf,gh=Math.max(fh*lf,24),q=clamp(T.pullY/(RH*lf*.9),0,1)*ss(.9,1,c);Object.assign(T.ghr.style,{transform:`translate(${fx}px,${gy-gh/2}px)`,width:fw+'px',height:gh+'px',borderRadius:Math.min(gh/2,14)+'px',opacity:q*fadeAt(Math.max(gy,top+34))})}
  if(FLAT){const P=PALS[T.pi%PALS.length],mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t),base=mix(P[2],P[1],.55),dk=base.map(v=>v*.84),rgb=c=>`rgb(${c.map(v=>Math.round(v*255))})`,fs=T.fsq;
   if(T.fcol!==T.pi){T.fcol=T.pi;T.el.style.setProperty('--fc',rgb(base));T.el.style.setProperty('--fd',rgb(dk))}
   fs.style.transform=`translate(${sx}px,${sy}px)`;fs.style.width=sw+'px';fs.style.height=shh+'px';fs.style.borderRadius=Math.min(rad,sw/2,shh/2)+'px'}
