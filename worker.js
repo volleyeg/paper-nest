@@ -176,6 +176,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     // a plain yes/no the View screen shows, so a missing key is visible without guessing
+    // the app itself, opened on made-up lists (public/index.html sees the address and walls itself off)
+    if (url.pathname === '/demo' || url.pathname === '/demo/') return env.ASSETS.fetch(new Request(`${url.origin}/`, { headers: req.headers }));
     if (url.pathname === '/api/status') return json({ ai: !!env.OPENAI_API_KEY });
     // the connector a person's own AI uses (mcp.js); its sign-in page is public/oauth/consent.html
     if (url.pathname === '/mcp' || url.pathname === '/mcp/') {
