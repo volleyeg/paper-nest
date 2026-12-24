@@ -895,9 +895,9 @@ if(H2){cam={x:0,y:0,z:1};let lp=0,lpAt=null,lpHit=false;
    h2P.mode=h2Lv===0||h2Lv===1&&g>0?'z':'s';h2P.d0=now;h2P.z0=h2Z;if(h2P.mode==='z')h2Anc=h2P.anc;else{const r=h2Bd.getBoundingClientRect();h2Bd.style.transformOrigin=`${h2P.x-r.left}px ${h2P.y-r.top}px`}}
   const r=h2P.r=now/h2P.d0;if(h2P.mode==='z'){h2SetZ(clamp(h2P.z0+Math.log(r)/Math.log(2.2),0,1));return}
   const can=r<1?h2Lv<h2Max():h2Lv>0;h2Bd.style.transform=`scale(${clamp(Math.pow(r,can?.8:.2),.5,2.2).toFixed(4)})`},{passive:false});
- addEventListener('touchend',e=>{if(!h2P||e.touches.length>1)return;const P=h2P;h2P=null;D0=0;if(!P.mode)return;const from=h2Lv,q=-Math.log(P.r)/Math.log(1.75);
+ const h2Up=e=>{if(!h2P||e.touches?.length>1)return;const P=h2P;h2P=null;D0=0;if(!P.mode)return;const from=h2Lv,q=-Math.log(P.r)/Math.log(1.75);
   let to=from;if(P.mode==='z')to=from===0?(q>2.1?2:h2Z<.78?1:0):(h2Z>.22?0:1);else if(Math.abs(q)>.3)to=from+Math.sign(q)*Math.max(1,Math.round(Math.abs(q)));
-  to=clamp(to,0,h2Max());if(to!==from)navigator.vibrate?.(8);h2Go(to,P.anc)});
+  to=clamp(to,0,h2Max());if(to!==from)navigator.vibrate?.(8);h2Go(to,P.anc)};addEventListener('touchend',h2Up);addEventListener('zt-over',h2Up);
  document.getElementById('dayT').onclick=()=>openToday();new ResizeObserver(h2Soon).observe(h2Bd);setInterval(h2Soon,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)h2Soon()})}
 // recent squares, newest first, kept by a short id on each list so renames and reorders don't lose them
 let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem('pn-recent')||'[]')}catch(e){}
@@ -1588,6 +1588,11 @@ function zoomTo(z,mx,my,base){const L=[innerWidth/2+(base.mx0-innerWidth/2-base.
 addEventListener('touchmove',e=>{if(e.touches.length===2&&zoomG){e.preventDefault();const mx=(e.touches[0].clientX+e.touches[1].clientX)/2,my=(e.touches[0].clientY+e.touches[1].clientY)/2;zoomTo(clamp(zoomG.z0*dist(e.touches[0],e.touches[1])/zoomG.d0,.2,1.8),mx,my,zoomG)}},{passive:false});
 addEventListener('wheel',e=>{if(front()||e.target.closest('#sheet,#paper,#h2'))return;e.preventDefault();const base={z0:cam.z,x0:cam.x,y0:cam.y,mx0:e.clientX,my0:e.clientY};zoomTo(clamp(cam.z*Math.exp(-e.deltaY*.002),.2,1.8),e.clientX,e.clientY,base);clearTimeout(window.__wz);window.__wz=setTimeout(settleCam,300)},{passive:false});
 addEventListener('touchmove',e=>{if(e.touches.length===2&&D0&&pinchT){e.preventDefault();pinchT.p=clamp(p0+Math.log(dist(e.touches[0],e.touches[1])/D0)/Math.log(3),0,1)}},{passive:false});
+// iPhones often cancel a gesture instead of ending it, and a touch on something that gets redrawn never reports its end.
+// Either way finish what was happening, so nothing stays half open and the page never stays locked.
+function touchOver(){if(zoomG){zoomG=null;settleCam()}D0=0;if(pinchT){pinchT.target=pinchT.p>.5?1:0;pinchT=null}if(oneT){oneT=false;moved=true;if(reo)endReorder();endOne();setTimeout(()=>moved=false,40)}dispatchEvent(new Event('zt-over'))}
+addEventListener('touchcancel',e=>{if(e.touches.length<2)touchOver()});
+addEventListener('touchstart',e=>{if(e.touches.length===1&&(D0||pinchT||zoomG||oneT))touchOver();for(const t of e.changedTouches){const el=t.target;el.addEventListener('touchend',()=>{if(!el.isConnected)touchOver()},{once:true,passive:true})}},{capture:true,passive:true});
 addEventListener('touchend',e=>{if(zoomG&&e.touches.length<2){zoomG=null;D0=0;settleCam();return}if(D0&&e.touches.length<2){D0=0;if(pinchT)pinchT.target=pinchT.p>.5?1:0;pinchT=null}});
 
 // ---- pinch two rows apart (fingers one above the other) to slot a new task in between ----
@@ -1604,6 +1609,7 @@ addEventListener('touchend',e=>{if(zoomG&&e.touches.length<2){zoomG=null;D0=0;se
   if(ins.mode==='open'){if(grew>30){const {F,row}=ins;ins=null;navigator.vibrate?.(10);if(F.node.k[row.i]?.k)openRow(F,row);else details(F,row.i)}return}
   const T=ins.F,R=RHg(),g=Math.max(0,grew);T.insK=ins.pos;T.insHeld=true;T.insY=g<R?g*.8:R*.8+(g-R)*.3;
   const go=grew>70;if(go&&!ins.go)navigator.vibrate?.(8);ins.go=go;T.ghr.classList.toggle('go',go);T.ghr.querySelector('span').textContent=go?'Let go to add here':'Spread to add'},{passive:false});
+ addEventListener('zt-over',()=>{if(ins){ins.F.insHeld=false;ins=null}});
  addEventListener('touchend',e=>{if(!ins||e.touches.length)return;const {go,F,pos,mode}=ins;ins=null;if(mode!=='ins')return;F.insHeld=false;if(!go)return;
   navigator.vibrate?.(10);F.insHold=true;F.ghr.querySelector('span').textContent='New item';
   setTimeout(()=>{window.__insAt={node:F.node,pos};fab.onclick();if(!sheet.classList.contains('on')){F.insHold=false;return}const f=sheet.onHide;sheet.onHide=()=>{F.insHold=false;f&&f()}},120)})}
@@ -1884,7 +1890,7 @@ addEventListener('pointerup',e=>{clearTimeout(lpT);if(reo&&e.pointerType!=='touc
  if(!d||D0||wasMoved||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||performance.now()-d.t>500)return;tap(e)});
 addEventListener('pointercancel',e=>{if(e.pointerType==='touch')return;drag=null;endReorder()});
 let backK=-1,lvAnim=null,openAfter=null;
-function goLevel(v1){syncTrail();v1=clamp(Math.round(v1),0,trail.length);const v0=railV();if(Math.abs(v1-v0)<.004){lvAnim=null;return}
+function goLevel(v1){syncTrail();v1=clamp(Math.round(v1),0,trail.length);const v0=railV();if(Math.abs(v1-v0)<.004){lvAnim=null;const F=front();if(F){F.p=F.pv=v1?1:0;F.vel=0;F.target=null;F.dirty=true;if(!v1)settled(F)}return}
  lvAnim={v0,v1,t0:performance.now(),dur:Math.min(1100,300+190*Math.abs(v1-v0))};chain.forEach(t=>{t.target=null;t.vel=0});navigator.vibrate?.(8)}
 function lvStep(){if(!lvAnim)return;const A=lvAnim,now=performance.now();
  // going forward, hold the clock while the next level is still being brought on screen, so levels never pop in late
