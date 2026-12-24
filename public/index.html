@@ -383,7 +383,7 @@ body:has(#focusPill.on) #h2 .now{top:calc(106px + var(--st))}body:has(#focusPill
 #h2 .s h2{font:500 23px/28px Newsreader,Georgia,serif;margin:0 0 7px 14px;display:flex;align-items:baseline;gap:8px;justify-content:space-between}#h2 .s h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#h2 .s h2 b{font:600 13px var(--sans);opacity:.9;flex:none}
 #h2 .r{display:flex;align-items:center;height:32px;font:500 14.5px var(--sans);flex:none}#h2 .r .ck{width:39px;height:32px;display:grid;place-items:center;padding-left:4px;box-sizing:border-box;flex:none}#h2 .r .ck i{width:16px;height:16px;border-radius:50%;border:1.6px solid rgba(255,248,241,.95);box-sizing:border-box}#h2 .r .ck svg{width:17px;height:17px}
 #h2 .r>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#h2 .r em{margin-left:auto;font:600 11px/18px var(--sans);border-radius:99px;padding:0 7px;background:rgba(0,0,0,.24);flex:none;transform:translateX(3px)}#h2 .r em.l{background:#fff4ec;color:#a92d1a}#h2 .r em.n{background:none;opacity:.9}
-#h2 .r.on .ck i{background:#fff8f1}#h2 .r.on>span{text-decoration:line-through;opacity:.7}#h2 .r.h{font:600 11px/32px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding-left:14px;opacity:.85}#h2 .r.e{padding-left:14px;opacity:.85;font-weight:400}
+#h2 .r.w{height:48px}#h2 .r.w .ck{height:48px}#h2 .r.w>span:not(.ck){white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:18px;overflow-wrap:anywhere}#h2 .r:not(.h)>span:not(.ck){padding-right:5px}#h2 .r.on .ck i{background:#fff8f1}#h2 .r.on>span{text-decoration:line-through;opacity:.7}#h2 .r.h{font:600 11px/32px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding-left:14px;opacity:.85}#h2 .r.e{padding-left:14px;opacity:.85;font-weight:400}
 #h2 .m{margin:auto 0 0 14px;padding-top:6px;font:500 13px/17px var(--sans);opacity:.92}
 #h2 .g{border:1.6px dashed light-dark(rgba(120,80,60,.35),rgba(255,230,210,.25));border-radius:24px;height:84px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut);font:500 14px var(--sans)}
 #h2 .ad{position:absolute;left:12px;right:12px;bottom:max(var(--sb),8px);height:56px;display:flex;gap:8px}
@@ -813,6 +813,11 @@ async function h2Go(lv,anc){lv=clamp(lv,0,h2Max());const from=h2Lv;h2Anc=anc||nu
   c.animate(a?[{transformOrigin:'0 0',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`},{transformOrigin:'0 0',transform:'none'}]:[{opacity:0},{opacity:1}],{duration:340,easing:'cubic-bezier(.2,.85,.25,1)'})})}
 function h2SetZ(z){h2Z=z;h2Bd.style.setProperty('--z',z.toFixed(4));h2Bd.classList.toggle('mini',z<.5);if(h2Anc)h2Hold2()}
 function h2GoZ(to,keep=true,ms=320){cancelAnimationFrame(h2ZA);if(keep){h2Lv=to?0:1;h2KeepLv()}const f=h2Z,t0=performance.now();return new Promise(r=>{const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=1-Math.pow(1-k,3);h2SetZ(f+(to-f)*e);if(k<1)h2ZA=requestAnimationFrame(st);else r()};st()})}
+// a name too long for one line gets a taller row, so measure it first
+const h2Ink=document.createElement('canvas').getContext('2d'),h2W=new Map();document.fonts?.ready.then(()=>{h2W.clear();h2Soon()});
+function h2Tw(t,f){const k=f+t;let w=h2W.get(k);if(w==null){h2Ink.font=f;w=h2Ink.measureText(t).width;if(h2W.size>4000)h2W.clear();h2W.set(k,w)}return w}
+function h2Row(x,cw){if(x.hd)return 32;const o=x.mir?mirOf(x)||x:x,s=x.k?inside(x):null,tag=x.k?(s.late?s.late+' late':String(s.open||'')):h2Tag(o).replace(/<[^>]*>/g,'');
+ return h2Tw(o.t||x.t||'','500 14.5px "DM Sans"')>cw-39-12-6-(tag?h2Tw(tag,'600 11px "DM Sans"')+14:0)?48:32}
 function h2Draw(){if(!H2||h2Drag)return;const d=new Date(),day=o=>d.toLocaleDateString([],o);
  h2Set(document.getElementById('dayT'),`<b class="wl">${day({weekday:'long'})}</b><b class="ws">${day({weekday:'short'})}</b><i>${window.ZDEMO?'Demo':day({month:'short',day:'numeric'})}</i>`);
  // the one thing that needs you most
@@ -823,24 +828,25 @@ function h2Draw(){if(!H2||h2Drag)return;const d=new Date(),day=o=>d.toLocaleDate
  h2El.querySelector('.q b').textContent=INBOX.length||'';
  const A=h2Bd.clientHeight-14,GAP=10;if(A<60)return;
  if(h2Lv>1){const m=h2Max();if(h2Lv>m){h2Lv=m;h2Z=0}}h2Bd.classList.toggle('gr',h2Lv>1);h2Bd.classList.toggle('l3',h2Lv===3);if(h2Lv>1){h2Grid();return}h2Bd.style.cssText='--z:'+h2Z;
- const cards=roots.map((t,i)=>{const n=t.node,zz=asleep(n),rows=vorder(n).filter(j=>!hiddenItem(n,j)&&!isDone(n.k[j])),dn=n.k.filter(isDone).length;return {t,i,n,zz,rows,dn,vis:Math.min(rows.length,zz?2:99),h(){return 60+32*Math.max(1,this.vis)+(this.vis<rows.length||dn||zz?23:0)}}});
+ const cwid=(h2Bd.clientWidth-34)/2;
+ const cards=roots.map((t,i)=>{const n=t.node,zz=asleep(n),rows=vorder(n).filter(j=>!hiddenItem(n,j)&&!isDone(n.k[j])),dn=n.k.filter(isDone).length;const rh=rows.slice(0,99).map(j=>h2Row(n.k[j],cwid));return {t,i,n,zz,rows,dn,rh,vis:Math.min(rows.length,zz?2:99),h(){let a=0;for(let q=0;q<this.vis;q++)a+=rh[q];return 60+(a||32)+(this.vis<rows.length||dn||zz?23:0)}}});
  // biggest lists get the room: each goes to the emptier column, and stays there until squares are added or removed
  const key=roots.map(t=>t.node.id||t.node.t).join('|');
  if(roots.some(t=>t.node.hc!=null)){const C=[[],[]],H=[0,0];cards.forEach(c=>{const h=c.n.hc;if(h===0||h===1){C[h].push(c.i);H[h]+=Math.min(c.h(),A)+GAP}});cards.forEach(c=>{if(c.n.hc!==0&&c.n.hc!==1){const j=H[0]<=H[1]?0:1;C[j].push(c.i);H[j]+=Math.min(c.h(),A)+GAP}});h2Cols=C;h2Key=''}
  else if(!h2Cols||h2Key!==key||h2Cols.flat().length!==cards.length){h2Key=key;const C=[[],[]],H=[0,0];[...cards].sort((a,b)=>Math.min(b.h(),A)-Math.min(a.h(),A)||a.i-b.i).forEach(c=>{const j=H[0]<=H[1]?0:1;C[j].push(c.i);H[j]+=Math.min(c.h(),A)+GAP});C.forEach(c=>c.sort((a,b)=>a-b));if(C[1].length&&C[1][0]<C[0][0])C.reverse();h2Cols=C}
  const cols=h2Cols.map(c=>c.map(i=>cards[i])),tot=c=>c.reduce((a,x)=>a+x.h()+GAP,-GAP);
  cols.forEach(c=>{while(c.length&&tot(c)>A){const b=c.reduce((m,x)=>x.vis>m.vis?x:m);if(b.vis<=2)break;b.vis--}});
- cols.forEach(c=>{const f=A-tot(c),b=c.filter(x=>x.vis<x.rows.length&&!x.zz).sort((a,b)=>b.vis-a.vis)[0];if(b&&f>0&&f<34){b.big=b;b.add=f}});
+ cols.forEach(c=>{const f=A-tot(c),b=c.filter(x=>x.vis<x.rows.length&&!x.zz).sort((a,b)=>b.vis-a.vis)[0];if(b&&f>0&&f<50){b.big=b;b.add=f}});
  // small squares: as square as the space allows, all the same size
  const rowsN=Math.max(...cols.map((c,i)=>c.length)),cw=(h2Bd.clientWidth-34)/2,mh=Math.round(Math.max(64,Math.min(cw*.82,(A-GAP*(rowsN-1))/rowsN)));
  const free=cols.map(c=>A-tot(c)),gi=free[0]>=free[1]?0:1,fits=free.every(f=>f>=0);
  const LI='<svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM9 7V5h6v2"/></svg>';
  const card=c=>{const P=PALS[c.t.pi%PALS.length],col=P[2].map((v,j)=>Math.round((v+(P[1][j]-v)*.55)*255)),open=count(c.n),hid=c.rows.slice(c.vis).map(j=>c.n.k[j]),more=hid.filter(x=>!x.hd).length,hl=hid.filter(x=>x.k?inside(x).late:x.due&&new Date(x.due)<d).length;
   const foot=c.zz?'Until '+new Date(c.n.snooze).toLocaleDateString(undefined,{weekday:'short'}):more?`+${more} more${hl?` · ${hl} late`:''}`:c.dn?`${c.dn} done`:'';
-  return `<div class="s${c.zz?' slp':''}" data-r="${c.i}" role="button" aria-label="Open ${esc(c.n.t)}" style="--c:rgb(${col});--l:${c.h()+(c===c.big?c.add:0)};--m:${mh}"><h2><span>${esc(c.n.t)}</span><b>${open||''}</b></h2>${c.rows.slice(0,c.vis).map(j=>{const x=c.n.k[j],o=x.mir?mirOf(x)||x:x;
+  return `<div class="s${c.zz?' slp':''}" data-r="${c.i}" role="button" aria-label="Open ${esc(c.n.t)}" style="--c:rgb(${col});--l:${c.h()+(c===c.big?c.add:0)};--m:${mh}"><h2><span>${esc(c.n.t)}</span><b>${open||''}</b></h2>${c.rows.slice(0,c.vis).map((j,q)=>{const x=c.n.k[j],o=x.mir?mirOf(x)||x:x,w=c.rh[q]>32?' w':'';
    if(x.hd)return `<div class="r h"><span>${esc(x.t)}</span></div>`;
-   if(x.k){const s=inside(x);return `<div class="r" data-l="${j}"><span class="ck">${LI}</span><span>${esc(x.t)}</span>${s.late?`<em class="l">${s.late} late</em>`:`<em class="n">${s.open||''}</em>`}</div>`}
-   return `<div class="r" data-i="${j}"><button class="ck" aria-label="Finish ${esc(o.t||'')}"><i></i></button><span>${esc(o.t||x.t)}</span>${h2Tag(o)}</div>`}).join('')||`<div class="r e">${focus&&c.n.k.length?'Nothing for today':c.dn?'All done':c.zz?'Asleep':'Nothing here yet'}</div>`}${foot?`<div class="m">${foot}</div>`:''}<div class="mn"><span>${c.zz?foot:open?open+'<i> open</i>':c.n.k.length?'All done':'Empty'}</span>${inside(c.n).late&&!c.zz?`<em>${inside(c.n).late} late</em>`:''}</div></div>`};
+   if(x.k){const s=inside(x);return `<div class="r${w}" data-l="${j}"><span class="ck">${LI}</span><span>${esc(x.t)}</span>${s.late?`<em class="l">${s.late} late</em>`:`<em class="n">${s.open||''}</em>`}</div>`}
+   return `<div class="r${w}" data-i="${j}"><button class="ck" aria-label="Finish ${esc(o.t||'')}"><i></i></button><span>${esc(o.t||x.t)}</span>${h2Tag(o)}</div>`}).join('')||`<div class="r e">${focus&&c.n.k.length?'Nothing for today':c.dn?'All done':c.zz?'Asleep':'Nothing here yet'}</div>`}${foot?`<div class="m">${foot}</div>`:''}<div class="mn"><span>${c.zz?foot:open?open+'<i> open</i>':c.n.k.length?'All done':'Empty'}</span>${inside(c.n).late&&!c.zz?`<em>${inside(c.n).late} late</em>`:''}</div></div>`};
  h2Bd.classList.toggle('fit',fits);h2Bd.classList.toggle('tight',mh<92);const sc=h2Bd.scrollTop;
  h2Set(h2Bd,cols.map((c,i)=>`<div class="cl">${c.map(card).join('')}${i===gi&&(free[i]>=94||!fits)?'<button class="g" style="--gm:'+Math.max(56,Math.min(84,A-c.length*(mh+GAP)))+'"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New square</button>':''}</div>`).join(''));h2Bd.scrollTop=sc;h2SetZ(h2Z)}
 // ---- hold a square and move it: the page shrinks to small squares while you place it ----
